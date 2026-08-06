@@ -11,6 +11,31 @@ import {
 const SWATCHES = ["#FF6A45", "#E3A73E", "#3FA79A", "#8D7CD8", "#E48FB0", "#6FA8D8"];
 const STORAGE_KEY = "valen-portfolio-data";
 
+function processImageFile(file, maxWidth = 1200) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth || height > maxWidth) {
+          const ratio = width / height;
+          if (width > height) { width = maxWidth; height = maxWidth / ratio; }
+          else { height = maxWidth; width = maxWidth * ratio; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 const SEED_ARTWORKS = [
   { id: "a1", title: "Meridian", category: "Poster", year: 2025, medium: "Risograph print", imageUrl: "https://picsum.photos/seed/meridian-lanpus/1000/1300", description: "A two-colour riso poster built around a single typographic gesture — the letterforms bend along a horizon line that never quite resolves.", featured: true },
   { id: "a2", title: "Northbound", category: "Branding", year: 2025, medium: "Identity system", imageUrl: "https://picsum.photos/seed/northbound-lanpus/1200/1200", description: "Wordmark, grid and colour system for a fictional outdoor outfitter — built to survive everything from a tote bag to a trailhead sign.", featured: true },
@@ -340,7 +365,35 @@ function ArtworkModal({ initial, categories, onClose, onSave }) {
         </div>
         <div className="modal-body">
           <label><span>Title</span><input value={form.title} onChange={set("title")} placeholder="Meridian" /></label>
-          <label><span>Image URL</span><input value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://..." /></label>
+          <label>
+            <span>Artwork Image</span>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <label className="ghost" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}>
+                <Upload size={14} /> Upload Image
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  style={{ display: 'none' }}
+                  onChange={async (e) => {
+                    if (e.target.files[0]) {
+                      const b64 = await processImageFile(e.target.files[0]);
+                      setForm(f => ({ ...f, imageUrl: b64 }));
+                    }
+                  }} 
+                />
+              </label>
+              {form.imageUrl && (
+                <button type="button" className="ghost" onClick={() => setForm(f => ({ ...f, imageUrl: "" }))}>
+                  <Trash2 size={14} /> Remove Image
+                </button>
+              )}
+            </div>
+          </label>
+          {form.imageUrl && (
+            <div className="admin-logo-preview" style={{ marginTop: -10 }}>
+              <img src={form.imageUrl} style={{ height: 60 }} alt="Preview" onError={(e) => { e.target.style.display = "none"; }} />
+            </div>
+          )}
           <div className="modal-grid">
             <label>
               <span>Category</span>
@@ -379,8 +432,8 @@ function Lightbox({ art, color, onClose, onNav, position }) {
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <button className="lightbox-close-fixed" onClick={onClose} aria-label="Close"><X size={24} /></button>
       <div className="lightbox" role="dialog" aria-modal="true" aria-label={art.title} ref={trapRef}>
-        <button className="lightbox-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
         <div className="lightbox-media">
           <img src={art.imageUrl} alt={art.title} />
           <CropCorners />
@@ -522,9 +575,9 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
           <span className="admin-title">Dashboard</span>
         </div>
         <div className="admin-header-right">
-          <button className="ghost admin-preview-btn" onClick={() => window.open(window.location.origin, "_blank")}>
+          <a href={window.location.origin} target="_blank" rel="noopener noreferrer" className="ghost admin-preview-btn" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Eye size={14} /> Preview Site
-          </button>
+          </a>
           <button className="ghost admin-logout-btn" onClick={onLogout}>
             <LogOut size={14} /> Log out
           </button>
@@ -573,13 +626,29 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
               </div>
 
               <div className="admin-field">
-                <label className="mono dim small">Logo URL</label>
-                <input
-                  value={metaDraft.logoUrl || ""}
-                  onChange={(e) => setMetaDraft((d) => ({ ...d, logoUrl: e.target.value }))}
-                  placeholder="https://... (leave empty for text-only branding)"
-                />
-                <span className="admin-hint">Optional logo image shown in the navigation bar.</span>
+                <label className="mono dim small">Logo Image</label>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <label className="ghost" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}>
+                    <Upload size={14} /> Upload Logo
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      style={{ display: 'none' }}
+                      onChange={async (e) => {
+                        if (e.target.files[0]) {
+                          const b64 = await processImageFile(e.target.files[0], 400);
+                          setMetaDraft(d => ({ ...d, logoUrl: b64 }));
+                        }
+                      }} 
+                    />
+                  </label>
+                  {metaDraft.logoUrl && (
+                    <button type="button" className="ghost" onClick={() => setMetaDraft(d => ({ ...d, logoUrl: "" }))}>
+                      <Trash2 size={14} /> Remove Logo
+                    </button>
+                  )}
+                </div>
+                <span className="admin-hint">Optional logo image shown in the navigation bar. Replaces the crosshair icon.</span>
                 {metaDraft.logoUrl && (
                   <div className="admin-logo-preview">
                     <img src={metaDraft.logoUrl} alt="Logo preview" onError={(e) => { e.target.style.display = "none"; }} />

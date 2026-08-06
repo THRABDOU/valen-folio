@@ -717,7 +717,7 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 .explore-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 
 /* ── BUTTONS ── */
-button.primary {
+.primary {
   background: var(--ink);
   color: #1a0e08;
   border: none;
@@ -733,7 +733,7 @@ button.primary {
   position: relative;
   overflow: hidden;
 }
-button.primary::after {
+.primary::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -741,11 +741,14 @@ button.primary::after {
   opacity: 0;
   transition: opacity 0.3s;
 }
-button.primary:hover::after { opacity: 1; }
-button.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--ink-glow); }
-button.primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.primary:hover::after { opacity: 1; }
+.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--ink-glow); }
+.primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
-button.ghost {
+.ghost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: none;
   border: 1px solid var(--line-bright);
   color: var(--soft-light);
@@ -755,9 +758,9 @@ button.ghost {
   font-size: 0.85rem;
   transition: all 0.3s;
 }
-button.ghost:hover { border-color: var(--matte); color: var(--matte); }
+.ghost:hover { border-color: var(--matte); color: var(--matte); }
 
-button.danger-solid {
+.danger-solid {
   background: #c94a30;
   color: #fff2ec;
   border: none;
@@ -770,7 +773,7 @@ button.danger-solid {
   font-size: 0.85rem;
   transition: all 0.3s;
 }
-button.danger-solid:hover { background: #e05535; }
+.danger-solid:hover { background: #e05535; }
 
 /* ── OVERLAY + MODALS ── */
 .overlay {
@@ -877,24 +880,41 @@ button.danger-solid:hover { background: #e05535; }
   to { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
-.lightbox-close {
+.lightbox-close-fixed {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  background: var(--wall-2);
+  top: 24px;
+  right: 24px;
+  background: rgba(10, 12, 16, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--line-bright);
   color: var(--matte);
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   cursor: pointer;
-  z-index: 2;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s var(--spring);
 }
-.lightbox-close:hover { transform: scale(1.1) rotate(90deg); border-color: var(--ink); }
+.lightbox-close-fixed:hover { transform: scale(1.1) rotate(90deg); border-color: var(--ink); color: var(--ink); }
+
+/* Custom sleak scrollbar for lightbox */
+.lightbox::-webkit-scrollbar {
+  width: 6px;
+}
+.lightbox::-webkit-scrollbar-track {
+  background: transparent;
+}
+.lightbox::-webkit-scrollbar-thumb {
+  background: var(--line-bright);
+  border-radius: 6px;
+}
+.lightbox::-webkit-scrollbar-thumb:hover {
+  background: var(--soft);
+}
 
 .lightbox-media {
   position: relative;
@@ -969,11 +989,12 @@ button.danger-solid:hover { background: #e05535; }
   .nav-burger { display: block; }
   .nav-links {
     position: fixed;
-    top: 60px;
+    top: 56px;
     right: 0;
     left: 0;
     background: rgba(10, 12, 16, 0.96);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--line);
     flex-direction: column;
     align-items: flex-start;
@@ -989,18 +1010,68 @@ button.danger-solid:hover { background: #e05535; }
     opacity: 1;
     pointer-events: auto;
   }
+  .nav { padding: 14px 20px; }
   .hero { padding: 44px 20px 24px; }
   .hero-heading h1 { font-size: clamp(2.4rem, 12vw, 4rem); }
-  .wall-section { padding: 0 20px; }
+  .hero-media img { max-height: 400px; }
+  .hero-piece-meta { flex-direction: column; gap: 4px; }
+  .wall-section { padding: 0 20px; margin-top: 50px; }
   .explore { padding: 32px 20px 48px; }
   .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; }
   .modal-grid { grid-template-columns: 1fr; }
-  .nav { padding: 14px 20px; }
+
+  /* Filter row: horizontal scroll on mobile */
+  .filter-row { flex-direction: column; align-items: flex-start; }
+  .chip-group { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; max-width: 100%; }
+  .chip { white-space: nowrap; flex-shrink: 0; }
+
+  /* Lightbox: near-fullscreen on mobile */
+  .lightbox { max-width: 100%; max-height: 100vh; border-radius: 0; }
+  .lightbox-media img { max-height: 50vh; }
+  .lightbox-info { padding: 18px 18px 24px; }
+  .lightbox-info h2 { font-size: 1.3rem; }
+  .lightbox-close { top: 8px; right: 8px; width: 32px; height: 32px; }
+  .lightbox-nav { width: 34px; height: 34px; }
+  .lightbox-nav-prev { left: 8px; }
+  .lightbox-nav-next { right: 8px; }
+  .lightbox-close-fixed { top: 12px; right: 12px; width: 36px; height: 36px; }
+
+  /* Overlay padding reduced */
+  .overlay { padding: 10px; }
+  .modal { border-radius: 8px; max-height: 92vh; }
+
+  /* Touch-friendly buttons */
+  button.primary, button.ghost, button.danger-solid { min-height: 44px; }
+
+  /* Footer */
+  .site-footer { padding: 40px 20px 60px; }
+  .site-footer p { font-size: 0.7rem; text-align: center; }
 }
 
 @media (max-width: 480px) {
-  .gallery-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
-  .hero-heading h1 { font-size: 2.4rem; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hero-heading h1 { font-size: 2.2rem; }
+  .tagline { font-size: 0.95rem; }
+  .hero-media img { max-height: 320px; }
+  .explore-head h1 { font-size: 0.9rem; }
+  .section-head h3 { font-size: 0.7rem; }
+  .art-card h3 { font-size: 1rem; }
+  .art-card-row { font-size: 0.65rem; }
+}
+
+/* Very small phones (320px-360px) */
+@media (max-width: 360px) {
+  .gallery-grid { grid-template-columns: 1fr; gap: 20px; }
+  .hero { padding: 36px 16px 20px; }
+  .wall-section { padding: 0 16px; }
+  .explore { padding: 24px 16px 40px; }
+  .nav { padding: 12px 16px; }
+}
+
+/* Safe area (notch phones) */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .site-footer { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .nav { padding-top: calc(14px + env(safe-area-inset-top)); }
 }
 
 /* ── BRAND LOGO ── */
