@@ -2,12 +2,14 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
+  LogOut, Settings, Image, Type, Save, Eye, Upload,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════
    TOKENS & SEED DATA
    ═══════════════════════════════════════════════════════════════ */
 const SWATCHES = ["#FF6A45", "#E3A73E", "#3FA79A", "#8D7CD8", "#E48FB0", "#6FA8D8"];
+const STORAGE_KEY = "valen-portfolio-data";
 
 const SEED_ARTWORKS = [
   { id: "a1", title: "Meridian", category: "Poster", year: 2025, medium: "Risograph print", imageUrl: "https://picsum.photos/seed/meridian-lanpus/1000/1300", description: "A two-colour riso poster built around a single typographic gesture — the letterforms bend along a horizon line that never quite resolves.", featured: true },
@@ -22,6 +24,7 @@ const SEED_META = {
   name: "Valen",
   tagline: "Graphic design, forged in late-night ink.",
   heroNote: "Selected work",
+  logoUrl: "",
   editPasscode: "valen2025",
 };
 
@@ -107,17 +110,23 @@ function useNavScrolled() {
   return scrolled;
 }
 
+/** Reads URL hash for routing: #admin → admin page */
+function useHashRoute() {
+  const [hash, setHash] = useState(window.location.hash.slice(1) || "");
+  useEffect(() => {
+    const fn = () => setHash(window.location.hash.slice(1) || "");
+    window.addEventListener("hashchange", fn);
+    return () => window.removeEventListener("hashchange", fn);
+  }, []);
+  return hash;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    ANIMATION COMPONENTS
    ═══════════════════════════════════════════════════════════════ */
 
 function ScrollProgress({ progress }) {
-  return (
-    <div
-      className="scroll-progress"
-      style={{ transform: `scaleX(${progress})` }}
-    />
-  );
+  return <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} />;
 }
 
 function GrainOverlay() {
@@ -139,7 +148,6 @@ function Vignette() {
 function TextSplitReveal({ text, delay = 0 }) {
   const reduced = useReducedMotion();
   if (reduced) return <>{text}</>;
-
   const chars = text.split("");
   return chars.map((char, i) => (
     <span
@@ -180,15 +188,12 @@ function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   const reduced = useReducedMotion();
-
   useEffect(() => {
     if (reduced) { setVisible(true); return; }
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) { setVisible(true); obs.disconnect(); }
-      },
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
       { threshold: 0.1 }
     );
     obs.observe(el);
@@ -207,12 +212,53 @@ function Reveal({ children, delay = 0, className = "" }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   ADAPTIVE IMAGE — detects aspect ratio and adapts
+   ═══════════════════════════════════════════════════════════════ */
+
+function AdaptiveImage({ src, alt, className = "", onError, ...props }) {
+  const [ratio, setRatio] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  const handleLoad = useCallback((e) => {
+    const { naturalWidth, naturalHeight } = e.target;
+    if (naturalWidth && naturalHeight) {
+      setRatio(naturalWidth / naturalHeight);
+    }
+  }, []);
+
+  const handleError = useCallback(() => {
+    setFailed(true);
+    onError?.();
+  }, [onError]);
+
+  if (failed) return null;
+
+  // Determine orientation class
+  let orientClass = "img-square";
+  if (ratio) {
+    if (ratio > 1.25) orientClass = "img-landscape";
+    else if (ratio < 0.8) orientClass = "img-portrait";
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={`${className} ${orientClass}`}
+      onLoad={handleLoad}
+      onError={handleError}
+      loading="lazy"
+      {...props}
+    />
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    ART CARD — with 3D tilt + cursor-following shine
    ═══════════════════════════════════════════════════════════════ */
 
-function ArtCard({ art, index, color, editMode, onOpen, onEdit, onDelete, onToggleFeatured, dark }) {
+function ArtCard({ art, index, color, onOpen, dark }) {
   const [imgOk, setImgOk] = useState(true);
-  const cardRef = useRef(null);
   const mediaRef = useRef(null);
 
   const handleMouseMove = useCallback((e) => {
@@ -237,7 +283,7 @@ function ArtCard({ art, index, color, editMode, onOpen, onEdit, onDelete, onTogg
   }, []);
 
   return (
-    <div className={`art-card ${dark ? "art-card-dark" : ""}`} ref={cardRef} style={{ "--card-glow": color + "30" }}>
+    <div className={`art-card ${dark ? "art-card-dark" : ""}`} style={{ "--card-glow": color + "30" }}>
       <button
         className="art-card-media"
         ref={mediaRef}
@@ -248,7 +294,7 @@ function ArtCard({ art, index, color, editMode, onOpen, onEdit, onDelete, onTogg
       >
         <div className="card-shine" />
         {imgOk ? (
-          <img src={art.imageUrl} alt={art.title} onError={() => setImgOk(false)} loading="lazy" />
+          <AdaptiveImage src={art.imageUrl} alt={art.title} onError={() => setImgOk(false)} />
         ) : (
           <div className="art-card-fallback">
             <ImageOff size={22} strokeWidth={1.4} />
@@ -256,23 +302,6 @@ function ArtCard({ art, index, color, editMode, onOpen, onEdit, onDelete, onTogg
           </div>
         )}
         <CropCorners />
-        {editMode && (
-          <span
-            className="feature-toggle"
-            role="button"
-            tabIndex={0}
-            aria-pressed={!!art.featured}
-            onClick={(e) => { e.stopPropagation(); onToggleFeatured(art); }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault(); e.stopPropagation(); onToggleFeatured(art);
-              }
-            }}
-            title={art.featured ? "Remove from featured" : "Mark as featured"}
-          >
-            <Star size={14} fill={art.featured ? "#FF6A45" : "none"} color={art.featured ? "#FF6A45" : "#F3EEE2"} />
-          </span>
-        )}
       </button>
       <div className="art-card-meta">
         <div className="art-card-row">
@@ -283,18 +312,12 @@ function ArtCard({ art, index, color, editMode, onOpen, onEdit, onDelete, onTogg
         <h3 onClick={() => onOpen(art)}>{art.title}</h3>
         <p className="mono dim small">{art.medium} · {art.year}</p>
       </div>
-      {editMode && (
-        <div className="art-card-actions">
-          <button onClick={() => onEdit(art)} aria-label="Edit"><Pencil size={14} /></button>
-          <button onClick={() => onDelete(art)} aria-label="Delete" className="danger"><Trash2 size={14} /></button>
-        </div>
-      )}
     </div>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   MODALS
+   MODALS (used in admin page)
    ═══════════════════════════════════════════════════════════════ */
 
 function ArtworkModal({ initial, categories, onClose, onSave }) {
@@ -345,7 +368,6 @@ function Lightbox({ art, color, onClose, onNav, position }) {
   useEscapeKey(onClose);
   useBodyScrollLock(true);
   const trapRef = useFocusTrap(true);
-
   useEffect(() => {
     const fn = (e) => {
       if (e.key === "ArrowRight") onNav(1);
@@ -364,12 +386,8 @@ function Lightbox({ art, color, onClose, onNav, position }) {
           <CropCorners />
           {position && (
             <>
-              <button className="lightbox-nav lightbox-nav-prev" onClick={() => onNav(-1)} aria-label="Previous piece">
-                <ChevronLeft size={20} />
-              </button>
-              <button className="lightbox-nav lightbox-nav-next" onClick={() => onNav(1)} aria-label="Next piece">
-                <ChevronRight size={20} />
-              </button>
+              <button className="lightbox-nav lightbox-nav-prev" onClick={() => onNav(-1)} aria-label="Previous piece"><ChevronLeft size={20} /></button>
+              <button className="lightbox-nav lightbox-nav-next" onClick={() => onNav(1)} aria-label="Next piece"><ChevronRight size={20} /></button>
             </>
           )}
         </div>
@@ -405,12 +423,13 @@ function ConfirmDelete({ art, onCancel, onConfirm }) {
   );
 }
 
-function EditLock({ passcode, onCancel, onUnlock }) {
+/* ═══════════════════════════════════════════════════════════════
+   ADMIN LOGIN GATE
+   ═══════════════════════════════════════════════════════════════ */
+
+function AdminLogin({ passcode, onUnlock }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
-  useEscapeKey(onCancel);
-  useBodyScrollLock(true);
-  const trapRef = useFocusTrap(true);
 
   function submit(e) {
     e.preventDefault();
@@ -419,33 +438,267 @@ function EditLock({ passcode, onCancel, onUnlock }) {
   }
 
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="modal small-modal" role="dialog" aria-modal="true" aria-label="Unlock edit mode" ref={trapRef}>
-        <div className="modal-head">
-          <span className="mono dim"><Lock size={12} style={{ marginRight: 6, verticalAlign: -1 }} />Editor access</span>
-          <button onClick={onCancel} aria-label="Close"><X size={18} /></button>
-        </div>
+    <div className="admin-login-wrap">
+      <div className="admin-login-card">
+        <div className="admin-login-icon"><Lock size={28} strokeWidth={1.5} /></div>
+        <h2>Admin Access</h2>
+        <p className="mono dim small">Enter your passcode to manage the portfolio.</p>
         <form onSubmit={submit}>
-          <div className="modal-body">
-            <p>Enter the editor passcode to add, edit, or remove pieces.</p>
-            <label>
-              <span>Passcode</span>
-              <input
-                type="password"
-                autoFocus
-                value={value}
-                onChange={(e) => { setValue(e.target.value); setError(false); }}
-                placeholder="••••••••"
-              />
-            </label>
-            {error && <p className="field-error mono">That passcode isn't right — try again.</p>}
-          </div>
-          <div className="modal-foot">
-            <button type="button" className="ghost" onClick={onCancel}>Cancel</button>
-            <button type="submit" className="primary" disabled={!value}><Lock size={14} /> Unlock</button>
-          </div>
+          <input
+            type="password"
+            autoFocus
+            value={value}
+            onChange={(e) => { setValue(e.target.value); setError(false); }}
+            placeholder="Enter passcode"
+            className="admin-login-input"
+          />
+          {error && <p className="field-error mono" style={{ marginTop: 8 }}>Wrong passcode — try again.</p>}
+          <button type="submit" className="primary admin-login-btn" disabled={!value}>
+            <Lock size={14} /> Unlock Dashboard
+          </button>
         </form>
+        <button className="ghost admin-back-btn" onClick={() => { window.location.hash = ""; }}>
+          ← Back to portfolio
+        </button>
       </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ADMIN DASHBOARD — full management page
+   ═══════════════════════════════════════════════════════════════ */
+
+function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, onUpdateArtworks, onLogout }) {
+  const [activeTab, setActiveTab] = useState("profile");
+  const [metaDraft, setMetaDraft] = useState(meta);
+  const [metaSaved, setMetaSaved] = useState(false);
+  const [modal, setModal] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Sync draft when meta changes externally
+  useEffect(() => { setMetaDraft(meta); }, [meta]);
+
+  function saveProfile() {
+    onUpdateMeta(metaDraft);
+    setMetaSaved(true);
+    setTimeout(() => setMetaSaved(false), 2000);
+  }
+
+  function handleSaveArt(form) {
+    const isEdit = !!form.id;
+    let next;
+    if (isEdit) {
+      next = artworks.map((a) => (a.id === form.id ? { ...form, year: Number(form.year) || form.year } : a));
+    } else {
+      const id = "a" + Date.now();
+      next = [...artworks, { ...form, id, year: Number(form.year) || form.year }];
+    }
+    onUpdateArtworks(next);
+    setModal(null);
+  }
+
+  function handleDelete() {
+    onUpdateArtworks(artworks.filter((a) => a.id !== deleteTarget.id));
+    setDeleteTarget(null);
+  }
+
+  function toggleFeatured(art) {
+    onUpdateArtworks(artworks.map((a) => (a.id === art.id ? { ...a, featured: !a.featured } : a)));
+  }
+
+  const tabs = [
+    { id: "profile", label: "Profile", icon: <Type size={16} /> },
+    { id: "artworks", label: "Artworks", icon: <Image size={16} /> },
+    { id: "settings", label: "Settings", icon: <Settings size={16} /> },
+  ];
+
+  return (
+    <div className="admin-dashboard">
+      {/* Header */}
+      <header className="admin-header">
+        <div className="admin-header-left">
+          <RegistrationMark size={18} />
+          <span className="admin-title">Dashboard</span>
+        </div>
+        <div className="admin-header-right">
+          <button className="ghost admin-preview-btn" onClick={() => window.open(window.location.origin, "_blank")}>
+            <Eye size={14} /> Preview Site
+          </button>
+          <button className="ghost admin-logout-btn" onClick={onLogout}>
+            <LogOut size={14} /> Log out
+          </button>
+        </div>
+      </header>
+
+      {/* Tab nav */}
+      <nav className="admin-tabs">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            className={`admin-tab ${activeTab === t.id ? "active" : ""}`}
+            onClick={() => setActiveTab(t.id)}
+          >
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Tab content */}
+      <div className="admin-content">
+        {activeTab === "profile" && (
+          <div className="admin-panel page-transition-enter">
+            <h2>Profile & Branding</h2>
+            <p className="mono dim small">Edit how your portfolio appears to visitors.</p>
+
+            <div className="admin-form">
+              <div className="admin-field">
+                <label className="mono dim small">Display Name</label>
+                <input
+                  value={metaDraft.name}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, name: e.target.value }))}
+                  placeholder="Valen"
+                />
+                <span className="admin-hint">Shown in the hero heading and navigation.</span>
+              </div>
+
+              <div className="admin-field">
+                <label className="mono dim small">Tagline / Quote</label>
+                <input
+                  value={metaDraft.tagline}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, tagline: e.target.value }))}
+                  placeholder="Graphic design, forged in late-night ink."
+                />
+                <span className="admin-hint">Displayed below your name on the home page.</span>
+              </div>
+
+              <div className="admin-field">
+                <label className="mono dim small">Logo URL</label>
+                <input
+                  value={metaDraft.logoUrl || ""}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, logoUrl: e.target.value }))}
+                  placeholder="https://... (leave empty for text-only branding)"
+                />
+                <span className="admin-hint">Optional logo image shown in the navigation bar.</span>
+                {metaDraft.logoUrl && (
+                  <div className="admin-logo-preview">
+                    <img src={metaDraft.logoUrl} alt="Logo preview" onError={(e) => { e.target.style.display = "none"; }} />
+                  </div>
+                )}
+              </div>
+
+              <div className="admin-field">
+                <label className="mono dim small">Section Label</label>
+                <input
+                  value={metaDraft.heroNote || ""}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, heroNote: e.target.value }))}
+                  placeholder="Selected work"
+                />
+                <span className="admin-hint">Small label above the hero heading.</span>
+              </div>
+
+              <div className="admin-actions">
+                <button className="primary" onClick={saveProfile}>
+                  <Save size={14} /> {metaSaved ? "Saved!" : "Save Profile"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "artworks" && (
+          <div className="admin-panel page-transition-enter">
+            <div className="admin-panel-header">
+              <div>
+                <h2>Artworks</h2>
+                <p className="mono dim small">{artworks.length} piece{artworks.length !== 1 ? "s" : ""} in portfolio</p>
+              </div>
+              <button className="primary" onClick={() => setModal({ art: null })}>
+                <Plus size={14} /> Add Piece
+              </button>
+            </div>
+
+            {artworks.length === 0 ? (
+              <div className="admin-empty">
+                <Upload size={32} strokeWidth={1.2} />
+                <p>No artworks yet. Add your first piece to get started.</p>
+              </div>
+            ) : (
+              <div className="admin-art-list">
+                {artworks.map((art, i) => (
+                  <div key={art.id} className="admin-art-item">
+                    <div className="admin-art-thumb">
+                      <img src={art.imageUrl} alt={art.title} onError={(e) => { e.target.style.display = "none"; }} />
+                    </div>
+                    <div className="admin-art-info">
+                      <div className="admin-art-top-row">
+                        <span className="mono dim small">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="swatch-chip" style={{ background: colorMap[art.category] || "#B9BDB0" }} />
+                        <strong>{art.title}</strong>
+                      </div>
+                      <span className="mono dim small">{art.category} · {art.medium} · {art.year}</span>
+                    </div>
+                    <div className="admin-art-controls">
+                      <button
+                        className={`admin-feat-btn ${art.featured ? "active" : ""}`}
+                        onClick={() => toggleFeatured(art)}
+                        title={art.featured ? "Remove from featured" : "Feature on home"}
+                      >
+                        <Star size={14} fill={art.featured ? "#FF6A45" : "none"} color={art.featured ? "#FF6A45" : "currentColor"} />
+                      </button>
+                      <button className="admin-edit-btn" onClick={() => setModal({ art })} title="Edit">
+                        <Pencil size={14} />
+                      </button>
+                      <button className="admin-delete-btn" onClick={() => setDeleteTarget(art)} title="Delete">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "settings" && (
+          <div className="admin-panel page-transition-enter">
+            <h2>Settings</h2>
+            <p className="mono dim small">Security and access configuration.</p>
+            <div className="admin-form">
+              <div className="admin-field">
+                <label className="mono dim small">Admin Passcode</label>
+                <input
+                  type="password"
+                  value={metaDraft.editPasscode}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, editPasscode: e.target.value }))}
+                  placeholder="valen2025"
+                />
+                <span className="admin-hint">Used to access this dashboard. Keep it secret.</span>
+              </div>
+              <div className="admin-field">
+                <label className="mono dim small">Admin URL</label>
+                <div className="admin-url-display mono dim small">
+                  {window.location.origin}/#admin
+                </div>
+                <span className="admin-hint">Bookmark this URL — it's not linked anywhere on the public site.</span>
+              </div>
+              <div className="admin-actions">
+                <button className="primary" onClick={saveProfile}>
+                  <Save size={14} /> {metaSaved ? "Saved!" : "Save Settings"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      {modal !== null && (
+        <ArtworkModal initial={modal.art} categories={categories} onClose={() => setModal(null)} onSave={handleSaveArt} />
+      )}
+      {deleteTarget && (
+        <ConfirmDelete art={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleDelete} />
+      )}
     </div>
   );
 }
@@ -463,31 +716,29 @@ export default function App() {
   const [meta, setMeta] = useState(SEED_META);
   const [artworks, setArtworks] = useState([]);
   const [page, setPage] = useState("home");
-  const [editMode, setEditMode] = useState(false);
-  const [editLockOpen, setEditLockOpen] = useState(false);
   const [sort, setSort] = useState("newest");
   const [navOpen, setNavOpen] = useState(false);
-  const [modal, setModal] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
   const [lightboxArt, setLightboxArt] = useState(null);
   const [filter, setFilter] = useState("All");
-  const [editingHero, setEditingHero] = useState(false);
-  const [heroDraft, setHeroDraft] = useState(SEED_META);
   const [pageKey, setPageKey] = useState(0);
+
+  // Admin
+  const hashRoute = useHashRoute();
+  const isAdminRoute = hashRoute === "admin";
+  const [adminAuthed, setAdminAuthed] = useState(false);
 
   const scrollProgress = useScrollProgress();
   const navScrolled = useNavScrolled();
 
-  // Simple localStorage persistence (no window.storage dependency)
   const persist = useCallback((nextMeta, nextArtworks) => {
     try {
-      localStorage.setItem("valen-portfolio-data", JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
     } catch { /* silently fail */ }
   }, []);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("valen-portfolio-data");
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         setMeta(parsed.meta || SEED_META);
@@ -536,37 +787,14 @@ export default function App() {
 
   const lightboxList = page === "home" ? featured : filteredExplore;
 
-  function updateArtworks(next) {
+  function handleUpdateMeta(newMeta) {
+    setMeta(newMeta);
+    persist(newMeta, artworks);
+  }
+
+  function handleUpdateArtworks(next) {
     setArtworks(next);
     persist(meta, next);
-  }
-
-  function handleSaveArt(form) {
-    const isEdit = !!form.id;
-    let next;
-    if (isEdit) {
-      next = artworks.map((a) => (a.id === form.id ? { ...form, year: Number(form.year) || form.year } : a));
-    } else {
-      const id = "a" + Date.now();
-      next = [...artworks, { ...form, id, year: Number(form.year) || form.year }];
-    }
-    updateArtworks(next);
-    setModal(null);
-  }
-
-  function handleDelete() {
-    updateArtworks(artworks.filter((a) => a.id !== deleteTarget.id));
-    setDeleteTarget(null);
-  }
-
-  function toggleFeatured(art) {
-    updateArtworks(artworks.map((a) => (a.id === art.id ? { ...a, featured: !a.featured } : a)));
-  }
-
-  function saveHero() {
-    setMeta(heroDraft);
-    persist(heroDraft, artworks);
-    setEditingHero(false);
   }
 
   function goto(p) {
@@ -588,31 +816,50 @@ export default function App() {
     );
   }
 
-  /* ── RENDER ── */
+  /* ── ADMIN ROUTE ── */
+  if (isAdminRoute) {
+    if (!adminAuthed) {
+      return (
+        <div className="site">
+          <AdminLogin passcode={meta.editPasscode} onUnlock={() => setAdminAuthed(true)} />
+        </div>
+      );
+    }
+    return (
+      <div className="site">
+        <AdminDashboard
+          meta={meta}
+          artworks={artworks}
+          categories={categories}
+          colorMap={colorMap}
+          onUpdateMeta={handleUpdateMeta}
+          onUpdateArtworks={handleUpdateArtworks}
+          onLogout={() => { setAdminAuthed(false); window.location.hash = ""; }}
+        />
+      </div>
+    );
+  }
+
+  /* ── PUBLIC PORTFOLIO ── */
   return (
     <div className="site">
       <ScrollProgress progress={scrollProgress} />
       <GrainOverlay />
       <Vignette />
 
-      {/* ── NAV ── */}
+      {/* ── NAV — clean, no edit toggle visible ── */}
       <header className={`nav ${navScrolled ? "scrolled" : ""}`}>
         <button className="brand" onClick={() => goto("home")}>
-          <RegistrationMark size={18} />
+          {meta.logoUrl ? (
+            <img src={meta.logoUrl} alt={meta.name} className="brand-logo" onError={(e) => { e.target.style.display = "none"; }} />
+          ) : (
+            <RegistrationMark size={18} />
+          )}
           <span>{meta.name}</span>
         </button>
         <nav className={`nav-links ${navOpen ? "nav-links-open" : ""}`}>
           <button className={page === "home" ? "active" : ""} onClick={() => goto("home")}>Home</button>
           <button className={page === "explore" ? "active" : ""} onClick={() => goto("explore")}>Explore</button>
-          <label className="edit-toggle">
-            <input
-              type="checkbox"
-              checked={editMode}
-              onChange={(e) => (e.target.checked ? setEditLockOpen(true) : setEditMode(false))}
-            />
-            <span className="toggle-track"><span className="toggle-thumb" /></span>
-            <span className="mono">{editMode ? "Editing" : "Edit mode"}</span>
-          </label>
         </nav>
         <button className="nav-burger" onClick={() => setNavOpen((v) => !v)} aria-label="Menu">
           <Menu size={20} />
@@ -629,29 +876,11 @@ export default function App() {
             </div>
 
             <div className="hero-heading">
-              {editingHero ? (
-                <div className="hero-edit">
-                  <input value={heroDraft.name} onChange={(e) => setHeroDraft((h) => ({ ...h, name: e.target.value }))} placeholder="Your name" />
-                  <input value={heroDraft.tagline} onChange={(e) => setHeroDraft((h) => ({ ...h, tagline: e.target.value }))} placeholder="Tagline" />
-                  <div className="row" style={{ gap: 8 }}>
-                    <button className="primary" onClick={saveHero}><Check size={14} /> Save</button>
-                    <button className="ghost" onClick={() => { setEditingHero(false); setHeroDraft(meta); }}>Cancel</button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <h1>
-                    <TextSplitReveal text={meta.name} delay={300} />
-                    <span className="accent-dot">.</span>
-                  </h1>
-                  <p className="tagline">{meta.tagline}</p>
-                  {editMode && (
-                    <button className="inline-edit" onClick={() => { setHeroDraft(meta); setEditingHero(true); }}>
-                      <Pencil size={12} /> edit intro
-                    </button>
-                  )}
-                </>
-              )}
+              <h1>
+                <TextSplitReveal text={meta.name} delay={300} />
+                <span className="accent-dot">.</span>
+              </h1>
+              <p className="tagline">{meta.tagline}</p>
             </div>
 
             {heroArt ? (
@@ -671,7 +900,6 @@ export default function App() {
             ) : (
               <div className="empty-hero">
                 <p>Nothing featured yet.</p>
-                {editMode && <button className="primary" onClick={() => setModal({ art: null })}><Plus size={14} /> Add your first piece</button>}
               </div>
             )}
           </section>
@@ -689,11 +917,7 @@ export default function App() {
                       art={art}
                       index={artworks.findIndex((a) => a.id === art.id)}
                       color={swatchFor(art.category, colorMap)}
-                      editMode={editMode}
                       onOpen={setLightboxArt}
-                      onEdit={(a) => setModal({ art: a })}
-                      onDelete={setDeleteTarget}
-                      onToggleFeatured={toggleFeatured}
                       dark
                     />
                   </Reveal>
@@ -714,11 +938,6 @@ export default function App() {
               <h1 className="mono">Everything</h1>
               <p className="mono dim">{filteredExplore.length} piece{filteredExplore.length !== 1 ? "s" : ""}</p>
             </div>
-            {editMode && (
-              <button className="primary" onClick={() => setModal({ art: null })}>
-                <Plus size={14} /> Add piece
-              </button>
-            )}
           </div>
 
           <div className="filter-row">
@@ -743,9 +962,6 @@ export default function App() {
           {filteredExplore.length === 0 ? (
             <div className="empty-hero">
               <p>{artworks.length === 0 ? "Nothing here yet." : "Nothing in this category."}</p>
-              {editMode && artworks.length === 0 && (
-                <button className="primary" onClick={() => setModal({ art: null })}><Plus size={14} /> Add your first piece</button>
-              )}
             </div>
           ) : (
             <div className="gallery-grid explore-grid">
@@ -755,11 +971,7 @@ export default function App() {
                     art={art}
                     index={artworks.findIndex((a) => a.id === art.id)}
                     color={swatchFor(art.category, colorMap)}
-                    editMode={editMode}
                     onOpen={setLightboxArt}
-                    onEdit={(a) => setModal({ art: a })}
-                    onDelete={setDeleteTarget}
-                    onToggleFeatured={toggleFeatured}
                   />
                 </Reveal>
               ))}
@@ -768,13 +980,7 @@ export default function App() {
         </main>
       )}
 
-      {/* ── OVERLAYS ── */}
-      {modal !== null && (
-        <ArtworkModal initial={modal.art} categories={categories} onClose={() => setModal(null)} onSave={handleSaveArt} />
-      )}
-      {deleteTarget && (
-        <ConfirmDelete art={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleDelete} />
-      )}
+      {/* ── LIGHTBOX ONLY (no edit overlays on public) ── */}
       {lightboxArt && (
         <Lightbox
           art={lightboxArt}
@@ -791,13 +997,6 @@ export default function App() {
             const next = (i + dir + lightboxList.length) % lightboxList.length;
             setLightboxArt(lightboxList[next]);
           }}
-        />
-      )}
-      {editLockOpen && (
-        <EditLock
-          passcode={meta.editPasscode}
-          onCancel={() => setEditLockOpen(false)}
-          onUnlock={() => { setEditMode(true); setEditLockOpen(false); }}
         />
       )}
     </div>
