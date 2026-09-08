@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { db } from './firebase';
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
@@ -987,40 +989,113 @@ export default function App() {
   const scrollProgress = useScrollProgress();
   const navScrolled = useNavScrolled();
 
-  const persist = useCallback((nextMeta, nextArtworks) => {
+  const persist = useCallback(async (nextMeta, nextArtworks) => {
     try {
+      // Still write to local storage as a backup
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
+      
+      // Sync to Firestore
+      const existingSnap = await getDocs(collection(db, "artworks"));
+      const existingIds = new Set();
+      existingSnap.forEach(d => existingIds.add(d.id));
+      
+      const nextIds = new Set(nextArtworks.map(a => a.id));
+      const batch = writeBatch(db);
+      
+      // Update config
+      batch.set(doc(db, "config", "meta"), nextMeta);
+      
+      // Upsert artworks
+      nextArtworks.forEach(art => {
+        batch.set(doc(db, "artworks", art.id), art);
+      });
+      
+      // Prune deleted artworks
+      existingIds.forEach(id => {
+        if (!nextIds.has(id)) {
+          batch.delete(doc(db, "artworks", id));
+        }
+      });
+      
+      await batch.commit();
     } catch (err) {
-      console.error("Failed to save data:", err);
-      alert("Error saving data. This is usually because you've hit the 5MB browser storage limit. Try uploading a smaller image or removing an old one.");
+      console.error("Failed to save data to Firebase:", err);
+      alert("Error saving data to the cloud. Check your connection or Firebase rules.");
     }
   }, []);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
-        const needsUpgrade = !loadedMeta.themes || 
-                             loadedMeta.themes.length < 50;
-        if (needsUpgrade) {
-          loadedMeta.themes = SEED_META.themes;
+    async function loadData() {
+      try {
+        const metaSnap = await getDoc(doc(db, "config", "meta"));
+        if (metaSnap.exists()) {
+          // Firestore is active!
+          const loadedMeta = { ...SEED_META, ...metaSnap.data() };
+          
+          // Force upgrade themes if the cloud config is old
+          if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
+            loadedMeta.themes = SEED_META.themes;
+            setDoc(doc(db, "config", "meta"), loadedMeta); // fire and forget update
+          }
+          setMeta(loadedMeta);
+
+          const artsSnap = await getDocs(collection(db, "artworks"));
+          const arts = [];
+          artsSnap.forEach(d => arts.push(d.data()));
+          
+          // Re-sort by ID descending to match original Date.now() chronological order
+          arts.sort((a, b) => (b.id > a.id ? 1 : -1));
+          setArtworks(arts);
+        } else {
+          // Cloud is empty. Run Migration from LocalStorage!
+          const raw = localStorage.getItem(STORAGE_KEY);
+          let loadedMeta = SEED_META;
+          let loadedArtworks = SEED_ARTWORKS;
+          
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
+            loadedArtworks = parsed.artworks || [];
+          }
+          
+          if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
+            loadedMeta.themes = SEED_META.themes;
+          }
+          
+          let modified = false;
+          loadedArtworks = loadedArtworks.map(a => {
+            if ((a.id === "a5" || a.id === "a6") && !a.featured) {
+              modified = true;
+              return { ...a, featured: true };
+            }
+            return a;
+          });
+          
+          setMeta(loadedMeta);
+          setArtworks(loadedArtworks);
+          
+          // Upload local data to initialize the empty cloud
+          try {
+            const batch = writeBatch(db);
+            batch.set(doc(db, "config", "meta"), loadedMeta);
+            loadedArtworks.forEach(art => {
+              batch.set(doc(db, "artworks", art.id), art);
+            });
+            await batch.commit();
+          } catch(e) {
+            console.error("Failed to run initial cloud sync:", e);
+          }
         }
-        setMeta(loadedMeta);
-        setArtworks(parsed.artworks || []);
-      } else {
+      } catch (err) {
+        console.error("Firebase load failed, falling back to local/seed:", err);
         setMeta(SEED_META);
         setArtworks(SEED_ARTWORKS);
-        persist(SEED_META, SEED_ARTWORKS);
+      } finally {
+        setLoading(false);
       }
-    } catch {
-      setMeta(SEED_META);
-      setArtworks(SEED_ARTWORKS);
-    } finally {
-      setLoading(false);
     }
-  }, [persist]);
+    loadData();
+  }, []);
 
   const categories = useMemo(() => {
     const seen = [];
