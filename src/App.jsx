@@ -11,23 +11,22 @@ import {
 const SWATCHES = ["#4A90FF", "#7B61FF", "#3FA79A", "#6FC3D8", "#A78BFA", "#38BDF8"];
 const STORAGE_KEY = "ike-portfolio-data";
 
-function processImageFile(file, maxDim = 2400) {
+function processImageFile(file, maxDim = 1200) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const originalDataUrl = e.target.result;
       const img = new window.Image();
       img.onload = () => {
-        // If image already fits, use original data — zero quality loss
-        if (img.naturalWidth <= maxDim && img.naturalHeight <= maxDim) {
-          resolve(originalDataUrl);
-          return;
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+        
+        // Scale down if larger than maxDim
+        if (width > maxDim || height > maxDim) {
+          const ratio = width / height;
+          if (width > height) { width = maxDim; height = maxDim / ratio; }
+          else { height = maxDim; width = maxDim * ratio; }
         }
-        // Only downscale when truly needed
-        let { width, height } = img;
-        const ratio = width / height;
-        if (width > height) { width = maxDim; height = maxDim / ratio; }
-        else { height = maxDim; width = maxDim * ratio; }
+        
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(width);
         canvas.height = Math.round(height);
@@ -35,12 +34,12 @@ function processImageFile(file, maxDim = 2400) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        // WebP gives much better quality per byte than JPEG
-        const webp = canvas.toDataURL("image/webp", 0.92);
-        // Fallback to high-quality JPEG if browser doesn't support WebP encoding
-        resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.92));
+        
+        // Force WebP compression at 0.82 to keep base64 strings tiny for localStorage
+        const webp = canvas.toDataURL("image/webp", 0.82);
+        resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.82));
       };
-      img.src = originalDataUrl;
+      img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
@@ -975,7 +974,10 @@ export default function App() {
   const persist = useCallback((nextMeta, nextArtworks) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
-    } catch { /* silently fail */ }
+    } catch (err) {
+      console.error("Failed to save data:", err);
+      alert("Error saving data. This is usually because you've hit the 5MB browser storage limit. Try uploading a smaller image or removing an old one.");
+    }
   }, []);
 
   useEffect(() => {
