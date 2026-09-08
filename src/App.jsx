@@ -752,10 +752,10 @@ function AdminDashboard({ meta, artworks, themes, onUpdateMeta, onUpdateArtworks
         </div>
         <div className="admin-header-right">
           <a href={window.location.origin} target="_blank" rel="noopener noreferrer" className="ghost admin-preview-btn" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Eye size={14} /> Preview Site
+            <Eye size={14} /> <span>Preview Site</span>
           </a>
           <button className="ghost admin-logout-btn" onClick={() => { onLogout(); window.location.hash = ""; }}>
-            <LogOut size={14} /> Log out
+            <LogOut size={14} /> <span>Log out</span>
           </button>
         </div>
       </header>
