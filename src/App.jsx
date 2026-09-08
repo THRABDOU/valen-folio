@@ -1,56 +1,111 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
-  Plus, Pencil, Trash2, X, Star, ArrowRight, Menu,
+  Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
-  LogOut, Settings, Image, Type, Save, Eye, Upload,
+  LogOut, Settings, Image as ImageIcon, Type, Save, Eye, Upload,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════
    TOKENS & SEED DATA
    ═══════════════════════════════════════════════════════════════ */
-const SWATCHES = ["#FF6A45", "#E3A73E", "#3FA79A", "#8D7CD8", "#E48FB0", "#6FA8D8"];
-const STORAGE_KEY = "valen-portfolio-data";
+const SWATCHES = ["#4A90FF", "#7B61FF", "#3FA79A", "#6FC3D8", "#A78BFA", "#38BDF8"];
+const STORAGE_KEY = "ike-portfolio-data";
 
-function processImageFile(file, maxWidth = 1200) {
+function processImageFile(file, maxDim = 2400) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const img = new Image();
+      const originalDataUrl = e.target.result;
+      const img = new window.Image();
       img.onload = () => {
-        let { width, height } = img;
-        if (width > maxWidth || height > maxWidth) {
-          const ratio = width / height;
-          if (width > height) { width = maxWidth; height = maxWidth / ratio; }
-          else { height = maxWidth; width = maxWidth * ratio; }
+        // If image already fits, use original data — zero quality loss
+        if (img.naturalWidth <= maxDim && img.naturalHeight <= maxDim) {
+          resolve(originalDataUrl);
+          return;
         }
+        // Only downscale when truly needed
+        let { width, height } = img;
+        const ratio = width / height;
+        if (width > height) { width = maxDim; height = maxDim / ratio; }
+        else { height = maxDim; width = maxDim * ratio; }
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = Math.round(width);
+        canvas.height = Math.round(height);
         const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.75));
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        // WebP gives much better quality per byte than JPEG
+        const webp = canvas.toDataURL("image/webp", 0.92);
+        // Fallback to high-quality JPEG if browser doesn't support WebP encoding
+        resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.92));
       };
-      img.src = e.target.result;
+      img.src = originalDataUrl;
     };
     reader.readAsDataURL(file);
   });
 }
 
 const SEED_ARTWORKS = [
-  { id: "a1", title: "Meridian", category: "Poster", year: 2025, medium: "Risograph print", imageUrl: "https://picsum.photos/seed/meridian-lanpus/1000/1300", description: "A two-colour riso poster built around a single typographic gesture — the letterforms bend along a horizon line that never quite resolves.", featured: true },
-  { id: "a2", title: "Northbound", category: "Branding", year: 2025, medium: "Identity system", imageUrl: "https://picsum.photos/seed/northbound-lanpus/1200/1200", description: "Wordmark, grid and colour system for a fictional outdoor outfitter — built to survive everything from a tote bag to a trailhead sign.", featured: true },
-  { id: "a3", title: "Split Frame", category: "Editorial", year: 2024, medium: "Magazine spread", imageUrl: "https://picsum.photos/seed/splitframe-lanpus/1300/900", description: "A double-page spread exploring how a single photograph can be cropped into two conflicting stories.", featured: true },
-  { id: "a4", title: "Undertow", category: "Illustration", year: 2024, medium: "Digital illustration", imageUrl: "https://picsum.photos/seed/undertow-lanpus/1000/1250", description: "Part of a small series about pressure and depth, drawn entirely in a five-colour palette.", featured: true },
-  { id: "a5", title: "Ledger", category: "Branding", year: 2024, medium: "Packaging", imageUrl: "https://picsum.photos/seed/ledger-lanpus/1100/1100", description: "Packaging study for a stationery brand — the die-line doubles as the decoration.", featured: false },
-  { id: "a6", title: "Low Static", category: "Poster", year: 2023, medium: "Screen print", imageUrl: "https://picsum.photos/seed/lowstatic-lanpus/1000/1400", description: "Gig poster for a three-band bill, printed in two runs on newsprint stock.", featured: false },
+  { id: "a1", title: "Meridian", category: "red", year: 2025, medium: "Risograph print", imageUrl: "https://picsum.photos/seed/meridian-lanpus/1000/1300", description: "A two-colour riso poster built around a single typographic gesture — the letterforms bend along a horizon line that never quite resolves.", featured: true, tags: ["typography", "riso", "minimal"] },
+  { id: "a2", title: "Northbound", category: "deep-blue", year: 2025, medium: "Identity system", imageUrl: "https://picsum.photos/seed/northbound-lanpus/1200/1200", description: "Wordmark, grid and colour system for a fictional outdoor outfitter — built to survive everything from a tote bag to a trailhead sign.", featured: true, tags: ["identity", "outdoor", "wordmark"] },
+  { id: "a3", title: "Split Frame", category: "obsidian", year: 2024, medium: "Magazine spread", imageUrl: "https://picsum.photos/seed/splitframe-lanpus/1300/900", description: "A double-page spread exploring how a single photograph can be cropped into two conflicting stories.", featured: true, tags: ["layout", "photography", "print"] },
+  { id: "a4", title: "Undertow", category: "lavender", year: 2024, medium: "Digital illustration", imageUrl: "https://picsum.photos/seed/undertow-lanpus/1000/1250", description: "Part of a small series about pressure and depth, drawn entirely in a five-colour palette.", featured: true, tags: ["digital", "colour", "series"] },
+  { id: "a5", title: "Ledger", category: "crimson", year: 2024, medium: "Packaging", imageUrl: "https://picsum.photos/seed/ledger-lanpus/1100/1100", description: "Packaging study for a stationery brand — the die-line doubles as the decoration.", featured: false, tags: ["packaging", "die-cut", "minimal"] },
+  { id: "a6", title: "Low Static", category: "ember", year: 2023, medium: "Screen print", imageUrl: "https://picsum.photos/seed/lowstatic-lanpus/1000/1400", description: "Gig poster for a three-band bill, printed in two runs on newsprint stock.", featured: false, tags: ["gig", "screen-print", "music"] },
 ];
 
 const SEED_META = {
-  name: "Valen",
+  name: "Ike",
   tagline: "Graphic design, forged in late-night ink.",
   heroNote: "Selected work",
-  logoUrl: "",
-  editPasscode: "valen2025",
+  footerQuote: "built with crop marks and too much ink.",
+  heroArtId: "",
+  editPasscode: "rendy",
+  themes: [
+    // Reds & Pinks
+    { id: "red", label: "Red", color: "#E53E3E", family: "Reds & Pinks" },
+    { id: "crimson", label: "Crimson", color: "#9B2C2C", family: "Reds & Pinks" },
+    { id: "ruby", label: "Ruby", color: "#C53030", family: "Reds & Pinks" },
+    { id: "rose", label: "Rose", color: "#F687B3", family: "Reds & Pinks" },
+    { id: "magenta", label: "Magenta", color: "#D53F8C", family: "Reds & Pinks" },
+    { id: "peach", label: "Peach", color: "#ED8936", family: "Reds & Pinks" },
+    // Yellows & Oranges
+    { id: "amber", label: "Amber", color: "#D69E2E", family: "Yellows & Oranges" },
+    { id: "gold", label: "Gold", color: "#ECC94B", family: "Yellows & Oranges" },
+    { id: "ember", label: "Ember", color: "#DD6B20", family: "Yellows & Oranges" },
+    { id: "mustard", label: "Mustard", color: "#B7791F", family: "Yellows & Oranges" },
+    { id: "sunset", label: "Sunset", color: "#ED64A6", family: "Yellows & Oranges" },
+    { id: "yellow", label: "Yellow", color: "#FAF089", family: "Yellows & Oranges" },
+    // Greens
+    { id: "emerald", label: "Emerald", color: "#38A169", family: "Greens" },
+    { id: "sage", label: "Sage", color: "#68D391", family: "Greens" },
+    { id: "olive", label: "Olive", color: "#749B3E", family: "Greens" },
+    { id: "lime", label: "Lime", color: "#9AE6B4", family: "Greens" },
+    { id: "forest", label: "Forest", color: "#276749", family: "Greens" },
+    { id: "mint", label: "Mint", color: "#81E6D9", family: "Greens" },
+    // Blues
+    { id: "blue", label: "Blue", color: "#3182CE", family: "Blues" },
+    { id: "deep-blue", label: "Deep Blue", color: "#2B6CB0", family: "Blues" },
+    { id: "azure", label: "Azure", color: "#4299E1", family: "Blues" },
+    { id: "cobalt", label: "Cobalt", color: "#2C5282", family: "Blues" },
+    { id: "cyan", label: "Cyan", color: "#0BC5EA", family: "Blues" },
+    { id: "navy", label: "Navy", color: "#1A365D", family: "Blues" },
+    // Purples
+    { id: "indigo", label: "Indigo", color: "#4C51BF", family: "Purples" },
+    { id: "violet", label: "Violet", color: "#805AD5", family: "Purples" },
+    { id: "lavender", label: "Lavender", color: "#B794F4", family: "Purples" },
+    { id: "plum", label: "Plum", color: "#553C9A", family: "Purples" },
+    { id: "amethyst", label: "Amethyst", color: "#9F7AEA", family: "Purples" },
+    { id: "orchid", label: "Orchid", color: "#D6BCFA", family: "Purples" },
+    // Monochromes & Neutrals
+    { id: "obsidian", label: "Obsidian", color: "#1A202C", family: "Monochromes & Neutrals" },
+    { id: "slate", label: "Slate", color: "#4A5568", family: "Monochromes & Neutrals" },
+    { id: "ash", label: "Ash", color: "#A0AEC0", family: "Monochromes & Neutrals" },
+    { id: "sepia", label: "Sepia", color: "#975A16", family: "Monochromes & Neutrals" },
+    { id: "ivory", label: "Ivory", color: "#FFFFF0", family: "Monochromes & Neutrals" },
+    { id: "charcoal", label: "Charcoal", color: "#2D3748", family: "Monochromes & Neutrals" },
+  ]
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -282,9 +337,13 @@ function AdaptiveImage({ src, alt, className = "", onError, ...props }) {
    ART CARD — with 3D tilt + cursor-following shine
    ═══════════════════════════════════════════════════════════════ */
 
-function ArtCard({ art, index, color, onOpen, dark }) {
+function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
   const [imgOk, setImgOk] = useState(true);
   const mediaRef = useRef(null);
+
+  const themeLabel = useMemo(() => {
+    return themes.find(t => t.id === art.category)?.label || art.category;
+  }, [themes, art.category]);
 
   const handleMouseMove = useCallback((e) => {
     const el = mediaRef.current;
@@ -332,10 +391,15 @@ function ArtCard({ art, index, color, onOpen, dark }) {
         <div className="art-card-row">
           <span className="mono dim">{String(index + 1).padStart(2, "0")}</span>
           <span className="swatch-chip" style={{ background: color }} />
-          <span className="mono dim">{art.category}</span>
+          <span className="mono dim">{themeLabel}</span>
         </div>
         <h3 onClick={() => onOpen(art)}>{art.title}</h3>
         <p className="mono dim small">{art.medium} · {art.year}</p>
+        {art.tags?.length > 0 && (
+          <div className="art-card-tags">
+            {art.tags.map((t) => <span key={t} className="art-tag">{t}</span>)}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -345,13 +409,29 @@ function ArtCard({ art, index, color, onOpen, dark }) {
    MODALS (used in admin page)
    ═══════════════════════════════════════════════════════════════ */
 
-function ArtworkModal({ initial, categories, onClose, onSave }) {
+function ArtworkModal({ initial, themes, onClose, onSave }) {
   const isEdit = !!initial?.id;
   const [form, setForm] = useState(
-    initial || { title: "", category: categories[0] || "Poster", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false }
+    initial || { title: "", category: themes[0]?.id || "", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false, tags: [] }
   );
+  const [tagInput, setTagInput] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   const canSave = form.title.trim() && form.imageUrl.trim();
+
+  function addTag(e) {
+    if (e.key === "Enter" && tagInput.trim()) {
+      e.preventDefault();
+      const tag = tagInput.trim().toLowerCase();
+      if (!(form.tags || []).includes(tag)) {
+        setForm(f => ({ ...f, tags: [...(f.tags || []), tag] }));
+      }
+      setTagInput("");
+    }
+  }
+  function removeTag(tag) {
+    setForm(f => ({ ...f, tags: (f.tags || []).filter(t => t !== tag) }));
+  }
+  const fileRef = useRef(null);
   useEscapeKey(onClose);
   useBodyScrollLock(true);
   const trapRef = useFocusTrap(true);
@@ -365,46 +445,100 @@ function ArtworkModal({ initial, categories, onClose, onSave }) {
         </div>
         <div className="modal-body">
           <label><span>Title</span><input value={form.title} onChange={set("title")} placeholder="Meridian" /></label>
-          <label>
-            <span>Artwork Image</span>
+          <div>
+            <span className="mono dim small" style={{ display: 'block', marginBottom: 6 }}>Artwork Image</span>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={async (e) => {
+                if (e.target.files[0]) {
+                  const b64 = await processImageFile(e.target.files[0]);
+                  setForm(f => ({ ...f, imageUrl: b64 }));
+                }
+                e.target.value = "";
+              }}
+            />
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <label className="ghost" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}>
+              <button type="button" className="ghost" style={{ flex: 1, justifyContent: 'center' }} onClick={() => fileRef.current?.click()}>
                 <Upload size={14} /> Upload Image
-                <input 
-                  type="file" 
-                  accept="image/*" 
-                  style={{ display: 'none' }}
-                  onChange={async (e) => {
-                    if (e.target.files[0]) {
-                      const b64 = await processImageFile(e.target.files[0]);
-                      setForm(f => ({ ...f, imageUrl: b64 }));
-                    }
-                  }} 
-                />
-              </label>
+              </button>
               {form.imageUrl && (
                 <button type="button" className="ghost" onClick={() => setForm(f => ({ ...f, imageUrl: "" }))}>
                   <Trash2 size={14} /> Remove Image
                 </button>
               )}
             </div>
-          </label>
+          </div>
           {form.imageUrl && (
-            <div className="admin-logo-preview" style={{ marginTop: -10 }}>
-              <img src={form.imageUrl} style={{ height: 60 }} alt="Preview" onError={(e) => { e.target.style.display = "none"; }} />
+            <div className="modal-img-preview">
+              <img src={form.imageUrl} alt="Preview" onError={(e) => { e.target.style.display = "none"; }} />
             </div>
           )}
-          <div className="modal-grid">
-            <label>
-              <span>Category</span>
-              <input value={form.category} onChange={set("category")} list="cat-list" placeholder="Poster" />
-              <datalist id="cat-list">{categories.map((c) => <option key={c} value={c} />)}</datalist>
-            </label>
+          <div className="modal-grid" style={{ gridTemplateColumns: '1fr' }}>
+            <div>
+              <span className="mono dim small" style={{ display: 'block', marginBottom: 12 }}>Theme</span>
+              <div className="theme-picker-container" style={{ display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 260, overflowY: 'auto', paddingRight: 6 }}>
+                {Object.entries(
+                  themes.reduce((acc, t) => {
+                    const f = t.family || "Other";
+                    if (!acc[f]) acc[f] = [];
+                    acc[f].push(t);
+                    return acc;
+                  }, {})
+                ).map(([family, group]) => (
+                  <div key={family} className="theme-group">
+                    <span className="mono dim small" style={{ display: 'block', marginBottom: 8, fontSize: '0.65rem', letterSpacing: '0.05em' }}>{family.toUpperCase()}</span>
+                    <div className="theme-picker" style={{ maxHeight: 'none', overflowY: 'visible', paddingRight: 0 }}>
+                      {group.map(t => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`theme-dot ${form.category === t.id ? 'active' : ''}`}
+                          style={{ '--dot-color': t.color }}
+                          onClick={() => setForm(f => ({ ...f, category: t.id }))}
+                          title={t.label}
+                        >
+                          <span className="theme-dot-inner" />
+                          <span className="theme-dot-label">{t.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
             <label><span>Year</span><input value={form.year} onChange={set("year")} placeholder="2025" inputMode="numeric" /></label>
           </div>
           <label><span>Medium</span><input value={form.medium} onChange={set("medium")} placeholder="Risograph print" /></label>
           <label><span>Description</span><textarea value={form.description} onChange={set("description")} rows={3} placeholder="A short note about the piece." /></label>
-          <label className="row"><input type="checkbox" checked={!!form.featured} onChange={set("featured")} /><span>Show on home page</span></label>
+          <div>
+            <span className="mono dim small" style={{ display: 'block', marginBottom: 6 }}>Tags</span>
+            <div className="tag-input-wrap">
+              {(form.tags || []).map(t => (
+                <span key={t} className="tag-chip">
+                  {t}
+                  <button type="button" onClick={() => removeTag(t)} className="tag-remove" aria-label={`Remove ${t}`}><X size={10} /></button>
+                </span>
+              ))}
+              <input
+                className="tag-input"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={addTag}
+                placeholder={(form.tags || []).length === 0 ? "Type a tag + Enter" : "Add more…"}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`featured-toggle-btn ${form.featured ? 'active' : ''}`}
+            onClick={() => setForm(f => ({ ...f, featured: !f.featured }))}
+          >
+            <Star size={16} fill={form.featured ? 'currentColor' : 'none'} />
+            {form.featured ? 'Featured — shown on home' : 'Add to home page'}
+          </button>
         </div>
         <div className="modal-foot">
           <button className="ghost" onClick={onClose}>Cancel</button>
@@ -522,7 +656,7 @@ function AdminLogin({ passcode, onUnlock }) {
    ADMIN DASHBOARD — full management page
    ═══════════════════════════════════════════════════════════════ */
 
-function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, onUpdateArtworks, onLogout }) {
+function AdminDashboard({ meta, artworks, themes, onUpdateMeta, onUpdateArtworks, onLogout }) {
   const [activeTab, setActiveTab] = useState("profile");
   const [metaDraft, setMetaDraft] = useState(meta);
   const [metaSaved, setMetaSaved] = useState(false);
@@ -536,6 +670,33 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
     onUpdateMeta(metaDraft);
     setMetaSaved(true);
     setTimeout(() => setMetaSaved(false), 2000);
+  }
+
+  function handleAddTheme() {
+    const id = "theme-" + Date.now();
+    setMetaDraft(d => ({
+      ...d,
+      themes: [...(d.themes || []), { id, label: "New Theme", color: "#6FC3D8" }]
+    }));
+  }
+
+  function handleUpdateTheme(index, field, value) {
+    setMetaDraft(d => {
+      const newThemes = [...(d.themes || [])];
+      newThemes[index] = { ...newThemes[index], [field]: value };
+      if (field === 'label') {
+        newThemes[index].id = value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      }
+      return { ...d, themes: newThemes };
+    });
+  }
+
+  function handleDeleteTheme(index) {
+    setMetaDraft(d => {
+      const newThemes = [...(d.themes || [])];
+      newThemes.splice(index, 1);
+      return { ...d, themes: newThemes };
+    });
   }
 
   function handleSaveArt(form) {
@@ -562,7 +723,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
 
   const tabs = [
     { id: "profile", label: "Profile", icon: <Type size={16} /> },
-    { id: "artworks", label: "Artworks", icon: <Image size={16} /> },
+    { id: "artworks", label: "Artworks", icon: <ImageIcon size={16} /> },
     { id: "settings", label: "Settings", icon: <Settings size={16} /> },
   ];
 
@@ -578,7 +739,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
           <a href={window.location.origin} target="_blank" rel="noopener noreferrer" className="ghost admin-preview-btn" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Eye size={14} /> Preview Site
           </a>
-          <button className="ghost admin-logout-btn" onClick={onLogout}>
+          <button className="ghost admin-logout-btn" onClick={() => { onLogout(); window.location.hash = ""; }}>
             <LogOut size={14} /> Log out
           </button>
         </div>
@@ -610,7 +771,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                 <input
                   value={metaDraft.name}
                   onChange={(e) => setMetaDraft((d) => ({ ...d, name: e.target.value }))}
-                  placeholder="Valen"
+                  placeholder="Ike"
                 />
                 <span className="admin-hint">Shown in the hero heading and navigation.</span>
               </div>
@@ -625,35 +786,16 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                 <span className="admin-hint">Displayed below your name on the home page.</span>
               </div>
 
+
+
               <div className="admin-field">
-                <label className="mono dim small">Logo Image</label>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <label className="ghost" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }}>
-                    <Upload size={14} /> Upload Logo
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      style={{ display: 'none' }}
-                      onChange={async (e) => {
-                        if (e.target.files[0]) {
-                          const b64 = await processImageFile(e.target.files[0], 400);
-                          setMetaDraft(d => ({ ...d, logoUrl: b64 }));
-                        }
-                      }} 
-                    />
-                  </label>
-                  {metaDraft.logoUrl && (
-                    <button type="button" className="ghost" onClick={() => setMetaDraft(d => ({ ...d, logoUrl: "" }))}>
-                      <Trash2 size={14} /> Remove Logo
-                    </button>
-                  )}
-                </div>
-                <span className="admin-hint">Optional logo image shown in the navigation bar. Replaces the crosshair icon.</span>
-                {metaDraft.logoUrl && (
-                  <div className="admin-logo-preview">
-                    <img src={metaDraft.logoUrl} alt="Logo preview" onError={(e) => { e.target.style.display = "none"; }} />
-                  </div>
-                )}
+                <label className="mono dim small">Footer Quote</label>
+                <input
+                  value={metaDraft.footerQuote || ""}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, footerQuote: e.target.value }))}
+                  placeholder="built with crop marks and too much ink."
+                />
+                <span className="admin-hint">Shown at the bottom of the page, after your name.</span>
               </div>
 
               <div className="admin-field">
@@ -702,10 +844,10 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                     <div className="admin-art-info">
                       <div className="admin-art-top-row">
                         <span className="mono dim small">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="swatch-chip" style={{ background: colorMap[art.category] || "#B9BDB0" }} />
+                        <span className="swatch-chip" style={{ background: (themes || []).find(t => t.id === art.category)?.color || "#B9BDB0" }} />
                         <strong>{art.title}</strong>
                       </div>
-                      <span className="mono dim small">{art.category} · {art.medium} · {art.year}</span>
+                      <span className="mono dim small">{(themes || []).find(t => t.id === art.category)?.label || art.category} · {art.medium} · {art.year}</span>
                     </div>
                     <div className="admin-art-controls">
                       <button
@@ -713,7 +855,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                         onClick={() => toggleFeatured(art)}
                         title={art.featured ? "Remove from featured" : "Feature on home"}
                       >
-                        <Star size={14} fill={art.featured ? "#FF6A45" : "none"} color={art.featured ? "#FF6A45" : "currentColor"} />
+                        <Star size={14} fill={art.featured ? "#4A90FF" : "none"} color={art.featured ? "#4A90FF" : "currentColor"} />
                       </button>
                       <button className="admin-edit-btn" onClick={() => setModal({ art })} title="Edit">
                         <Pencil size={14} />
@@ -740,7 +882,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                   type="password"
                   value={metaDraft.editPasscode}
                   onChange={(e) => setMetaDraft((d) => ({ ...d, editPasscode: e.target.value }))}
-                  placeholder="valen2025"
+                  placeholder="rendy"
                 />
                 <span className="admin-hint">Used to access this dashboard. Keep it secret.</span>
               </div>
@@ -750,6 +892,30 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
                   {window.location.origin}/#admin
                 </div>
                 <span className="admin-hint">Bookmark this URL — it's not linked anywhere on the public site.</span>
+              </div>
+              <div className="admin-field">
+                <label className="mono dim small">Main Hero Image</label>
+                <select value={metaDraft.heroArtId || ""} onChange={(e) => setMetaDraft(d => ({ ...d, heroArtId: e.target.value }))} className="hero-select">
+                  <option value="">Default (Most recent featured)</option>
+                  {artworks.filter(a => a.featured).map(a => (
+                    <option key={a.id} value={a.id}>{a.title}</option>
+                  ))}
+                </select>
+                <span className="admin-hint">Choose which featured image appears huge at the top of the home page.</span>
+              </div>
+              <div className="admin-field">
+                <label className="mono dim small">Custom Themes</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--wall-2)', padding: 12, borderRadius: 8, border: '1px solid var(--line)' }}>
+                  {(metaDraft.themes || []).map((t, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <input type="color" value={t.color} onChange={(e) => handleUpdateTheme(i, 'color', e.target.value)} style={{ padding: 0, width: 28, height: 28, border: 'none', borderRadius: 4, cursor: 'pointer', background: 'none' }} />
+                      <input type="text" value={t.label} onChange={(e) => handleUpdateTheme(i, 'label', e.target.value)} placeholder="Theme Name" style={{ flex: 1, padding: '4px 8px', fontSize: '0.85rem' }} />
+                      <button type="button" className="ghost" onClick={() => handleDeleteTheme(i)} style={{ padding: 4 }}><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                  <button type="button" className="ghost" onClick={handleAddTheme} style={{ alignSelf: 'flex-start', marginTop: 4, fontSize: '0.8rem' }}><Plus size={14} /> Add Theme</button>
+                </div>
+                <span className="admin-hint">These themes act as categories for your portfolio pieces.</span>
               </div>
               <div className="admin-actions">
                 <button className="primary" onClick={saveProfile}>
@@ -763,7 +929,7 @@ function AdminDashboard({ meta, artworks, categories, colorMap, onUpdateMeta, on
 
       {/* Modals */}
       {modal !== null && (
-        <ArtworkModal initial={modal.art} categories={categories} onClose={() => setModal(null)} onSave={handleSaveArt} />
+        <ArtworkModal initial={modal.art} themes={metaDraft.themes?.length ? metaDraft.themes : themes} onClose={() => setModal(null)} onSave={handleSaveArt} />
       )}
       {deleteTarget && (
         <ConfirmDelete art={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleDelete} />
@@ -789,6 +955,13 @@ export default function App() {
   const [navOpen, setNavOpen] = useState(false);
   const [lightboxArt, setLightboxArt] = useState(null);
   const [filter, setFilter] = useState("All");
+  const [tagFilter, setTagFilter] = useState(null);
+
+  const allTags = useMemo(() => {
+    const set = new Set();
+    artworks.forEach(a => (a.tags || []).forEach(t => set.add(t)));
+    return [...set].sort();
+  }, [artworks]);
   const [pageKey, setPageKey] = useState(0);
 
   // Admin
@@ -810,7 +983,15 @@ export default function App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        setMeta(parsed.meta || SEED_META);
+        const loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
+        const needsUpgrade = !loadedMeta.themes || 
+                             loadedMeta.themes.length === 0 || 
+                             loadedMeta.themes.length === 6 ||
+                             (loadedMeta.themes.length === 24 && !loadedMeta.themes[0].family);
+        if (needsUpgrade) {
+          loadedMeta.themes = SEED_META.themes;
+        }
+        setMeta(loadedMeta);
         setArtworks(parsed.artworks || []);
       } else {
         setMeta(SEED_META);
@@ -838,21 +1019,28 @@ export default function App() {
   }, [categories]);
 
   const featured = useMemo(() => artworks.filter((a) => a.featured), [artworks]);
-  const heroArt = featured[0];
-  const restFeatured = featured.slice(1);
+  const heroArt = useMemo(() => {
+    if (meta.heroArtId) {
+      const picked = featured.find(a => a.id === meta.heroArtId);
+      if (picked) return picked;
+    }
+    return featured[0] || null;
+  }, [featured, meta.heroArtId]);
+  const restFeatured = useMemo(() => featured.filter(a => a !== heroArt), [featured, heroArt]);
 
   useEffect(() => {
     if (filter !== "All" && !categories.includes(filter)) setFilter("All");
   }, [categories, filter]);
 
   const filteredExplore = useMemo(() => {
-    const base = filter === "All" ? artworks : artworks.filter((a) => a.category === filter);
+    let base = filter === "All" ? artworks : artworks.filter((a) => a.category === filter);
+    if (tagFilter) base = base.filter(a => (a.tags || []).includes(tagFilter));
     const sorted = [...base];
     if (sort === "newest") sorted.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
     else if (sort === "oldest") sorted.sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0));
     else if (sort === "az") sorted.sort((a, b) => a.title.localeCompare(b.title));
     return sorted;
-  }, [artworks, filter, sort]);
+  }, [artworks, filter, sort, tagFilter]);
 
   const lightboxList = page === "home" ? featured : filteredExplore;
 
@@ -899,8 +1087,7 @@ export default function App() {
         <AdminDashboard
           meta={meta}
           artworks={artworks}
-          categories={categories}
-          colorMap={colorMap}
+          themes={meta.themes || SEED_META.themes}
           onUpdateMeta={handleUpdateMeta}
           onUpdateArtworks={handleUpdateArtworks}
           onLogout={() => { setAdminAuthed(false); window.location.hash = ""; }}
@@ -919,11 +1106,7 @@ export default function App() {
       {/* ── NAV — clean, no edit toggle visible ── */}
       <header className={`nav ${navScrolled ? "scrolled" : ""}`}>
         <button className="brand" onClick={() => goto("home")}>
-          {meta.logoUrl ? (
-            <img src={meta.logoUrl} alt={meta.name} className="brand-logo" onError={(e) => { e.target.style.display = "none"; }} />
-          ) : (
-            <RegistrationMark size={18} />
-          )}
+          <RegistrationMark size={18} />
           <span>{meta.name}</span>
         </button>
         <nav className={`nav-links ${navOpen ? "nav-links-open" : ""}`}>
@@ -980,24 +1163,28 @@ export default function App() {
                 <button className="link-btn" onClick={() => goto("explore")}>See everything <ArrowRight size={14} /></button>
               </div>
               <div className="gallery-grid">
-                {restFeatured.map((art, i) => (
-                  <Reveal key={art.id} delay={i * 110}>
-                    <ArtCard
-                      art={art}
-                      index={artworks.findIndex((a) => a.id === art.id)}
-                      color={swatchFor(art.category, colorMap)}
-                      onOpen={setLightboxArt}
-                      dark
-                    />
-                  </Reveal>
-                ))}
+                {restFeatured.map((art, i) => {
+                  const themesList = meta.themes || SEED_META.themes;
+                  return (
+                    <Reveal key={art.id} delay={i * 110}>
+                      <ArtCard
+                        art={art}
+                        index={artworks.findIndex((a) => a.id === art.id)}
+                        color={themesList.find(t => t.id === art.category)?.color || swatchFor(art.category, colorMap)}
+                        onOpen={setLightboxArt}
+                        themes={themesList}
+                        dark
+                      />
+                    </Reveal>
+                  );
+                })}
               </div>
             </section>
           )}
 
           <footer className="site-footer">
             <RegistrationMark size={16} className="footer-reg" />
-            <p className="mono dim small">{meta.name} — built with crop marks and too much coffee.</p>
+            <p className="mono dim small">{meta.name} — {meta.footerQuote || "built with crop marks and too much ink."}</p>
           </footer>
         </main>
       ) : (
@@ -1012,12 +1199,26 @@ export default function App() {
           <div className="filter-row">
             <div className="chip-group">
               <button className={filter === "All" ? "chip active" : "chip"} onClick={() => setFilter("All")}>All</button>
-              {categories.map((c) => (
-                <button key={c} className={filter === c ? "chip active" : "chip"} onClick={() => setFilter(c)}>
-                  <span className="swatch-chip" style={{ background: colorMap[c] }} /> {c}
-                </button>
-              ))}
+              {categories.map((c) => {
+                const themesList = meta.themes || SEED_META.themes;
+                const theme = themesList.find(t => t.id === c);
+                return (
+                  <button key={c} className={filter === c ? "chip active" : "chip"} onClick={() => setFilter(c)}>
+                    <span className="swatch-chip" style={{ background: theme?.color || colorMap[c] }} /> {theme?.label || c}
+                  </button>
+                );
+              })}
             </div>
+            {allTags.length > 0 && (
+              <div className="chip-group" style={{ marginTop: 4 }}>
+                <button className={!tagFilter ? 'chip tag-filter-chip active' : 'chip tag-filter-chip'} onClick={() => setTagFilter(null)}><Tag size={11} /> All tags</button>
+                {allTags.map(t => (
+                  <button key={t} className={tagFilter === t ? 'chip tag-filter-chip active' : 'chip tag-filter-chip'} onClick={() => setTagFilter(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
             <label className="sort-select mono dim">
               <ArrowUpDown size={12} />
               <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort pieces">
@@ -1034,16 +1235,20 @@ export default function App() {
             </div>
           ) : (
             <div className="gallery-grid explore-grid">
-              {filteredExplore.map((art, i) => (
-                <Reveal key={art.id} delay={Math.min(i, 8) * 70}>
-                  <ArtCard
-                    art={art}
-                    index={artworks.findIndex((a) => a.id === art.id)}
-                    color={swatchFor(art.category, colorMap)}
-                    onOpen={setLightboxArt}
-                  />
-                </Reveal>
-              ))}
+              {filteredExplore.map((art, i) => {
+                const themesList = meta.themes || SEED_META.themes;
+                return (
+                  <Reveal key={art.id} delay={Math.min(i, 8) * 70}>
+                      <ArtCard
+                        art={art}
+                        index={artworks.findIndex((a) => a.id === art.id)}
+                        color={themesList.find(t => t.id === art.category)?.color || swatchFor(art.category, colorMap)}
+                        onOpen={setLightboxArt}
+                        themes={themesList}
+                      />
+                  </Reveal>
+                );
+              })}
             </div>
           )}
         </main>
