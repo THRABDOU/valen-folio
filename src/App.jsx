@@ -1025,76 +1025,65 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    async function loadData() {
+    // 1. Optimistic Fast Load from Local Cache
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
+        if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
+          loadedMeta.themes = SEED_META.themes;
+        }
+        setMeta(loadedMeta);
+        setArtworks(parsed.artworks || []);
+      } else {
+        setMeta(SEED_META);
+        setArtworks(SEED_ARTWORKS);
+      }
+    } catch (e) {
+      setMeta(SEED_META);
+      setArtworks(SEED_ARTWORKS);
+    }
+    
+    // Instantly remove loading screen!
+    setLoading(false);
+
+    // 2. Background Cloud Sync
+    async function syncCloud() {
       try {
         const metaSnap = await getDoc(doc(db, "config", "meta"));
         if (metaSnap.exists()) {
-          // Firestore is active!
           const loadedMeta = { ...SEED_META, ...metaSnap.data() };
-          
-          // Force upgrade themes if the cloud config is old
           if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
             loadedMeta.themes = SEED_META.themes;
-            setDoc(doc(db, "config", "meta"), loadedMeta); // fire and forget update
+            setDoc(doc(db, "config", "meta"), loadedMeta); 
           }
           setMeta(loadedMeta);
 
           const artsSnap = await getDocs(collection(db, "artworks"));
           const arts = [];
           artsSnap.forEach(d => arts.push(d.data()));
-          
-          // Re-sort by ID descending to match original Date.now() chronological order
           arts.sort((a, b) => (b.id > a.id ? 1 : -1));
           setArtworks(arts);
+          
+          // Update cache
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: loadedMeta, artworks: arts }));
         } else {
-          // Cloud is empty. Run Migration from LocalStorage!
-          const raw = localStorage.getItem(STORAGE_KEY);
-          let loadedMeta = SEED_META;
-          let loadedArtworks = SEED_ARTWORKS;
-          
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
-            loadedArtworks = parsed.artworks || [];
-          }
-          
-          if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
-            loadedMeta.themes = SEED_META.themes;
-          }
-          
-          let modified = false;
-          loadedArtworks = loadedArtworks.map(a => {
-            if ((a.id === "a5" || a.id === "a6") && !a.featured) {
-              modified = true;
-              return { ...a, featured: true };
-            }
-            return a;
+          // Empty cloud: Upload local data to initialize
+          const batch = writeBatch(db);
+          batch.set(doc(db, "config", "meta"), meta);
+          artworks.forEach(art => {
+            batch.set(doc(db, "artworks", art.id), art);
           });
-          
-          setMeta(loadedMeta);
-          setArtworks(loadedArtworks);
-          
-          // Upload local data to initialize the empty cloud
-          try {
-            const batch = writeBatch(db);
-            batch.set(doc(db, "config", "meta"), loadedMeta);
-            loadedArtworks.forEach(art => {
-              batch.set(doc(db, "artworks", art.id), art);
-            });
-            await batch.commit();
-          } catch(e) {
-            console.error("Failed to run initial cloud sync:", e);
-          }
+          await batch.commit();
         }
       } catch (err) {
-        console.error("Firebase load failed, falling back to local/seed:", err);
-        setMeta(SEED_META);
-        setArtworks(SEED_ARTWORKS);
-      } finally {
-        setLoading(false);
+        console.error("Firebase background sync failed (likely rules or network issue):", err);
       }
     }
-    loadData();
+    
+    syncCloud();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const categories = useMemo(() => {
