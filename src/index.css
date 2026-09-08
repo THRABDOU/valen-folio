@@ -724,7 +724,24 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 }
 .sort-select select:hover { color: var(--matte); border-color: var(--soft); }
 
-.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-group { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 8px; 
+}
+@media (max-width: 768px) {
+  .chip-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 4px;
+  }
+  .chip-group::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .chip {
   background: var(--wall-2);
   border: 1px solid var(--line);
