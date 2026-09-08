@@ -1146,9 +1146,13 @@ export default function App() {
   }
 
   function goto(p) {
+    if (page === p) {
+      setNavOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setPage(p);
     setNavOpen(false);
-    setPageKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1211,7 +1215,7 @@ export default function App() {
 
       {/* ── PAGES ── */}
       {page === "home" ? (
-        <main key={`home-${pageKey}`} className="page-transition-enter">
+        <main className="page-transition-enter">
           <section className="hero">
             <div className="hero-top mono dim">
               <span>{meta.heroNote || "Selected work"}</span>
@@ -1279,7 +1283,7 @@ export default function App() {
           </footer>
         </main>
       ) : (
-        <main className="explore page-transition-enter" key={`explore-${pageKey}`}>
+        <main className="explore page-transition-enter">
           <div className="explore-head">
             <div>
               <h1 className="mono">Everything</h1>
