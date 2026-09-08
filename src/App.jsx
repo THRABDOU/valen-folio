@@ -69,6 +69,9 @@ const SEED_META = {
     { id: "rose", label: "Rose", color: "#F687B3", family: "Reds & Pinks" },
     { id: "magenta", label: "Magenta", color: "#D53F8C", family: "Reds & Pinks" },
     { id: "peach", label: "Peach", color: "#ED8936", family: "Reds & Pinks" },
+    { id: "coral", label: "Coral", color: "#FF7F50", family: "Reds & Pinks" },
+    { id: "fuchsia", label: "Fuchsia", color: "#E81CFF", family: "Reds & Pinks" },
+    { id: "salmon", label: "Salmon", color: "#FC8181", family: "Reds & Pinks" },
     // Yellows & Oranges
     { id: "amber", label: "Amber", color: "#D69E2E", family: "Yellows & Oranges" },
     { id: "gold", label: "Gold", color: "#ECC94B", family: "Yellows & Oranges" },
@@ -76,6 +79,8 @@ const SEED_META = {
     { id: "mustard", label: "Mustard", color: "#B7791F", family: "Yellows & Oranges" },
     { id: "sunset", label: "Sunset", color: "#ED64A6", family: "Yellows & Oranges" },
     { id: "yellow", label: "Yellow", color: "#FAF089", family: "Yellows & Oranges" },
+    { id: "tangerine", label: "Tangerine", color: "#DD6B20", family: "Yellows & Oranges" },
+    { id: "bronze", label: "Bronze", color: "#B7791F", family: "Yellows & Oranges" },
     // Greens
     { id: "emerald", label: "Emerald", color: "#38A169", family: "Greens" },
     { id: "sage", label: "Sage", color: "#68D391", family: "Greens" },
@@ -83,6 +88,9 @@ const SEED_META = {
     { id: "lime", label: "Lime", color: "#9AE6B4", family: "Greens" },
     { id: "forest", label: "Forest", color: "#276749", family: "Greens" },
     { id: "mint", label: "Mint", color: "#81E6D9", family: "Greens" },
+    { id: "teal", label: "Teal", color: "#319795", family: "Greens" },
+    { id: "pine", label: "Pine", color: "#22543D", family: "Greens" },
+    { id: "chartreuse", label: "Chartreuse", color: "#D4DF37", family: "Greens" },
     // Blues
     { id: "blue", label: "Blue", color: "#3182CE", family: "Blues" },
     { id: "deep-blue", label: "Deep Blue", color: "#2B6CB0", family: "Blues" },
@@ -90,6 +98,9 @@ const SEED_META = {
     { id: "cobalt", label: "Cobalt", color: "#2C5282", family: "Blues" },
     { id: "cyan", label: "Cyan", color: "#0BC5EA", family: "Blues" },
     { id: "navy", label: "Navy", color: "#1A365D", family: "Blues" },
+    { id: "cerulean", label: "Cerulean", color: "#007BA7", family: "Blues" },
+    { id: "sky", label: "Sky", color: "#90CDF4", family: "Blues" },
+    { id: "sapphire", label: "Sapphire", color: "#0F52BA", family: "Blues" },
     // Purples
     { id: "indigo", label: "Indigo", color: "#4C51BF", family: "Purples" },
     { id: "violet", label: "Violet", color: "#805AD5", family: "Purples" },
@@ -97,6 +108,8 @@ const SEED_META = {
     { id: "plum", label: "Plum", color: "#553C9A", family: "Purples" },
     { id: "amethyst", label: "Amethyst", color: "#9F7AEA", family: "Purples" },
     { id: "orchid", label: "Orchid", color: "#D6BCFA", family: "Purples" },
+    { id: "lilac", label: "Lilac", color: "#E9D8FD", family: "Purples" },
+    { id: "mauve", label: "Mauve", color: "#B08D97", family: "Purples" },
     // Monochromes & Neutrals
     { id: "obsidian", label: "Obsidian", color: "#1A202C", family: "Monochromes & Neutrals" },
     { id: "slate", label: "Slate", color: "#4A5568", family: "Monochromes & Neutrals" },
@@ -104,6 +117,9 @@ const SEED_META = {
     { id: "sepia", label: "Sepia", color: "#975A16", family: "Monochromes & Neutrals" },
     { id: "ivory", label: "Ivory", color: "#FFFFF0", family: "Monochromes & Neutrals" },
     { id: "charcoal", label: "Charcoal", color: "#2D3748", family: "Monochromes & Neutrals" },
+    { id: "silver", label: "Silver", color: "#CBD5E0", family: "Monochromes & Neutrals" },
+    { id: "bone", label: "Bone", color: "#E2E8F0", family: "Monochromes & Neutrals" },
+    { id: "coffee", label: "Coffee", color: "#4A3018", family: "Monochromes & Neutrals" },
   ]
 };
 
@@ -987,9 +1003,7 @@ export default function App() {
         const parsed = JSON.parse(raw);
         const loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
         const needsUpgrade = !loadedMeta.themes || 
-                             loadedMeta.themes.length === 0 || 
-                             loadedMeta.themes.length === 6 ||
-                             (loadedMeta.themes.length === 24 && !loadedMeta.themes[0].family);
+                             loadedMeta.themes.length < 50;
         if (needsUpgrade) {
           loadedMeta.themes = SEED_META.themes;
         }

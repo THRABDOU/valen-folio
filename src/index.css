@@ -451,10 +451,16 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 
 /* ── GALLERY GRID ── */
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 30px;
   padding-bottom: 60px;
+}
+.gallery-grid > * {
+  flex: 1 1 280px;
+  max-width: 400px;
+  width: 100%;
 }
 
 /* ── REVEAL ANIMATIONS ── */
@@ -745,7 +751,10 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
   font-family: 'IBM Plex Mono', 'Fira Code', monospace;
 }
 
-.explore-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.explore-grid > * {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
 
 /* ── BUTTONS ── */
 .primary {
