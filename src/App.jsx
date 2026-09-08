@@ -1142,7 +1142,7 @@ export default function App() {
     }
     setPage(p);
     setNavOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0); // Instant scroll to prevent animation lag on mobile
   }
 
   /* ── LOADING ── */
