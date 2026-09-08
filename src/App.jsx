@@ -1144,8 +1144,8 @@ export default function App() {
                 <div className="hero-piece-meta">
                   <h2>{heroArt.title}</h2>
                   <p className="mono dim">
-                    <span className="swatch-chip" style={{ background: swatchFor(heroArt.category, colorMap) }} />
-                    {" "}{heroArt.category} · {heroArt.medium} · {heroArt.year}
+                    <span className="swatch-chip" style={{ background: (meta.themes || SEED_META.themes).find(t => t.id === heroArt.category)?.color || swatchFor(heroArt.category, colorMap) }} />
+                    {" "}{(meta.themes || SEED_META.themes).find(t => t.id === heroArt.category)?.label || heroArt.category} · {heroArt.medium} · {heroArt.year}
                   </p>
                 </div>
               </div>
