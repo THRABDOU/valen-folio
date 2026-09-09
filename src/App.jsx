@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { db } from './firebase';
-import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { supabase } from './supabase';
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
@@ -991,36 +990,30 @@ export default function App() {
 
   const persist = useCallback(async (nextMeta, nextArtworks) => {
     try {
-      // Still write to local storage as a backup
+      // Local backup
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
-      
-      // Sync to Firestore
-      const existingSnap = await getDocs(collection(db, "artworks"));
-      const existingIds = new Set();
-      existingSnap.forEach(d => existingIds.add(d.id));
-      
-      const nextIds = new Set(nextArtworks.map(a => a.id));
-      const batch = writeBatch(db);
-      
-      // Update config
-      batch.set(doc(db, "config", "meta"), nextMeta);
-      
-      // Upsert artworks
-      nextArtworks.forEach(art => {
-        batch.set(doc(db, "artworks", art.id), art);
-      });
-      
-      // Prune deleted artworks
-      existingIds.forEach(id => {
-        if (!nextIds.has(id)) {
-          batch.delete(doc(db, "artworks", id));
+
+      // Sync meta to Supabase
+      await supabase.from('config').upsert({ id: 'meta', data: nextMeta });
+
+      // Upsert each artwork
+      const rows = nextArtworks.map(art => ({ id: art.id, data: art }));
+      if (rows.length > 0) {
+        await supabase.from('artworks').upsert(rows);
+      }
+
+      // Get current cloud artwork IDs to prune deleted ones
+      const { data: cloudRows } = await supabase.from('artworks').select('id');
+      if (cloudRows) {
+        const nextIds = new Set(nextArtworks.map(a => a.id));
+        const toDelete = cloudRows.filter(r => !nextIds.has(r.id)).map(r => r.id);
+        if (toDelete.length > 0) {
+          await supabase.from('artworks').delete().in('id', toDelete);
         }
-      });
-      
-      await batch.commit();
+      }
     } catch (err) {
-      console.error("Failed to save data to Firebase:", err);
-      alert("Error saving data to the cloud. Check your connection or Firebase rules.");
+      console.error("Failed to save data to Supabase:", err);
+      alert("Error saving data to the cloud. Check your connection.");
     }
   }, []);
 
@@ -1044,42 +1037,39 @@ export default function App() {
     setArtworks(cachedArtworks);
     setLoading(false);
 
-    // 2. Background Cloud Sync — ALWAYS fetch from Firebase as the source of truth
+    // 2. Background Cloud Sync — Supabase is the source of truth
     async function syncCloud() {
       try {
-        const metaSnap = await getDoc(doc(db, "config", "meta"));
-        if (metaSnap.exists()) {
-          // Cloud has data — use it as the authoritative source
-          const cloudMeta = { ...SEED_META, ...metaSnap.data() };
+        const { data: metaRow } = await supabase.from('config').select('data').eq('id', 'meta').single();
+
+        if (metaRow?.data) {
+          // Cloud has data — use it
+          const cloudMeta = { ...SEED_META, ...metaRow.data };
           if (!cloudMeta.themes || cloudMeta.themes.length < 50) {
             cloudMeta.themes = SEED_META.themes;
-            setDoc(doc(db, "config", "meta"), cloudMeta).catch(() => {});
+            supabase.from('config').upsert({ id: 'meta', data: cloudMeta }).then(() => {});
           }
 
-          const artsSnap = await getDocs(collection(db, "artworks"));
-          const cloudArts = [];
-          artsSnap.forEach(d => cloudArts.push(d.data()));
+          const { data: artRows } = await supabase.from('artworks').select('data');
+          const cloudArts = (artRows || []).map(r => r.data);
           cloudArts.sort((a, b) => (b.id > a.id ? 1 : -1));
 
-          // Update React state with cloud data
           setMeta(cloudMeta);
           setArtworks(cloudArts);
 
-          // Update local cache so next load is instant
+          // Update local cache
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: cloudMeta, artworks: cloudArts }));
         } else {
-          // Cloud is empty — seed it with what we loaded from cache
-          // Use the variables from the closure above (NOT stale React state)
-          const batch = writeBatch(db);
-          batch.set(doc(db, "config", "meta"), cachedMeta);
-          cachedArtworks.forEach(art => {
-            batch.set(doc(db, "artworks", art.id), art);
-          });
-          await batch.commit();
-          console.log("Initial cloud sync complete — uploaded local data to Firebase.");
+          // Cloud is empty — seed it with cached data
+          await supabase.from('config').upsert({ id: 'meta', data: cachedMeta });
+          const rows = cachedArtworks.map(art => ({ id: art.id, data: art }));
+          if (rows.length > 0) {
+            await supabase.from('artworks').upsert(rows);
+          }
+          console.log("Initial cloud sync complete — uploaded local data to Supabase.");
         }
       } catch (err) {
-        console.error("Firebase sync failed:", err);
+        console.error("Supabase sync failed:", err);
       }
     }
 
