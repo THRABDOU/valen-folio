@@ -1025,65 +1025,65 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // 1. Optimistic Fast Load from Local Cache
+    // 1. Optimistic Fast Load from Local Cache (instant, no network wait)
+    let cachedMeta = SEED_META;
+    let cachedArtworks = SEED_ARTWORKS;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        const loadedMeta = { ...SEED_META, ...(parsed.meta || {}) };
-        if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
-          loadedMeta.themes = SEED_META.themes;
+        cachedMeta = { ...SEED_META, ...(parsed.meta || {}) };
+        if (!cachedMeta.themes || cachedMeta.themes.length < 50) {
+          cachedMeta.themes = SEED_META.themes;
         }
-        setMeta(loadedMeta);
-        setArtworks(parsed.artworks || []);
-      } else {
-        setMeta(SEED_META);
-        setArtworks(SEED_ARTWORKS);
+        cachedArtworks = parsed.artworks || SEED_ARTWORKS;
       }
-    } catch (e) {
-      setMeta(SEED_META);
-      setArtworks(SEED_ARTWORKS);
-    }
-    
-    // Instantly remove loading screen!
+    } catch (e) { /* use defaults */ }
+
+    setMeta(cachedMeta);
+    setArtworks(cachedArtworks);
     setLoading(false);
 
-    // 2. Background Cloud Sync
+    // 2. Background Cloud Sync — ALWAYS fetch from Firebase as the source of truth
     async function syncCloud() {
       try {
         const metaSnap = await getDoc(doc(db, "config", "meta"));
         if (metaSnap.exists()) {
-          const loadedMeta = { ...SEED_META, ...metaSnap.data() };
-          if (!loadedMeta.themes || loadedMeta.themes.length < 50) {
-            loadedMeta.themes = SEED_META.themes;
-            setDoc(doc(db, "config", "meta"), loadedMeta); 
+          // Cloud has data — use it as the authoritative source
+          const cloudMeta = { ...SEED_META, ...metaSnap.data() };
+          if (!cloudMeta.themes || cloudMeta.themes.length < 50) {
+            cloudMeta.themes = SEED_META.themes;
+            setDoc(doc(db, "config", "meta"), cloudMeta).catch(() => {});
           }
-          setMeta(loadedMeta);
 
           const artsSnap = await getDocs(collection(db, "artworks"));
-          const arts = [];
-          artsSnap.forEach(d => arts.push(d.data()));
-          arts.sort((a, b) => (b.id > a.id ? 1 : -1));
-          setArtworks(arts);
-          
-          // Update cache
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: loadedMeta, artworks: arts }));
+          const cloudArts = [];
+          artsSnap.forEach(d => cloudArts.push(d.data()));
+          cloudArts.sort((a, b) => (b.id > a.id ? 1 : -1));
+
+          // Update React state with cloud data
+          setMeta(cloudMeta);
+          setArtworks(cloudArts);
+
+          // Update local cache so next load is instant
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: cloudMeta, artworks: cloudArts }));
         } else {
-          // Empty cloud: Upload local data to initialize
+          // Cloud is empty — seed it with what we loaded from cache
+          // Use the variables from the closure above (NOT stale React state)
           const batch = writeBatch(db);
-          batch.set(doc(db, "config", "meta"), meta);
-          artworks.forEach(art => {
+          batch.set(doc(db, "config", "meta"), cachedMeta);
+          cachedArtworks.forEach(art => {
             batch.set(doc(db, "artworks", art.id), art);
           });
           await batch.commit();
+          console.log("Initial cloud sync complete — uploaded local data to Firebase.");
         }
       } catch (err) {
-        console.error("Firebase background sync failed (likely rules or network issue):", err);
+        console.error("Firebase sync failed:", err);
       }
     }
-    
+
     syncCloud();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const categories = useMemo(() => {
