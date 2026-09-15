@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
-  LogOut, Settings, Image as ImageIcon, Type, Save, Eye, Upload,
+  LogOut, Settings, Image as ImageIcon, Type, Save, Eye, Upload, Instagram,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -61,6 +61,7 @@ const SEED_META = {
   heroNote: "Selected work",
   footerQuote: "built with crop marks and too much ink.",
   heroArtId: "",
+  instagramUrl: "",
   editPasscode: "rendy",
   themes: [
     // Reds & Pinks
@@ -903,6 +904,15 @@ function AdminDashboard({ meta, artworks, themes, onUpdateMeta, onUpdateArtworks
                 <span className="admin-hint">Used to access this dashboard. Keep it secret.</span>
               </div>
               <div className="admin-field">
+                <label className="mono dim small">Instagram URL</label>
+                <input
+                  value={metaDraft.instagramUrl || ""}
+                  onChange={(e) => setMetaDraft((d) => ({ ...d, instagramUrl: e.target.value }))}
+                  placeholder="https://instagram.com/yourusername"
+                />
+                <span className="admin-hint">Your Instagram profile link. Shown in the footer so visitors can follow you.</span>
+              </div>
+              <div className="admin-field">
                 <label className="mono dim small">Admin URL</label>
                 <div className="admin-url-display mono dim small">
                   {window.location.origin}/#admin
@@ -1259,6 +1269,11 @@ export default function App() {
           <footer className="site-footer">
             <RegistrationMark size={16} className="footer-reg" />
             <p className="mono dim small">{meta.name} — {meta.footerQuote || "built with crop marks and too much ink."}</p>
+            {meta.instagramUrl && (
+              <a href={meta.instagramUrl} target="_blank" rel="noopener noreferrer" className="footer-instagram" title="Instagram">
+                <Instagram size={18} />
+              </a>
+            )}
           </footer>
         </main>
       ) : (

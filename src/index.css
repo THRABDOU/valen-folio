@@ -664,6 +664,20 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 .footer-reg {
   transition: transform 0.6s var(--ease-out-expo);
 }
+.footer-instagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--soft);
+  opacity: 0.6;
+  transition: opacity 0.3s, color 0.3s, transform 0.3s;
+  text-decoration: none;
+}
+.footer-instagram:hover {
+  opacity: 1;
+  color: var(--accent);
+  transform: scale(1.15);
+}
 
 /* ── EXPLORE PAGE ── */
 .explore {
