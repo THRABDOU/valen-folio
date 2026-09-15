@@ -358,9 +358,7 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
   const [imgOk, setImgOk] = useState(true);
   const mediaRef = useRef(null);
 
-  const themeLabel = useMemo(() => {
-    return themes.find(t => t.id === art.category)?.label || art.category;
-  }, [themes, art.category]);
+  const cats = Array.isArray(art.category) ? art.category : (art.category ? [art.category] : []);
 
   const handleMouseMove = useCallback((e) => {
     const el = mediaRef.current;
@@ -384,7 +382,7 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
   }, []);
 
   return (
-    <div className={`art-card ${dark ? "art-card-dark" : ""}`} style={{ "--card-glow": color + "30" }}>
+    <div className={`art-card ${dark ? "art-card-dark" : ""}`} style={{ "--card-glow": (color || "#B9BDB0") + "30" }}>
       <button
         className="art-card-media"
         ref={mediaRef}
@@ -407,8 +405,11 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
       <div className="art-card-meta">
         <div className="art-card-row">
           <span className="mono dim">{String(index + 1).padStart(2, "0")}</span>
-          <span className="swatch-chip" style={{ background: color }} />
-          <span className="mono dim">{themeLabel}</span>
+          {cats.map(c => {
+            const theme = themes.find(t => t.id === c);
+            return <span key={c} className="swatch-chip" style={{ background: theme?.color || color || "#B9BDB0" }} />;
+          })}
+          <span className="mono dim">{cats.map(c => themes.find(t => t.id === c)?.label || c).join(" · ")}</span>
         </div>
         <h3 onClick={() => onOpen(art)}>{art.title}</h3>
         <p className="mono dim small">{art.medium} · {art.year}</p>
@@ -495,7 +496,7 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
           )}
           <div className="modal-grid" style={{ gridTemplateColumns: '1fr' }}>
             <div>
-              <span className="mono dim small" style={{ display: 'block', marginBottom: 12 }}>Theme</span>
+              <span className="mono dim small" style={{ display: 'block', marginBottom: 12 }}>Theme <span className="dim" style={{ opacity: 0.5 }}>(pick up to 3)</span></span>
               <div className="theme-picker-container" style={{ display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 260, overflowY: 'auto', paddingRight: 6 }}>
                 {Object.entries(
                   themes.reduce((acc, t) => {
@@ -508,19 +509,35 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
                   <div key={family} className="theme-group">
                     <span className="mono dim small" style={{ display: 'block', marginBottom: 8, fontSize: '0.65rem', letterSpacing: '0.05em' }}>{family.toUpperCase()}</span>
                     <div className="theme-picker" style={{ maxHeight: 'none', overflowY: 'visible', paddingRight: 0 }}>
-                      {group.map(t => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          className={`theme-dot ${form.category === t.id ? 'active' : ''}`}
-                          style={{ '--dot-color': t.color }}
-                          onClick={() => setForm(f => ({ ...f, category: t.id }))}
-                          title={t.label}
-                        >
-                          <span className="theme-dot-inner" />
-                          <span className="theme-dot-label">{t.label}</span>
-                        </button>
-                      ))}
+                      {group.map(t => {
+                        const cats = Array.isArray(form.category) ? form.category : (form.category ? [form.category] : []);
+                        const isSelected = cats.includes(t.id);
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            className={`theme-dot ${isSelected ? 'active' : ''}`}
+                            style={{ '--dot-color': t.color }}
+                            onClick={() => {
+                              setForm(f => {
+                                const prev = Array.isArray(f.category) ? f.category : (f.category ? [f.category] : []);
+                                if (prev.includes(t.id)) {
+                                  // Deselect (but keep at least one)
+                                  const next = prev.filter(c => c !== t.id);
+                                  return { ...f, category: next.length > 0 ? next : prev };
+                                } else if (prev.length < 3) {
+                                  return { ...f, category: [...prev, t.id] };
+                                }
+                                return f; // already 3 selected
+                              });
+                            }}
+                            title={t.label}
+                          >
+                            <span className="theme-dot-inner" />
+                            <span className="theme-dot-label">{t.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -597,7 +614,10 @@ function Lightbox({ art, color, onClose, onNav, position }) {
         </div>
         <div className="lightbox-info">
           <span className="mono dim row">
-            <span className="swatch-chip" style={{ background: color }} /> {art.category} · {art.medium} · {art.year}
+            {getCatsArray(art.category).map(c => (
+              <span key={c} className="swatch-chip" style={{ background: color }} />
+            ))}
+            {" "}{getCatsArray(art.category).join(" · ")} · {art.medium} · {art.year}
             {position && <span className="lightbox-pos">{position}</span>}
           </span>
           <h2>{art.title}</h2>
@@ -861,10 +881,12 @@ function AdminDashboard({ meta, artworks, themes, onUpdateMeta, onUpdateArtworks
                     <div className="admin-art-info">
                       <div className="admin-art-top-row">
                         <span className="mono dim small">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="swatch-chip" style={{ background: (themes || []).find(t => t.id === art.category)?.color || "#B9BDB0" }} />
+                        {getCatsArray(art.category).map(c => (
+                          <span key={c} className="swatch-chip" style={{ background: (themes || []).find(t => t.id === c)?.color || "#B9BDB0" }} />
+                        ))}
                         <strong>{art.title}</strong>
                       </div>
-                      <span className="mono dim small">{(themes || []).find(t => t.id === art.category)?.label || art.category} · {art.medium} · {art.year}</span>
+                      <span className="mono dim small">{getCatsArray(art.category).map(c => (themes || []).find(t => t.id === c)?.label || c).join(" · ")} · {art.medium} · {art.year}</span>
                     </div>
                     <div className="admin-art-controls">
                       <button
@@ -969,7 +991,15 @@ function AdminDashboard({ meta, artworks, themes, onUpdateMeta, onUpdateArtworks
    ═══════════════════════════════════════════════════════════════ */
 
 function swatchFor(category, map) {
-  return map[category] || "#B9BDB0";
+  const cats = Array.isArray(category) ? category : (category ? [category] : []);
+  for (const c of cats) {
+    if (map[c]) return map[c];
+  }
+  return "#B9BDB0";
+}
+
+function getCatsArray(category) {
+  return Array.isArray(category) ? category : (category ? [category] : []);
 }
 
 export default function App() {
@@ -1088,15 +1118,22 @@ export default function App() {
 
   const categories = useMemo(() => {
     const seen = [];
-    artworks.forEach((a) => { if (a.category && !seen.includes(a.category)) seen.push(a.category); });
+    artworks.forEach((a) => {
+      const cats = Array.isArray(a.category) ? a.category : (a.category ? [a.category] : []);
+      cats.forEach(c => { if (c && !seen.includes(c)) seen.push(c); });
+    });
     return seen;
   }, [artworks]);
 
   const colorMap = useMemo(() => {
+    const themesList = meta.themes || SEED_META.themes;
     const m = {};
-    categories.forEach((c, i) => { m[c] = SWATCHES[i % SWATCHES.length]; });
+    categories.forEach((c, i) => {
+      const theme = themesList.find(t => t.id === c);
+      m[c] = theme?.color || SWATCHES[i % SWATCHES.length];
+    });
     return m;
-  }, [categories]);
+  }, [categories, meta.themes]);
 
   const featured = useMemo(() => artworks.filter((a) => a.featured), [artworks]);
   const heroArt = useMemo(() => {
@@ -1113,7 +1150,10 @@ export default function App() {
   }, [categories, filter]);
 
   const filteredExplore = useMemo(() => {
-    let base = filter === "All" ? artworks : artworks.filter((a) => a.category === filter);
+    let base = filter === "All" ? artworks : artworks.filter((a) => {
+      const cats = Array.isArray(a.category) ? a.category : (a.category ? [a.category] : []);
+      return cats.includes(filter);
+    });
     if (tagFilter) base = base.filter(a => (a.tags || []).includes(tagFilter));
     const sorted = [...base];
     if (sort === "newest") sorted.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
@@ -1228,8 +1268,11 @@ export default function App() {
                 <div className="hero-piece-meta">
                   <h2>{heroArt.title}</h2>
                   <p className="mono dim">
-                    <span className="swatch-chip" style={{ background: (meta.themes || SEED_META.themes).find(t => t.id === heroArt.category)?.color || swatchFor(heroArt.category, colorMap) }} />
-                    {" "}{(meta.themes || SEED_META.themes).find(t => t.id === heroArt.category)?.label || heroArt.category} · {heroArt.medium} · {heroArt.year}
+                    {getCatsArray(heroArt.category).map(c => {
+                      const theme = (meta.themes || SEED_META.themes).find(t => t.id === c);
+                      return <span key={c} className="swatch-chip" style={{ background: theme?.color || swatchFor(c, colorMap) }} />;
+                    })}
+                    {" "}{getCatsArray(heroArt.category).map(c => (meta.themes || SEED_META.themes).find(t => t.id === c)?.label || c).join(" · ")} · {heroArt.medium} · {heroArt.year}
                   </p>
                 </div>
               </div>
@@ -1254,7 +1297,7 @@ export default function App() {
                       <ArtCard
                         art={art}
                         index={artworks.findIndex((a) => a.id === art.id)}
-                        color={themesList.find(t => t.id === art.category)?.color || swatchFor(art.category, colorMap)}
+                        color={swatchFor(art.category, colorMap)}
                         onOpen={setLightboxArt}
                         themes={themesList}
                         dark
@@ -1331,7 +1374,7 @@ export default function App() {
                       <ArtCard
                         art={art}
                         index={artworks.findIndex((a) => a.id === art.id)}
-                        color={themesList.find(t => t.id === art.category)?.color || swatchFor(art.category, colorMap)}
+                        color={swatchFor(art.category, colorMap)}
                         onOpen={setLightboxArt}
                         themes={themesList}
                       />
