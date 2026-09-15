@@ -222,7 +222,8 @@ function useHashRoute() {
    ANIMATION COMPONENTS
    ═══════════════════════════════════════════════════════════════ */
 
-function ScrollProgress({ progress }) {
+function ScrollProgress() {
+  const progress = useScrollProgress();
   return <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} />;
 }
 
@@ -1025,7 +1026,6 @@ export default function App() {
   const isAdminRoute = hashRoute === "admin";
   const [adminAuthed, setAdminAuthed] = useState(false);
 
-  const scrollProgress = useScrollProgress();
   const navScrolled = useNavScrolled();
 
   const persist = useCallback(async (nextMeta, nextArtworks) => {
@@ -1223,7 +1223,7 @@ export default function App() {
   /* ── PUBLIC PORTFOLIO ── */
   return (
     <div className="site">
-      <ScrollProgress progress={scrollProgress} />
+      <ScrollProgress />
       <GrainOverlay />
       <Vignette />
 
