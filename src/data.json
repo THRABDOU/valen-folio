@@ -337,9 +337,202 @@
       "featured": true,
       "tags": [
         "poster",
-        "finehalftone"
+        "ike",
+        "halftone"
       ],
       "id": "a1789846583831"
+    },
+    {
+      "title": "WITHERING",
+      "category": [
+        "sage",
+        "pine",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/withering-png-cca30db5.webp",
+      "description": "What once flourished will slowly fade.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "fabric",
+        "ike"
+      ],
+      "id": "a1789847574346"
+    },
+    {
+      "title": "MALEVOLENT",
+      "category": [
+        "violet",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/malevolent-png-1e710263.webp",
+      "description": "What a cruel world.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "clean",
+        "ike",
+        "fabric"
+      ],
+      "id": "a1789847665269"
+    },
+    {
+      "title": "WRETCHED",
+      "category": [
+        "navy",
+        "cobalt",
+        "charcoal"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/wretched-png-83e8b546.webp",
+      "description": "Disappointing.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "grunge",
+        "ike"
+      ],
+      "id": "a1789847743299"
+    },
+    {
+      "title": "SAMAR",
+      "category": [
+        "blue",
+        "deep-blue",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/samar-png-d75c2b1e.webp",
+      "description": "Late night talk.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "halftone",
+        "ike"
+      ],
+      "id": "a1789847815648"
+    },
+    {
+      "title": "DELUSIONAL",
+      "category": [
+        "gold",
+        "mustard",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/delusional-png-17fd9b12.webp",
+      "description": "A study in overthinking.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "halftone",
+        "ike"
+      ],
+      "id": "a1789847906301"
+    },
+    {
+      "title": "MALICE",
+      "category": [
+        "red",
+        "crimson",
+        "ruby"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/malice-png-d61c06b1.webp",
+      "description": "Not every flower means peace.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "halftone",
+        "ike"
+      ],
+      "id": "a1789848014142"
+    },
+    {
+      "title": "REVERIE",
+      "category": [
+        "rose",
+        "magenta",
+        "bone"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/reverie-png-f73b8eb4.webp",
+      "description": "A moment outside of time.",
+      "featured": true,
+      "tags": [
+        "poster",
+        "grunge",
+        "metal",
+        "ike"
+      ],
+      "id": "a1789848082138"
+    },
+    {
+      "title": "SEETHE",
+      "category": [
+        "yellow",
+        "coffee",
+        "tangerine"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/seethe-png-562edc52.webp",
+      "description": "Something is burning beneath the calm.",
+      "featured": true,
+      "tags": [
+        "poster",
+        "thermal",
+        "grunge",
+        "ike"
+      ],
+      "id": "a1789848161822"
+    },
+    {
+      "title": "COMPOSURE",
+      "category": [
+        "obsidian",
+        "silver",
+        "navy"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/composure-png-a2b9bda0.webp",
+      "description": "The quieter is gets , the louder it burns.",
+      "featured": true,
+      "tags": [
+        "poster",
+        "grunge",
+        "chains"
+      ],
+      "id": "a1789848219170"
+    },
+    {
+      "title": "TEMPERED",
+      "category": [
+        "charcoal",
+        "plum",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/tempered-png-fa6132a1.webp",
+      "description": "Duel tests the blade , war tests the man.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "grunge",
+        "ike"
+      ],
+      "id": "a1789848531806"
     }
   ]
 }
