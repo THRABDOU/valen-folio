@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { supabase } from './supabase';
+import portfolioData from './data.json';
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
   Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
@@ -10,7 +10,6 @@ import {
    TOKENS & SEED DATA
    ═══════════════════════════════════════════════════════════════ */
 const SWATCHES = ["#4A90FF", "#7B61FF", "#3FA79A", "#6FC3D8", "#A78BFA", "#38BDF8"];
-const STORAGE_KEY = "ike-portfolio-data";
 
 function processImageFile(file, maxDim = 1200) {
   return new Promise((resolve) => {
@@ -46,84 +45,8 @@ function processImageFile(file, maxDim = 1200) {
   });
 }
 
-const SEED_ARTWORKS = [
-  { id: "a1", title: "Meridian", category: "red", year: 2025, medium: "Risograph print", imageUrl: "https://picsum.photos/seed/meridian-lanpus/1000/1300", description: "A two-colour riso poster built around a single typographic gesture — the letterforms bend along a horizon line that never quite resolves.", featured: true, tags: ["typography", "riso", "minimal"] },
-  { id: "a2", title: "Northbound", category: "deep-blue", year: 2025, medium: "Identity system", imageUrl: "https://picsum.photos/seed/northbound-lanpus/1200/1200", description: "Wordmark, grid and colour system for a fictional outdoor outfitter — built to survive everything from a tote bag to a trailhead sign.", featured: true, tags: ["identity", "outdoor", "wordmark"] },
-  { id: "a3", title: "Split Frame", category: "obsidian", year: 2024, medium: "Magazine spread", imageUrl: "https://picsum.photos/seed/splitframe-lanpus/1300/900", description: "A double-page spread exploring how a single photograph can be cropped into two conflicting stories.", featured: true, tags: ["layout", "photography", "print"] },
-  { id: "a4", title: "Undertow", category: "lavender", year: 2024, medium: "Digital illustration", imageUrl: "https://picsum.photos/seed/undertow-lanpus/1000/1250", description: "Part of a small series about pressure and depth, drawn entirely in a five-colour palette.", featured: true, tags: ["digital", "colour", "series"] },
-  { id: "a5", title: "Ledger", category: "crimson", year: 2024, medium: "Packaging", imageUrl: "https://picsum.photos/seed/ledger-lanpus/1100/1100", description: "Packaging study for a stationery brand — the die-line doubles as the decoration.", featured: false, tags: ["packaging", "die-cut", "minimal"] },
-  { id: "a6", title: "Low Static", category: "ember", year: 2023, medium: "Screen print", imageUrl: "https://picsum.photos/seed/lowstatic-lanpus/1000/1400", description: "Gig poster for a three-band bill, printed in two runs on newsprint stock.", featured: false, tags: ["gig", "screen-print", "music"] },
-];
-
-const SEED_META = {
-  name: "Ike",
-  tagline: "Graphic design, forged in late-night ink.",
-  heroNote: "Selected work",
-  footerQuote: "built with crop marks and too much ink.",
-  heroArtId: "",
-  instagramUrl: "",
-  editPasscode: "rendy",
-  themes: [
-    // Reds & Pinks
-    { id: "red", label: "Red", color: "#E53E3E", family: "Reds & Pinks" },
-    { id: "crimson", label: "Crimson", color: "#9B2C2C", family: "Reds & Pinks" },
-    { id: "ruby", label: "Ruby", color: "#C53030", family: "Reds & Pinks" },
-    { id: "rose", label: "Rose", color: "#F687B3", family: "Reds & Pinks" },
-    { id: "magenta", label: "Magenta", color: "#D53F8C", family: "Reds & Pinks" },
-    { id: "peach", label: "Peach", color: "#ED8936", family: "Reds & Pinks" },
-    { id: "coral", label: "Coral", color: "#FF7F50", family: "Reds & Pinks" },
-    { id: "fuchsia", label: "Fuchsia", color: "#E81CFF", family: "Reds & Pinks" },
-    { id: "salmon", label: "Salmon", color: "#FC8181", family: "Reds & Pinks" },
-    // Yellows & Oranges
-    { id: "amber", label: "Amber", color: "#D69E2E", family: "Yellows & Oranges" },
-    { id: "gold", label: "Gold", color: "#ECC94B", family: "Yellows & Oranges" },
-    { id: "ember", label: "Ember", color: "#DD6B20", family: "Yellows & Oranges" },
-    { id: "mustard", label: "Mustard", color: "#B7791F", family: "Yellows & Oranges" },
-    { id: "sunset", label: "Sunset", color: "#ED64A6", family: "Yellows & Oranges" },
-    { id: "yellow", label: "Yellow", color: "#FAF089", family: "Yellows & Oranges" },
-    { id: "tangerine", label: "Tangerine", color: "#DD6B20", family: "Yellows & Oranges" },
-    { id: "bronze", label: "Bronze", color: "#B7791F", family: "Yellows & Oranges" },
-    // Greens
-    { id: "emerald", label: "Emerald", color: "#38A169", family: "Greens" },
-    { id: "sage", label: "Sage", color: "#68D391", family: "Greens" },
-    { id: "olive", label: "Olive", color: "#749B3E", family: "Greens" },
-    { id: "lime", label: "Lime", color: "#9AE6B4", family: "Greens" },
-    { id: "forest", label: "Forest", color: "#276749", family: "Greens" },
-    { id: "mint", label: "Mint", color: "#81E6D9", family: "Greens" },
-    { id: "teal", label: "Teal", color: "#319795", family: "Greens" },
-    { id: "pine", label: "Pine", color: "#22543D", family: "Greens" },
-    { id: "chartreuse", label: "Chartreuse", color: "#D4DF37", family: "Greens" },
-    // Blues
-    { id: "blue", label: "Blue", color: "#3182CE", family: "Blues" },
-    { id: "deep-blue", label: "Deep Blue", color: "#2B6CB0", family: "Blues" },
-    { id: "azure", label: "Azure", color: "#4299E1", family: "Blues" },
-    { id: "cobalt", label: "Cobalt", color: "#2C5282", family: "Blues" },
-    { id: "cyan", label: "Cyan", color: "#0BC5EA", family: "Blues" },
-    { id: "navy", label: "Navy", color: "#1A365D", family: "Blues" },
-    { id: "cerulean", label: "Cerulean", color: "#007BA7", family: "Blues" },
-    { id: "sky", label: "Sky", color: "#90CDF4", family: "Blues" },
-    { id: "sapphire", label: "Sapphire", color: "#0F52BA", family: "Blues" },
-    // Purples
-    { id: "indigo", label: "Indigo", color: "#4C51BF", family: "Purples" },
-    { id: "violet", label: "Violet", color: "#805AD5", family: "Purples" },
-    { id: "lavender", label: "Lavender", color: "#B794F4", family: "Purples" },
-    { id: "plum", label: "Plum", color: "#553C9A", family: "Purples" },
-    { id: "amethyst", label: "Amethyst", color: "#9F7AEA", family: "Purples" },
-    { id: "orchid", label: "Orchid", color: "#D6BCFA", family: "Purples" },
-    { id: "lilac", label: "Lilac", color: "#E9D8FD", family: "Purples" },
-    { id: "mauve", label: "Mauve", color: "#B08D97", family: "Purples" },
-    // Monochromes & Neutrals
-    { id: "obsidian", label: "Obsidian", color: "#1A202C", family: "Monochromes & Neutrals" },
-    { id: "slate", label: "Slate", color: "#4A5568", family: "Monochromes & Neutrals" },
-    { id: "ash", label: "Ash", color: "#A0AEC0", family: "Monochromes & Neutrals" },
-    { id: "sepia", label: "Sepia", color: "#975A16", family: "Monochromes & Neutrals" },
-    { id: "ivory", label: "Ivory", color: "#FFFFF0", family: "Monochromes & Neutrals" },
-    { id: "charcoal", label: "Charcoal", color: "#2D3748", family: "Monochromes & Neutrals" },
-    { id: "silver", label: "Silver", color: "#CBD5E0", family: "Monochromes & Neutrals" },
-    { id: "bone", label: "Bone", color: "#E2E8F0", family: "Monochromes & Neutrals" },
-    { id: "coffee", label: "Coffee", color: "#4A3018", family: "Monochromes & Neutrals" },
-  ]
-};
+const SEED_ARTWORKS = portfolioData.artworks;
+const SEED_META = portfolioData.meta;
 
 /* ═══════════════════════════════════════════════════════════════
    HOOKS
@@ -474,7 +397,23 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
               onChange={async (e) => {
                 if (e.target.files[0]) {
                   const b64 = await processImageFile(e.target.files[0]);
-                  setForm(f => ({ ...f, imageUrl: b64 }));
+                  try {
+                    const res = await fetch('/api/upload', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ base64: b64, filename: form.title || e.target.files[0].name }),
+                    });
+                    if (res.ok) {
+                      const { url } = await res.json();
+                      setForm(f => ({ ...f, imageUrl: url }));
+                    } else {
+                      // Fallback: use base64 directly (works in dev preview)
+                      setForm(f => ({ ...f, imageUrl: b64 }));
+                    }
+                  } catch {
+                    // API not available (deployed site) — use base64
+                    setForm(f => ({ ...f, imageUrl: b64 }));
+                  }
                 }
                 e.target.value = "";
               }}
@@ -1021,99 +960,34 @@ export default function App() {
   }, [artworks]);
   const [pageKey, setPageKey] = useState(0);
 
-  // Admin
+  // Admin — only available on localhost
   const hashRoute = useHashRoute();
+  const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
   const isAdminRoute = hashRoute === "admin";
   const [adminAuthed, setAdminAuthed] = useState(false);
 
   const navScrolled = useNavScrolled();
 
   const persist = useCallback(async (nextMeta, nextArtworks) => {
+    if (!isLocal) return;
     try {
-      // Local backup
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: nextMeta, artworks: nextArtworks }));
-
-      // Sync meta to Supabase
-      await supabase.from('config').upsert({ id: 'meta', data: nextMeta });
-
-      // Upsert each artwork
-      const rows = nextArtworks.map(art => ({ id: art.id, data: art }));
-      if (rows.length > 0) {
-        await supabase.from('artworks').upsert(rows);
-      }
-
-      // Get current cloud artwork IDs to prune deleted ones
-      const { data: cloudRows } = await supabase.from('artworks').select('id');
-      if (cloudRows) {
-        const nextIds = new Set(nextArtworks.map(a => a.id));
-        const toDelete = cloudRows.filter(r => !nextIds.has(r.id)).map(r => r.id);
-        if (toDelete.length > 0) {
-          await supabase.from('artworks').delete().in('id', toDelete);
-        }
-      }
+      const res = await fetch('/api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ meta: nextMeta, artworks: nextArtworks }),
+      });
+      if (!res.ok) throw new Error('Save failed');
     } catch (err) {
-      console.error("Failed to save data to Supabase:", err);
-      alert("Error saving data to the cloud. Check your connection.");
+      console.error("Failed to save:", err);
+      alert("Error saving. Is the admin server running? (npm run admin)");
     }
-  }, []);
+  }, [isLocal]);
 
+  // Load data — comes from data.json (static import), no network needed
   useEffect(() => {
-    // 1. Optimistic Fast Load from Local Cache (instant, no network wait)
-    let cachedMeta = SEED_META;
-    let cachedArtworks = SEED_ARTWORKS;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        cachedMeta = { ...SEED_META, ...(parsed.meta || {}) };
-        if (!cachedMeta.themes || cachedMeta.themes.length < 50) {
-          cachedMeta.themes = SEED_META.themes;
-        }
-        cachedArtworks = parsed.artworks || SEED_ARTWORKS;
-      }
-    } catch (e) { /* use defaults */ }
-
-    setMeta(cachedMeta);
-    setArtworks(cachedArtworks);
+    setMeta(SEED_META);
+    setArtworks(SEED_ARTWORKS);
     setLoading(false);
-
-    // 2. Background Cloud Sync — Supabase is the source of truth
-    async function syncCloud() {
-      try {
-        const { data: metaRow } = await supabase.from('config').select('data').eq('id', 'meta').single();
-
-        if (metaRow?.data) {
-          // Cloud has data — use it
-          const cloudMeta = { ...SEED_META, ...metaRow.data };
-          if (!cloudMeta.themes || cloudMeta.themes.length < 50) {
-            cloudMeta.themes = SEED_META.themes;
-            supabase.from('config').upsert({ id: 'meta', data: cloudMeta }).then(() => {});
-          }
-
-          const { data: artRows } = await supabase.from('artworks').select('data');
-          const cloudArts = (artRows || []).map(r => r.data);
-          cloudArts.sort((a, b) => (b.id > a.id ? 1 : -1));
-
-          setMeta(cloudMeta);
-          setArtworks(cloudArts);
-
-          // Update local cache
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: cloudMeta, artworks: cloudArts }));
-        } else {
-          // Cloud is empty — seed it with cached data
-          await supabase.from('config').upsert({ id: 'meta', data: cachedMeta });
-          const rows = cachedArtworks.map(art => ({ id: art.id, data: art }));
-          if (rows.length > 0) {
-            await supabase.from('artworks').upsert(rows);
-          }
-          console.log("Initial cloud sync complete — uploaded local data to Supabase.");
-        }
-      } catch (err) {
-        console.error("Supabase sync failed:", err);
-      }
-    }
-
-    syncCloud();
   }, []);
 
   const categories = useMemo(() => {
@@ -1199,6 +1073,15 @@ export default function App() {
 
   /* ── ADMIN ROUTE ── */
   if (isAdminRoute) {
+    if (!isLocal) {
+      return (
+        <div className="site" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", flexDirection: "column", gap: 16 }}>
+          <Lock size={32} strokeWidth={1.2} />
+          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 400 }}>Admin is localhost only</h2>
+          <p className="mono dim small" style={{ maxWidth: 400, textAlign: 'center' }}>Run <code style={{ background: 'var(--wall-3)', padding: '2px 8px', borderRadius: 4 }}>npm run admin</code> on your machine, then open <code style={{ background: 'var(--wall-3)', padding: '2px 8px', borderRadius: 4 }}>localhost:5173/#admin</code></p>
+        </div>
+      );
+    }
     if (!adminAuthed) {
       return (
         <div className="site">
