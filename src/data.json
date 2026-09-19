@@ -4,70 +4,342 @@
     "tagline": "Graphic design, forged in late-night ink.",
     "heroNote": "Selected work",
     "footerQuote": "built with crop marks and too much ink.",
-    "heroArtId": "",
+    "heroArtId": "a1789846583831",
     "instagramUrl": "",
     "editPasscode": "rendy",
     "themes": [
-      { "id": "red", "label": "Red", "color": "#E53E3E", "family": "Reds & Pinks" },
-      { "id": "crimson", "label": "Crimson", "color": "#9B2C2C", "family": "Reds & Pinks" },
-      { "id": "ruby", "label": "Ruby", "color": "#C53030", "family": "Reds & Pinks" },
-      { "id": "rose", "label": "Rose", "color": "#F687B3", "family": "Reds & Pinks" },
-      { "id": "magenta", "label": "Magenta", "color": "#D53F8C", "family": "Reds & Pinks" },
-      { "id": "peach", "label": "Peach", "color": "#ED8936", "family": "Reds & Pinks" },
-      { "id": "coral", "label": "Coral", "color": "#FF7F50", "family": "Reds & Pinks" },
-      { "id": "fuchsia", "label": "Fuchsia", "color": "#E81CFF", "family": "Reds & Pinks" },
-      { "id": "salmon", "label": "Salmon", "color": "#FC8181", "family": "Reds & Pinks" },
-      { "id": "amber", "label": "Amber", "color": "#D69E2E", "family": "Yellows & Oranges" },
-      { "id": "gold", "label": "Gold", "color": "#ECC94B", "family": "Yellows & Oranges" },
-      { "id": "ember", "label": "Ember", "color": "#DD6B20", "family": "Yellows & Oranges" },
-      { "id": "mustard", "label": "Mustard", "color": "#B7791F", "family": "Yellows & Oranges" },
-      { "id": "sunset", "label": "Sunset", "color": "#ED64A6", "family": "Yellows & Oranges" },
-      { "id": "yellow", "label": "Yellow", "color": "#FAF089", "family": "Yellows & Oranges" },
-      { "id": "tangerine", "label": "Tangerine", "color": "#DD6B20", "family": "Yellows & Oranges" },
-      { "id": "bronze", "label": "Bronze", "color": "#B7791F", "family": "Yellows & Oranges" },
-      { "id": "emerald", "label": "Emerald", "color": "#38A169", "family": "Greens" },
-      { "id": "sage", "label": "Sage", "color": "#68D391", "family": "Greens" },
-      { "id": "olive", "label": "Olive", "color": "#749B3E", "family": "Greens" },
-      { "id": "lime", "label": "Lime", "color": "#9AE6B4", "family": "Greens" },
-      { "id": "forest", "label": "Forest", "color": "#276749", "family": "Greens" },
-      { "id": "mint", "label": "Mint", "color": "#81E6D9", "family": "Greens" },
-      { "id": "teal", "label": "Teal", "color": "#319795", "family": "Greens" },
-      { "id": "pine", "label": "Pine", "color": "#22543D", "family": "Greens" },
-      { "id": "chartreuse", "label": "Chartreuse", "color": "#D4DF37", "family": "Greens" },
-      { "id": "blue", "label": "Blue", "color": "#3182CE", "family": "Blues" },
-      { "id": "deep-blue", "label": "Deep Blue", "color": "#2B6CB0", "family": "Blues" },
-      { "id": "azure", "label": "Azure", "color": "#4299E1", "family": "Blues" },
-      { "id": "cobalt", "label": "Cobalt", "color": "#2C5282", "family": "Blues" },
-      { "id": "cyan", "label": "Cyan", "color": "#0BC5EA", "family": "Blues" },
-      { "id": "navy", "label": "Navy", "color": "#1A365D", "family": "Blues" },
-      { "id": "cerulean", "label": "Cerulean", "color": "#007BA7", "family": "Blues" },
-      { "id": "sky", "label": "Sky", "color": "#90CDF4", "family": "Blues" },
-      { "id": "sapphire", "label": "Sapphire", "color": "#0F52BA", "family": "Blues" },
-      { "id": "indigo", "label": "Indigo", "color": "#4C51BF", "family": "Purples" },
-      { "id": "violet", "label": "Violet", "color": "#805AD5", "family": "Purples" },
-      { "id": "lavender", "label": "Lavender", "color": "#B794F4", "family": "Purples" },
-      { "id": "plum", "label": "Plum", "color": "#553C9A", "family": "Purples" },
-      { "id": "amethyst", "label": "Amethyst", "color": "#9F7AEA", "family": "Purples" },
-      { "id": "orchid", "label": "Orchid", "color": "#D6BCFA", "family": "Purples" },
-      { "id": "lilac", "label": "Lilac", "color": "#E9D8FD", "family": "Purples" },
-      { "id": "mauve", "label": "Mauve", "color": "#B08D97", "family": "Purples" },
-      { "id": "obsidian", "label": "Obsidian", "color": "#1A202C", "family": "Monochromes & Neutrals" },
-      { "id": "slate", "label": "Slate", "color": "#4A5568", "family": "Monochromes & Neutrals" },
-      { "id": "ash", "label": "Ash", "color": "#A0AEC0", "family": "Monochromes & Neutrals" },
-      { "id": "sepia", "label": "Sepia", "color": "#975A16", "family": "Monochromes & Neutrals" },
-      { "id": "ivory", "label": "Ivory", "color": "#FFFFF0", "family": "Monochromes & Neutrals" },
-      { "id": "charcoal", "label": "Charcoal", "color": "#2D3748", "family": "Monochromes & Neutrals" },
-      { "id": "silver", "label": "Silver", "color": "#CBD5E0", "family": "Monochromes & Neutrals" },
-      { "id": "bone", "label": "Bone", "color": "#E2E8F0", "family": "Monochromes & Neutrals" },
-      { "id": "coffee", "label": "Coffee", "color": "#4A3018", "family": "Monochromes & Neutrals" }
+      {
+        "id": "red",
+        "label": "Red",
+        "color": "#E53E3E",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "crimson",
+        "label": "Crimson",
+        "color": "#9B2C2C",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "ruby",
+        "label": "Ruby",
+        "color": "#C53030",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "rose",
+        "label": "Rose",
+        "color": "#F687B3",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "magenta",
+        "label": "Magenta",
+        "color": "#D53F8C",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "peach",
+        "label": "Peach",
+        "color": "#ED8936",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "coral",
+        "label": "Coral",
+        "color": "#FF7F50",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "fuchsia",
+        "label": "Fuchsia",
+        "color": "#E81CFF",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "salmon",
+        "label": "Salmon",
+        "color": "#FC8181",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "amber",
+        "label": "Amber",
+        "color": "#D69E2E",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "gold",
+        "label": "Gold",
+        "color": "#ECC94B",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "ember",
+        "label": "Ember",
+        "color": "#DD6B20",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "mustard",
+        "label": "Mustard",
+        "color": "#B7791F",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "sunset",
+        "label": "Sunset",
+        "color": "#ED64A6",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "yellow",
+        "label": "Yellow",
+        "color": "#FAF089",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "tangerine",
+        "label": "Tangerine",
+        "color": "#DD6B20",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "bronze",
+        "label": "Bronze",
+        "color": "#B7791F",
+        "family": "Yellows & Oranges"
+      },
+      {
+        "id": "emerald",
+        "label": "Emerald",
+        "color": "#38A169",
+        "family": "Greens"
+      },
+      {
+        "id": "sage",
+        "label": "Sage",
+        "color": "#68D391",
+        "family": "Greens"
+      },
+      {
+        "id": "olive",
+        "label": "Olive",
+        "color": "#749B3E",
+        "family": "Greens"
+      },
+      {
+        "id": "lime",
+        "label": "Lime",
+        "color": "#9AE6B4",
+        "family": "Greens"
+      },
+      {
+        "id": "forest",
+        "label": "Forest",
+        "color": "#276749",
+        "family": "Greens"
+      },
+      {
+        "id": "mint",
+        "label": "Mint",
+        "color": "#81E6D9",
+        "family": "Greens"
+      },
+      {
+        "id": "teal",
+        "label": "Teal",
+        "color": "#319795",
+        "family": "Greens"
+      },
+      {
+        "id": "pine",
+        "label": "Pine",
+        "color": "#22543D",
+        "family": "Greens"
+      },
+      {
+        "id": "chartreuse",
+        "label": "Chartreuse",
+        "color": "#D4DF37",
+        "family": "Greens"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "color": "#3182CE",
+        "family": "Blues"
+      },
+      {
+        "id": "deep-blue",
+        "label": "Deep Blue",
+        "color": "#2B6CB0",
+        "family": "Blues"
+      },
+      {
+        "id": "azure",
+        "label": "Azure",
+        "color": "#4299E1",
+        "family": "Blues"
+      },
+      {
+        "id": "cobalt",
+        "label": "Cobalt",
+        "color": "#2C5282",
+        "family": "Blues"
+      },
+      {
+        "id": "cyan",
+        "label": "Cyan",
+        "color": "#0BC5EA",
+        "family": "Blues"
+      },
+      {
+        "id": "navy",
+        "label": "Navy",
+        "color": "#1A365D",
+        "family": "Blues"
+      },
+      {
+        "id": "cerulean",
+        "label": "Cerulean",
+        "color": "#007BA7",
+        "family": "Blues"
+      },
+      {
+        "id": "sky",
+        "label": "Sky",
+        "color": "#90CDF4",
+        "family": "Blues"
+      },
+      {
+        "id": "sapphire",
+        "label": "Sapphire",
+        "color": "#0F52BA",
+        "family": "Blues"
+      },
+      {
+        "id": "indigo",
+        "label": "Indigo",
+        "color": "#4C51BF",
+        "family": "Purples"
+      },
+      {
+        "id": "violet",
+        "label": "Violet",
+        "color": "#805AD5",
+        "family": "Purples"
+      },
+      {
+        "id": "lavender",
+        "label": "Lavender",
+        "color": "#B794F4",
+        "family": "Purples"
+      },
+      {
+        "id": "plum",
+        "label": "Plum",
+        "color": "#553C9A",
+        "family": "Purples"
+      },
+      {
+        "id": "amethyst",
+        "label": "Amethyst",
+        "color": "#9F7AEA",
+        "family": "Purples"
+      },
+      {
+        "id": "orchid",
+        "label": "Orchid",
+        "color": "#D6BCFA",
+        "family": "Purples"
+      },
+      {
+        "id": "lilac",
+        "label": "Lilac",
+        "color": "#E9D8FD",
+        "family": "Purples"
+      },
+      {
+        "id": "mauve",
+        "label": "Mauve",
+        "color": "#B08D97",
+        "family": "Purples"
+      },
+      {
+        "id": "obsidian",
+        "label": "Obsidian",
+        "color": "#1A202C",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "slate",
+        "label": "Slate",
+        "color": "#4A5568",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "ash",
+        "label": "Ash",
+        "color": "#A0AEC0",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "sepia",
+        "label": "Sepia",
+        "color": "#975A16",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "ivory",
+        "label": "Ivory",
+        "color": "#FFFFF0",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "charcoal",
+        "label": "Charcoal",
+        "color": "#2D3748",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "silver",
+        "label": "Silver",
+        "color": "#CBD5E0",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "bone",
+        "label": "Bone",
+        "color": "#E2E8F0",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "coffee",
+        "label": "Coffee",
+        "color": "#4A3018",
+        "family": "Monochromes & Neutrals"
+      }
     ]
   },
   "artworks": [
-    { "id": "a1", "title": "Meridian", "category": "red", "year": 2025, "medium": "Risograph print", "imageUrl": "https://picsum.photos/seed/meridian-lanpus/1000/1300", "description": "A two-colour riso poster built around a single typographic gesture.", "featured": true, "tags": ["typography", "riso", "minimal"] },
-    { "id": "a2", "title": "Northbound", "category": "deep-blue", "year": 2025, "medium": "Identity system", "imageUrl": "https://picsum.photos/seed/northbound-lanpus/1200/1200", "description": "Wordmark, grid and colour system for a fictional outdoor outfitter.", "featured": true, "tags": ["identity", "outdoor", "wordmark"] },
-    { "id": "a3", "title": "Split Frame", "category": "obsidian", "year": 2024, "medium": "Magazine spread", "imageUrl": "https://picsum.photos/seed/splitframe-lanpus/1300/900", "description": "A double-page spread exploring how a single photograph can be cropped into two conflicting stories.", "featured": true, "tags": ["layout", "photography", "print"] },
-    { "id": "a4", "title": "Undertow", "category": "lavender", "year": 2024, "medium": "Digital illustration", "imageUrl": "https://picsum.photos/seed/undertow-lanpus/1000/1250", "description": "Part of a small series about pressure and depth, drawn entirely in a five-colour palette.", "featured": true, "tags": ["digital", "colour", "series"] },
-    { "id": "a5", "title": "Ledger", "category": "crimson", "year": 2024, "medium": "Packaging", "imageUrl": "https://picsum.photos/seed/ledger-lanpus/1100/1100", "description": "Packaging study for a stationery brand — the die-line doubles as the decoration.", "featured": false, "tags": ["packaging", "die-cut", "minimal"] },
-    { "id": "a6", "title": "Low Static", "category": "ember", "year": 2023, "medium": "Screen print", "imageUrl": "https://picsum.photos/seed/lowstatic-lanpus/1000/1400", "description": "Gig poster for a three-band bill, printed in two runs on newsprint stock.", "featured": false, "tags": ["gig", "screen-print", "music"] }
+    {
+      "title": "MIRAGE",
+      "category": [
+        "red",
+        "blue",
+        "gold"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/mirage-png-fd50f50d.webp",
+      "description": "The eyes deceive , but the ink remembers.",
+      "featured": true,
+      "tags": [
+        "poster",
+        "finehalftone"
+      ],
+      "id": "a1789846583831"
+    }
   ]
 }
