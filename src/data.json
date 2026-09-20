@@ -470,7 +470,7 @@
       "medium": "",
       "imageUrl": "/artworks/reverie-png-f73b8eb4.webp",
       "description": "A moment outside of time.",
-      "featured": true,
+      "featured": false,
       "tags": [
         "poster",
         "grunge",
@@ -537,6 +537,28 @@
         "halftone"
       ],
       "id": "a1789848531806"
+    },
+    {
+      "title": "RUTHLESS",
+      "category": [
+        "obsidian",
+        "sepia",
+        "slate"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/ruthless-png-0cde3af5.webp",
+      "description": "No excuses.\nNo retreat.",
+      "featured": true,
+      "tags": [
+        "poster",
+        "grunge",
+        "halftone",
+        "glitch",
+        "ike",
+        "tape"
+      ],
+      "id": "a1789940882636"
     }
   ]
 }
