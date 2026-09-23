@@ -554,7 +554,6 @@ function Lightbox({ art, color, onClose, onNav, position }) {
       <div className="lightbox" role="dialog" aria-modal="true" aria-label={art.title} ref={trapRef}>
         <div className="lightbox-media">
           <img src={art.imageUrl} alt={art.title} />
-          <CropCorners />
           {position && (
             <>
               <button className="lightbox-nav lightbox-nav-prev" onClick={() => onNav(-1)} aria-label="Previous piece"><ChevronLeft size={20} /></button>
