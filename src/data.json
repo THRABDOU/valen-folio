@@ -4,7 +4,7 @@
     "tagline": "Graphic design, forged in late-night ink.",
     "heroNote": "Selected work",
     "footerQuote": "built with crop marks and too much ink.",
-    "heroArtId": "a1789846583831",
+    "heroArtId": "a1790175576916",
     "instagramUrl": "",
     "editPasscode": "rendy",
     "themes": [
@@ -334,7 +334,7 @@
       "medium": "",
       "imageUrl": "/artworks/mirage-png-fd50f50d.webp",
       "description": "The eyes deceive , but the ink remembers.",
-      "featured": true,
+      "featured": false,
       "tags": [
         "poster",
         "ike",
@@ -559,6 +559,26 @@
         "tape"
       ],
       "id": "a1789940882636"
+    },
+    {
+      "title": "TATAKAE",
+      "category": [
+        "red",
+        "crimson",
+        "ruby"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/tatakae-png-5e367c7c.webp",
+      "description": "FIGHT , FIGHT , FIGHT.",
+      "featured": true,
+      "tags": [
+        "banner",
+        "grunge",
+        "halftone",
+        "ike"
+      ],
+      "id": "a1790175576916"
     }
   ]
 }
