@@ -1120,6 +1120,14 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
   to { opacity: 1; transform: scale(1); }
 }
 
+.lightbox-fade-in {
+  animation: lightbox-fade 0.4s var(--ease-out-expo) both;
+}
+@keyframes lightbox-fade {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 .lightbox-close-fixed {
   position: fixed;
   top: 32px;

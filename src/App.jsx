@@ -553,7 +553,7 @@ function Lightbox({ art, color, onClose, onNav, position }) {
       <button className="lightbox-close-fixed" onClick={onClose} aria-label="Close"><X size={24} /></button>
       <div className="lightbox" role="dialog" aria-modal="true" aria-label={art.title} ref={trapRef}>
         <div className="lightbox-media">
-          <img src={art.imageUrl} alt={art.title} />
+          <img key={`img-${art.id}`} src={art.imageUrl} alt={art.title} className="lightbox-fade-in" />
           {position && (
             <>
               <button className="lightbox-nav lightbox-nav-prev" onClick={() => onNav(-1)} aria-label="Previous piece"><ChevronLeft size={20} /></button>
@@ -562,15 +562,17 @@ function Lightbox({ art, color, onClose, onNav, position }) {
           )}
         </div>
         <div className="lightbox-info">
-          <span className="mono dim row">
-            {getCatsArray(art.category).map(c => (
-              <span key={c} className="swatch-chip" style={{ background: color }} />
-            ))}
-            {" "}{getCatsArray(art.category).join(" · ")} · {art.medium} · {art.year}
-            {position && <span className="lightbox-pos">{position}</span>}
-          </span>
-          <h2>{art.title}</h2>
-          {art.description && <p>{art.description}</p>}
+          <div key={`info-${art.id}`} className="lightbox-fade-in">
+            <span className="mono dim row">
+              {getCatsArray(art.category).map(c => (
+                <span key={c} className="swatch-chip" style={{ background: color }} />
+              ))}
+              {" "}{getCatsArray(art.category).join(" · ")} · {art.medium} · {art.year}
+              {position && <span className="lightbox-pos">{position}</span>}
+            </span>
+            <h2>{art.title}</h2>
+            {art.description && <p>{art.description}</p>}
+          </div>
         </div>
       </div>
     </div>
