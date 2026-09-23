@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import portfolioData from './data.json';
 import {
   Plus, Pencil, Trash2, X, Star, ArrowRight, Menu, Tag,
-  Check, ImageOff, ChevronLeft, ChevronRight, Lock, ArrowUpDown,
+  Check, ImageOff, ChevronLeft, ChevronRight, ChevronDown, Lock, ArrowUpDown,
   LogOut, Settings, Image as ImageIcon, Type, Save, Eye, Upload, Instagram,
 } from "lucide-react";
 
@@ -1049,8 +1049,14 @@ export default function App() {
     if (tagFilter) base = base.filter(a => (a.tags || []).includes(tagFilter));
     if (formatFilter !== "All") base = base.filter(a => (a.format || "poster") === formatFilter);
     const sorted = [...base];
-    if (sort === "newest") sorted.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
-    else if (sort === "oldest") sorted.sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0));
+    if (sort === "newest") sorted.sort((a, b) => {
+      if (b.year !== a.year) return (Number(b.year) || 0) - (Number(a.year) || 0);
+      return b.id.localeCompare(a.id);
+    });
+    else if (sort === "oldest") sorted.sort((a, b) => {
+      if (a.year !== b.year) return (Number(a.year) || 0) - (Number(b.year) || 0);
+      return a.id.localeCompare(b.id);
+    });
     else if (sort === "az") sorted.sort((a, b) => a.title.localeCompare(b.title));
     return sorted;
   }, [artworks, filter, sort, tagFilter, formatFilter]);
@@ -1267,12 +1273,13 @@ export default function App() {
               </div>
             )}
             <label className="sort-select mono dim">
-              <ArrowUpDown size={12} />
+              <ArrowUpDown size={12} className="sort-select-icon" />
               <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort pieces">
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
                 <option value="az">A – Z</option>
               </select>
+              <ChevronDown size={12} className="sort-select-chevron" />
             </label>
           </div>
 

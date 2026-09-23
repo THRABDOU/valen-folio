@@ -709,23 +709,43 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
   gap: 8px;
 }
 .sort-select {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 0.76rem;
 }
+.sort-select-icon {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: var(--soft);
+}
 .sort-select select {
+  appearance: none;
+  -webkit-appearance: none;
   background: var(--wall-2);
   border: 1px solid var(--line);
   color: var(--soft);
-  padding: 7px 12px;
+  padding: 7px 32px 7px 32px;
   border-radius: 20px;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.76rem;
   cursor: pointer;
   transition: all 0.3s;
+  outline: none;
 }
-.sort-select select:hover { color: var(--matte); border-color: var(--soft); }
+.sort-select select:hover,
+.sort-select select:focus { 
+  color: var(--matte); 
+  border-color: var(--soft); 
+}
+.sort-select-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: var(--soft);
+}
 
 .chip-group { 
   display: flex; 
