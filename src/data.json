@@ -340,7 +340,8 @@
         "ike",
         "halftone"
       ],
-      "id": "a1789846583831"
+      "id": "a1789846583831",
+      "format": "poster"
     },
     {
       "title": "WITHERING",
@@ -360,7 +361,8 @@
         "ike",
         "clean"
       ],
-      "id": "a1789847574346"
+      "id": "a1789847574346",
+      "format": "poster"
     },
     {
       "title": "MALEVOLENT",
@@ -379,7 +381,8 @@
         "ike",
         "fabric"
       ],
-      "id": "a1789847665269"
+      "id": "a1789847665269",
+      "format": "poster"
     },
     {
       "title": "WRETCHED",
@@ -400,7 +403,8 @@
         "clean",
         "halftone"
       ],
-      "id": "a1789847743299"
+      "id": "a1789847743299",
+      "format": "poster"
     },
     {
       "title": "SAMAR",
@@ -419,7 +423,8 @@
         "halftone",
         "ike"
       ],
-      "id": "a1789847815648"
+      "id": "a1789847815648",
+      "format": "poster"
     },
     {
       "title": "DELUSIONAL",
@@ -438,7 +443,8 @@
         "halftone",
         "ike"
       ],
-      "id": "a1789847906301"
+      "id": "a1789847906301",
+      "format": "poster"
     },
     {
       "title": "MALICE",
@@ -457,7 +463,8 @@
         "halftone",
         "ike"
       ],
-      "id": "a1789848014142"
+      "id": "a1789848014142",
+      "format": "poster"
     },
     {
       "title": "REVERIE",
@@ -477,7 +484,8 @@
         "metal",
         "ike"
       ],
-      "id": "a1789848082138"
+      "id": "a1789848082138",
+      "format": "poster"
     },
     {
       "title": "SEETHE",
@@ -497,7 +505,8 @@
         "grunge",
         "ike"
       ],
-      "id": "a1789848161822"
+      "id": "a1789848161822",
+      "format": "poster"
     },
     {
       "title": "COMPOSURE",
@@ -516,7 +525,8 @@
         "grunge",
         "chains"
       ],
-      "id": "a1789848219170"
+      "id": "a1789848219170",
+      "format": "poster"
     },
     {
       "title": "TEMPERED",
@@ -536,7 +546,8 @@
         "ike",
         "halftone"
       ],
-      "id": "a1789848531806"
+      "id": "a1789848531806",
+      "format": "poster"
     },
     {
       "title": "RUTHLESS",
@@ -558,7 +569,8 @@
         "ike",
         "tape"
       ],
-      "id": "a1789940882636"
+      "id": "a1789940882636",
+      "format": "poster"
     },
     {
       "title": "TATAKAE",
@@ -578,7 +590,8 @@
         "halftone",
         "ike"
       ],
-      "id": "a1790175576916"
+      "id": "a1790175576916",
+      "format": "banner"
     }
   ]
 }

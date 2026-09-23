@@ -492,13 +492,8 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 .art-card-media img {
   width: 100%;
   display: block;
-  object-fit: cover;
   transition: transform 0.7s var(--ease-out-expo);
 }
-/* Adaptive image orientations */
-.art-card-media img.img-portrait { aspect-ratio: 4 / 5; }
-.art-card-media img.img-landscape { aspect-ratio: 16 / 10; }
-.art-card-media img.img-square { aspect-ratio: 1 / 1; }
 .art-card:hover .art-card-media img {
   transform: scale(1.06);
 }
@@ -774,6 +769,62 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
 .explore-grid > * {
   flex: 1 1 240px;
   max-width: 320px;
+}
+
+/* ── FORMAT SECTIONS ── */
+.format-section {
+  margin-bottom: 48px;
+}
+.format-section:last-child {
+  margin-bottom: 0;
+}
+.format-section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-bright);
+}
+.format-section-header h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--matte);
+}
+
+/* Banner grid — wide 2-column layout */
+.format-grid-banner {
+  gap: 24px;
+}
+.format-grid-banner > * {
+  flex: 1 1 400px;
+  max-width: 600px;
+}
+
+/* Poster grid — standard 3-column layout, natural ratios */
+.format-grid-poster > * {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+
+/* Logo grid — compact 4-column layout */
+.format-grid-logo > * {
+  flex: 1 1 180px;
+  max-width: 240px;
+}
+
+/* Mockup grid — larger showcase */
+.format-grid-mockup > * {
+  flex: 1 1 300px;
+  max-width: 460px;
+}
+
+/* Format filter chips */
+.format-chip {
+  text-transform: capitalize;
 }
 
 /* ── BUTTONS ── */

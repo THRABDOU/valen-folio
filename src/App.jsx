@@ -354,7 +354,7 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
 function ArtworkModal({ initial, themes, onClose, onSave }) {
   const isEdit = !!initial?.id;
   const [form, setForm] = useState(
-    initial || { title: "", category: themes[0]?.id || "", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false, tags: [] }
+    initial || { title: "", category: themes[0]?.id || "", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false, tags: [], format: "poster" }
   );
   const [tagInput, setTagInput] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
@@ -486,6 +486,16 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
             <label><span>Year</span><input value={form.year} onChange={set("year")} placeholder="2025" inputMode="numeric" /></label>
           </div>
           <label><span>Medium</span><input value={form.medium} onChange={set("medium")} placeholder="Risograph print" /></label>
+          <label>
+            <span>Format</span>
+            <select value={form.format || "poster"} onChange={set("format")} style={{ width: '100%', padding: '8px 10px', background: 'var(--wall-2)', color: 'var(--matte)', border: '1px solid var(--line-bright)', borderRadius: 6, fontFamily: 'inherit', fontSize: '0.85rem' }}>
+              <option value="poster">Poster</option>
+              <option value="banner">Banner</option>
+              <option value="logo">Logo</option>
+              <option value="mockup">Mockup</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
           <label><span>Description</span><textarea value={form.description} onChange={set("description")} rows={3} placeholder="A short note about the piece." /></label>
           <div>
             <span className="mono dim small" style={{ display: 'block', marginBottom: 6 }}>Tags</span>
@@ -952,6 +962,7 @@ export default function App() {
   const [lightboxArt, setLightboxArt] = useState(null);
   const [filter, setFilter] = useState("All");
   const [tagFilter, setTagFilter] = useState(null);
+  const [formatFilter, setFormatFilter] = useState("All");
 
   const allTags = useMemo(() => {
     const set = new Set();
@@ -1023,18 +1034,38 @@ export default function App() {
     if (filter !== "All" && !categories.includes(filter)) setFilter("All");
   }, [categories, filter]);
 
+  const formats = useMemo(() => {
+    const seen = new Set();
+    artworks.forEach(a => { if (a.format) seen.add(a.format); });
+    return [...seen];
+  }, [artworks]);
+
   const filteredExplore = useMemo(() => {
     let base = filter === "All" ? artworks : artworks.filter((a) => {
       const cats = Array.isArray(a.category) ? a.category : (a.category ? [a.category] : []);
       return cats.includes(filter);
     });
     if (tagFilter) base = base.filter(a => (a.tags || []).includes(tagFilter));
+    if (formatFilter !== "All") base = base.filter(a => (a.format || "poster") === formatFilter);
     const sorted = [...base];
     if (sort === "newest") sorted.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
     else if (sort === "oldest") sorted.sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0));
     else if (sort === "az") sorted.sort((a, b) => a.title.localeCompare(b.title));
     return sorted;
-  }, [artworks, filter, sort, tagFilter]);
+  }, [artworks, filter, sort, tagFilter, formatFilter]);
+
+  // Group filtered artworks by format for sectioned layout
+  const groupedByFormat = useMemo(() => {
+    const order = ["banner", "poster", "logo", "mockup", "other"];
+    const labels = { banner: "Banners", poster: "Posters", logo: "Logos", mockup: "Mockups", other: "Other" };
+    const groups = {};
+    filteredExplore.forEach(art => {
+      const fmt = art.format || "poster";
+      if (!groups[fmt]) groups[fmt] = [];
+      groups[fmt].push(art);
+    });
+    return order.filter(f => groups[f]).map(f => ({ key: f, label: labels[f] || f, items: groups[f] }));
+  }, [filteredExplore]);
 
   const lightboxList = page === "home" ? featured : filteredExplore;
 
@@ -1224,12 +1255,12 @@ export default function App() {
                 );
               })}
             </div>
-            {allTags.length > 0 && (
+            {formats.length > 0 && (
               <div className="chip-group" style={{ marginTop: 4 }}>
-                <button className={!tagFilter ? 'chip tag-filter-chip active' : 'chip tag-filter-chip'} onClick={() => setTagFilter(null)}><Tag size={11} /> All tags</button>
-                {allTags.map(t => (
-                  <button key={t} className={tagFilter === t ? 'chip tag-filter-chip active' : 'chip tag-filter-chip'} onClick={() => setTagFilter(t)}>
-                    {t}
+                <button className={formatFilter === "All" ? 'chip format-chip active' : 'chip format-chip'} onClick={() => setFormatFilter("All")}>All formats</button>
+                {["poster", "banner", "logo", "mockup", "other"].filter(f => formats.includes(f) || artworks.some(a => (a.format || "poster") === f)).map(f => (
+                  <button key={f} className={formatFilter === f ? 'chip format-chip active' : 'chip format-chip'} onClick={() => setFormatFilter(f)}>
+                    {f.charAt(0).toUpperCase() + f.slice(1)}s
                   </button>
                 ))}
               </div>
@@ -1246,25 +1277,35 @@ export default function App() {
 
           {filteredExplore.length === 0 ? (
             <div className="empty-hero">
-              <p>{artworks.length === 0 ? "Nothing here yet." : "Nothing in this category."}</p>
+              <p>{artworks.length === 0 ? "Nothing here yet." : "Nothing matches these filters."}</p>
             </div>
           ) : (
-            <div className="gallery-grid explore-grid">
-              {filteredExplore.map((art, i) => {
-                const themesList = meta.themes || SEED_META.themes;
-                return (
-                  <Reveal key={art.id} delay={Math.min(i, 8) * 70}>
-                      <ArtCard
-                        art={art}
-                        index={artworks.findIndex((a) => a.id === art.id)}
-                        color={swatchFor(art.category, colorMap)}
-                        onOpen={setLightboxArt}
-                        themes={themesList}
-                      />
-                  </Reveal>
-                );
-              })}
-            </div>
+            groupedByFormat.map(group => (
+              <section key={group.key} className="format-section">
+                {groupedByFormat.length > 1 && (
+                  <div className="format-section-header">
+                    <h3 className="mono">{group.label}</h3>
+                    <span className="mono dim small">{group.items.length} piece{group.items.length !== 1 ? "s" : ""}</span>
+                  </div>
+                )}
+                <div className={`gallery-grid explore-grid format-grid-${group.key}`}>
+                  {group.items.map((art, i) => {
+                    const themesList = meta.themes || SEED_META.themes;
+                    return (
+                      <Reveal key={art.id} delay={Math.min(i, 8) * 70}>
+                        <ArtCard
+                          art={art}
+                          index={artworks.findIndex((a) => a.id === art.id)}
+                          color={swatchFor(art.category, colorMap)}
+                          onOpen={setLightboxArt}
+                          themes={themesList}
+                        />
+                      </Reveal>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
           )}
         </main>
       )}
