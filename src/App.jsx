@@ -110,9 +110,16 @@ function useReducedMotion() {
 function useScrollProgress() {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
+    let ticking = false;
     const fn = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(h > 0 ? window.scrollY / h : 0);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const h = document.documentElement.scrollHeight - window.innerHeight;
+          setProgress(h > 0 ? window.scrollY / h : 0);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
     window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
@@ -123,7 +130,16 @@ function useScrollProgress() {
 function useNavScrolled() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 40);
+    let ticking = false;
+    const fn = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 40);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
     window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
   }, []);
@@ -284,7 +300,10 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
 
   const cats = Array.isArray(art.category) ? art.category : (art.category ? [art.category] : []);
 
+  const isMobile = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+
   const handleMouseMove = useCallback((e) => {
+    if (isMobile) return;
     const el = mediaRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -295,9 +314,10 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
     el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
     el.style.setProperty("--mouse-x", `${x}%`);
     el.style.setProperty("--mouse-y", `${y}%`);
-  }, []);
+  }, [isMobile]);
 
   const handleMouseLeave = useCallback(() => {
+    if (isMobile) return;
     const el = mediaRef.current;
     if (!el) return;
     el.style.transform = "";
