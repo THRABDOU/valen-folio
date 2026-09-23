@@ -1297,16 +1297,20 @@ h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; lett
   .chip-group { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; max-width: 100%; }
   .chip { white-space: nowrap; flex-shrink: 0; }
 
-  /* Lightbox: near-fullscreen on mobile */
-  .lightbox { max-width: 100%; max-height: 100vh; border-radius: 0; }
-  .lightbox-media img { max-height: 50vh; }
-  .lightbox-info { padding: 18px 18px 24px; }
-  .lightbox-info h2 { font-size: 1.3rem; }
-  .lightbox-close { top: 8px; right: 8px; width: 32px; height: 32px; }
-  .lightbox-nav { width: 34px; height: 34px; }
+  /* Lightbox: immersive on mobile */
+  .lightbox-media img { max-width: 96vw; max-height: 60vh; border-radius: 4px; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.8); }
+  .lightbox-info { padding: 16px 16px 32px; }
+  .lightbox-info h2 { font-size: 1.4rem; margin: 4px 0 8px; }
+  .lightbox-info p { font-size: 0.82rem; }
+  .lightbox-info .row { flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+  .lightbox-pos { margin-left: 0; }
+  
+  .lightbox-nav { width: 44px; height: 44px; }
+  .lightbox-nav svg { transform: scale(1); }
   .lightbox-nav-prev { left: 8px; }
   .lightbox-nav-next { right: 8px; }
-  .lightbox-close-fixed { top: 12px; right: 12px; width: 36px; height: 36px; }
+  .lightbox-close-fixed { top: 16px; right: 16px; width: 40px; height: 40px; }
+  .lightbox-close-fixed svg { transform: scale(1); }
 
   /* Overlay padding reduced */
   .overlay { padding: 10px; }
