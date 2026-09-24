@@ -2,8 +2,8 @@
   "meta": {
     "name": "Ike",
     "tagline": "Graphic design, forged in late-night ink.",
-    "heroNote": "Selected work",
-    "footerQuote": "built with crop marks and too much ink.",
+    "heroNote": "Graphic designer",
+    "footerQuote": "new artist w great art.",
     "heroArtId": "a1790175576916",
     "instagramUrl": "",
     "editPasscode": "rendy",
@@ -592,6 +592,26 @@
       ],
       "id": "a1790175576916",
       "format": "banner"
+    },
+    {
+      "title": "TAKE OVER THE WORLD.",
+      "category": [
+        "amber",
+        "yellow",
+        "bronze"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/over-the-world-yellow-png-fbe0c7a7.webp",
+      "description": "It's time to take over the world.",
+      "featured": false,
+      "tags": [
+        "banner",
+        "grunge",
+        "glitch"
+      ],
+      "format": "banner",
+      "id": "a1790292043419"
     }
   ]
 }
