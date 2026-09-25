@@ -1254,8 +1254,10 @@ export default function App() {
             <RegistrationMark size={16} className="footer-reg" />
             <p className="mono dim small">{meta.name} — {meta.footerQuote || "built with crop marks and too much ink."}</p>
             {meta.instagramUrl && (
-              <a href={meta.instagramUrl} target="_blank" rel="noopener noreferrer" className="footer-instagram" title="Instagram">
-                <Instagram size={18} />
+              <a href={meta.instagramUrl} target="_blank" rel="noopener noreferrer" className="instagram-cta">
+                <span className="ig-icon"><Instagram size={18} /></span>
+                <span>{meta.instagramUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, '') || 'Instagram'}</span>
+                <span className="ig-arrow"><ArrowRight size={14} /></span>
               </a>
             )}
           </footer>
@@ -1335,6 +1337,18 @@ export default function App() {
               </section>
             ))
           )}
+
+          <footer className="site-footer">
+            <RegistrationMark size={16} className="footer-reg" />
+            <p className="mono dim small">{meta.name} — {meta.footerQuote || "built with crop marks and too much ink."}</p>
+            {meta.instagramUrl && (
+              <a href={meta.instagramUrl} target="_blank" rel="noopener noreferrer" className="instagram-cta">
+                <span className="ig-icon"><Instagram size={18} /></span>
+                <span>{meta.instagramUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, '') || 'Instagram'}</span>
+                <span className="ig-arrow"><ArrowRight size={14} /></span>
+              </a>
+            )}
+          </footer>
         </main>
       )}
 
