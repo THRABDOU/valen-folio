@@ -1030,6 +1030,26 @@
       ],
       "format": "banner",
       "id": "a1790292043419"
+    },
+    {
+      "title": "AWAKEN",
+      "category": [
+        "blue",
+        "midnight",
+        "navy"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/awaken-png-b366e7d4.webp",
+      "description": "DISCOVER WHAT LIES WITHIN.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "grunge",
+        "ike"
+      ],
+      "format": "poster",
+      "id": "a1790538984179"
     }
   ]
 }
