@@ -555,7 +555,7 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
   );
 }
 
-function Lightbox({ art, color, onClose, onNav, position }) {
+function Lightbox({ art, colorMap, onClose, onNav, position }) {
   useEscapeKey(onClose);
   useBodyScrollLock(true);
   const trapRef = useFocusTrap(true);
@@ -585,7 +585,7 @@ function Lightbox({ art, color, onClose, onNav, position }) {
           <div key={`info-${art.id}`} className="lightbox-fade-in">
             <span className="mono dim row">
               {getCatsArray(art.category).map(c => (
-                <span key={c} className="swatch-chip" style={{ background: color }} />
+                <span key={c} className="swatch-chip" style={{ background: colorMap[c] || '#B9BDB0' }} />
               ))}
               {" "}{getCatsArray(art.category).join(" · ")} · {art.medium} · {art.year}
               {position && <span className="lightbox-pos">{position}</span>}
@@ -1356,7 +1356,7 @@ export default function App() {
       {lightboxArt && (
         <Lightbox
           art={lightboxArt}
-          color={swatchFor(lightboxArt.category, colorMap)}
+          colorMap={colorMap}
           onClose={() => setLightboxArt(null)}
           position={
             lightboxList.length > 1

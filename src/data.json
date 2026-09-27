@@ -11,37 +11,67 @@
       {
         "id": "red",
         "label": "Red",
-        "color": "#E53E3E",
+        "color": "#EF4444",
         "family": "Reds & Pinks"
       },
       {
         "id": "crimson",
         "label": "Crimson",
-        "color": "#9B2C2C",
+        "color": "#DC143C",
         "family": "Reds & Pinks"
       },
       {
         "id": "ruby",
         "label": "Ruby",
-        "color": "#C53030",
+        "color": "#9B111E",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "scarlet",
+        "label": "Scarlet",
+        "color": "#FF2400",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "blood",
+        "label": "Blood",
+        "color": "#8B0000",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "cherry",
+        "label": "Cherry",
+        "color": "#DE3163",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "vermilion",
+        "label": "Vermilion",
+        "color": "#E34234",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "wine",
+        "label": "Wine",
+        "color": "#722F37",
+        "family": "Reds & Pinks"
+      },
+      {
+        "id": "maroon",
+        "label": "Maroon",
+        "color": "#800000",
         "family": "Reds & Pinks"
       },
       {
         "id": "rose",
         "label": "Rose",
-        "color": "#F687B3",
+        "color": "#FF007F",
         "family": "Reds & Pinks"
       },
       {
-        "id": "magenta",
-        "label": "Magenta",
-        "color": "#D53F8C",
-        "family": "Reds & Pinks"
-      },
-      {
-        "id": "peach",
-        "label": "Peach",
-        "color": "#ED8936",
+        "id": "blush",
+        "label": "Blush",
+        "color": "#DE5D83",
         "family": "Reds & Pinks"
       },
       {
@@ -51,153 +81,333 @@
         "family": "Reds & Pinks"
       },
       {
-        "id": "fuchsia",
-        "label": "Fuchsia",
-        "color": "#E81CFF",
-        "family": "Reds & Pinks"
-      },
-      {
         "id": "salmon",
         "label": "Salmon",
-        "color": "#FC8181",
+        "color": "#FA8072",
         "family": "Reds & Pinks"
       },
       {
-        "id": "amber",
-        "label": "Amber",
-        "color": "#D69E2E",
-        "family": "Yellows & Oranges"
+        "id": "raspberry",
+        "label": "Raspberry",
+        "color": "#E30B5C",
+        "family": "Reds & Pinks"
       },
       {
-        "id": "gold",
-        "label": "Gold",
-        "color": "#ECC94B",
-        "family": "Yellows & Oranges"
+        "id": "peach",
+        "label": "Peach",
+        "color": "#FFCBA4",
+        "family": "Reds & Pinks"
       },
       {
-        "id": "ember",
-        "label": "Ember",
-        "color": "#DD6B20",
-        "family": "Yellows & Oranges"
+        "id": "pink",
+        "label": "Pink",
+        "color": "#FF69B4",
+        "family": "Pinks & Magentas"
       },
       {
-        "id": "mustard",
-        "label": "Mustard",
-        "color": "#B7791F",
-        "family": "Yellows & Oranges"
+        "id": "hot-pink",
+        "label": "Hot Pink",
+        "color": "#FF1493",
+        "family": "Pinks & Magentas"
       },
       {
-        "id": "sunset",
-        "label": "Sunset",
-        "color": "#ED64A6",
-        "family": "Yellows & Oranges"
+        "id": "magenta",
+        "label": "Magenta",
+        "color": "#FF00FF",
+        "family": "Pinks & Magentas"
       },
       {
-        "id": "yellow",
-        "label": "Yellow",
-        "color": "#FAF089",
-        "family": "Yellows & Oranges"
+        "id": "fuchsia",
+        "label": "Fuchsia",
+        "color": "#C154C1",
+        "family": "Pinks & Magentas"
+      },
+      {
+        "id": "bubblegum",
+        "label": "Bubblegum",
+        "color": "#FFC1CC",
+        "family": "Pinks & Magentas"
+      },
+      {
+        "id": "carnation",
+        "label": "Carnation",
+        "color": "#FFA6C9",
+        "family": "Pinks & Magentas"
+      },
+      {
+        "id": "flamingo",
+        "label": "Flamingo",
+        "color": "#FC8EAC",
+        "family": "Pinks & Magentas"
+      },
+      {
+        "id": "cerise",
+        "label": "Cerise",
+        "color": "#DE3163",
+        "family": "Pinks & Magentas"
+      },
+      {
+        "id": "orange",
+        "label": "Orange",
+        "color": "#FF6600",
+        "family": "Oranges"
       },
       {
         "id": "tangerine",
         "label": "Tangerine",
-        "color": "#DD6B20",
-        "family": "Yellows & Oranges"
+        "color": "#FF9966",
+        "family": "Oranges"
+      },
+      {
+        "id": "ember",
+        "label": "Ember",
+        "color": "#C65D00",
+        "family": "Oranges"
+      },
+      {
+        "id": "burnt-orange",
+        "label": "Burnt Orange",
+        "color": "#CC5500",
+        "family": "Oranges"
+      },
+      {
+        "id": "rust",
+        "label": "Rust",
+        "color": "#B7410E",
+        "family": "Oranges"
+      },
+      {
+        "id": "sunset",
+        "label": "Sunset",
+        "color": "#FF5F15",
+        "family": "Oranges"
+      },
+      {
+        "id": "apricot",
+        "label": "Apricot",
+        "color": "#FBCEB1",
+        "family": "Oranges"
+      },
+      {
+        "id": "copper",
+        "label": "Copper",
+        "color": "#B87333",
+        "family": "Oranges"
+      },
+      {
+        "id": "terracotta",
+        "label": "Terracotta",
+        "color": "#E2725B",
+        "family": "Oranges"
+      },
+      {
+        "id": "pumpkin",
+        "label": "Pumpkin",
+        "color": "#FF7518",
+        "family": "Oranges"
+      },
+      {
+        "id": "amber",
+        "label": "Amber",
+        "color": "#FFBF00",
+        "family": "Oranges"
+      },
+      {
+        "id": "yellow",
+        "label": "Yellow",
+        "color": "#FBBF24",
+        "family": "Yellows"
+      },
+      {
+        "id": "gold",
+        "label": "Gold",
+        "color": "#FFD700",
+        "family": "Yellows"
+      },
+      {
+        "id": "lemon",
+        "label": "Lemon",
+        "color": "#FFF44F",
+        "family": "Yellows"
+      },
+      {
+        "id": "mustard",
+        "label": "Mustard",
+        "color": "#FFDB58",
+        "family": "Yellows"
+      },
+      {
+        "id": "honey",
+        "label": "Honey",
+        "color": "#EB9605",
+        "family": "Yellows"
+      },
+      {
+        "id": "canary",
+        "label": "Canary",
+        "color": "#FFEF00",
+        "family": "Yellows"
+      },
+      {
+        "id": "cream",
+        "label": "Cream",
+        "color": "#FFFDD0",
+        "family": "Yellows"
       },
       {
         "id": "bronze",
         "label": "Bronze",
-        "color": "#B7791F",
-        "family": "Yellows & Oranges"
+        "color": "#CD7F32",
+        "family": "Yellows"
+      },
+      {
+        "id": "khaki",
+        "label": "Khaki",
+        "color": "#C3B091",
+        "family": "Yellows"
+      },
+      {
+        "id": "saffron",
+        "label": "Saffron",
+        "color": "#F4C430",
+        "family": "Yellows"
+      },
+      {
+        "id": "butter",
+        "label": "Butter",
+        "color": "#FFE135",
+        "family": "Yellows"
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "color": "#22C55E",
+        "family": "Greens"
       },
       {
         "id": "emerald",
         "label": "Emerald",
-        "color": "#38A169",
+        "color": "#50C878",
         "family": "Greens"
       },
       {
         "id": "sage",
         "label": "Sage",
-        "color": "#68D391",
+        "color": "#87AE73",
         "family": "Greens"
       },
       {
         "id": "olive",
         "label": "Olive",
-        "color": "#749B3E",
+        "color": "#808000",
         "family": "Greens"
       },
       {
         "id": "lime",
         "label": "Lime",
-        "color": "#9AE6B4",
+        "color": "#32CD32",
         "family": "Greens"
       },
       {
         "id": "forest",
         "label": "Forest",
-        "color": "#276749",
+        "color": "#228B22",
         "family": "Greens"
       },
       {
         "id": "mint",
         "label": "Mint",
-        "color": "#81E6D9",
+        "color": "#98FF98",
         "family": "Greens"
       },
       {
         "id": "teal",
         "label": "Teal",
-        "color": "#319795",
+        "color": "#008080",
         "family": "Greens"
       },
       {
         "id": "pine",
         "label": "Pine",
-        "color": "#22543D",
+        "color": "#01796F",
         "family": "Greens"
       },
       {
         "id": "chartreuse",
         "label": "Chartreuse",
-        "color": "#D4DF37",
+        "color": "#7FFF00",
+        "family": "Greens"
+      },
+      {
+        "id": "jade",
+        "label": "Jade",
+        "color": "#00A86B",
+        "family": "Greens"
+      },
+      {
+        "id": "moss",
+        "label": "Moss",
+        "color": "#8A9A5B",
+        "family": "Greens"
+      },
+      {
+        "id": "hunter",
+        "label": "Hunter",
+        "color": "#355E3B",
+        "family": "Greens"
+      },
+      {
+        "id": "seafoam",
+        "label": "Seafoam",
+        "color": "#93E9BE",
+        "family": "Greens"
+      },
+      {
+        "id": "fern",
+        "label": "Fern",
+        "color": "#4F7942",
+        "family": "Greens"
+      },
+      {
+        "id": "army",
+        "label": "Army",
+        "color": "#4B5320",
+        "family": "Greens"
+      },
+      {
+        "id": "neon-green",
+        "label": "Neon Green",
+        "color": "#39FF14",
         "family": "Greens"
       },
       {
         "id": "blue",
         "label": "Blue",
-        "color": "#3182CE",
-        "family": "Blues"
-      },
-      {
-        "id": "deep-blue",
-        "label": "Deep Blue",
-        "color": "#2B6CB0",
+        "color": "#3B82F6",
         "family": "Blues"
       },
       {
         "id": "azure",
         "label": "Azure",
-        "color": "#4299E1",
+        "color": "#007FFF",
         "family": "Blues"
       },
       {
         "id": "cobalt",
         "label": "Cobalt",
-        "color": "#2C5282",
+        "color": "#0047AB",
         "family": "Blues"
       },
       {
         "id": "cyan",
         "label": "Cyan",
-        "color": "#0BC5EA",
+        "color": "#00BCD4",
         "family": "Blues"
       },
       {
         "id": "navy",
         "label": "Navy",
-        "color": "#1A365D",
+        "color": "#000080",
         "family": "Blues"
       },
       {
@@ -209,7 +419,7 @@
       {
         "id": "sky",
         "label": "Sky",
-        "color": "#90CDF4",
+        "color": "#87CEEB",
         "family": "Blues"
       },
       {
@@ -219,75 +429,225 @@
         "family": "Blues"
       },
       {
+        "id": "steel",
+        "label": "Steel",
+        "color": "#4682B4",
+        "family": "Blues"
+      },
+      {
+        "id": "midnight",
+        "label": "Midnight",
+        "color": "#191970",
+        "family": "Blues"
+      },
+      {
+        "id": "royal",
+        "label": "Royal",
+        "color": "#4169E1",
+        "family": "Blues"
+      },
+      {
+        "id": "denim",
+        "label": "Denim",
+        "color": "#1560BD",
+        "family": "Blues"
+      },
+      {
+        "id": "ice",
+        "label": "Ice",
+        "color": "#A5F2F3",
+        "family": "Blues"
+      },
+      {
+        "id": "powder",
+        "label": "Powder",
+        "color": "#B0E0E6",
+        "family": "Blues"
+      },
+      {
+        "id": "ocean",
+        "label": "Ocean",
+        "color": "#006994",
+        "family": "Blues"
+      },
+      {
+        "id": "cornflower",
+        "label": "Cornflower",
+        "color": "#6495ED",
+        "family": "Blues"
+      },
+      {
+        "id": "turquoise",
+        "label": "Turquoise",
+        "color": "#40E0D0",
+        "family": "Blues"
+      },
+      {
+        "id": "aqua",
+        "label": "Aqua",
+        "color": "#00FFFF",
+        "family": "Blues"
+      },
+      {
+        "id": "electric-blue",
+        "label": "Electric Blue",
+        "color": "#7DF9FF",
+        "family": "Blues"
+      },
+      {
+        "id": "purple",
+        "label": "Purple",
+        "color": "#A855F7",
+        "family": "Purples"
+      },
+      {
         "id": "indigo",
         "label": "Indigo",
-        "color": "#4C51BF",
+        "color": "#4B0082",
         "family": "Purples"
       },
       {
         "id": "violet",
         "label": "Violet",
-        "color": "#805AD5",
+        "color": "#8B00FF",
         "family": "Purples"
       },
       {
         "id": "lavender",
         "label": "Lavender",
-        "color": "#B794F4",
+        "color": "#B57EDC",
         "family": "Purples"
       },
       {
         "id": "plum",
         "label": "Plum",
-        "color": "#553C9A",
+        "color": "#8E4585",
         "family": "Purples"
       },
       {
         "id": "amethyst",
         "label": "Amethyst",
-        "color": "#9F7AEA",
+        "color": "#9966CC",
         "family": "Purples"
       },
       {
         "id": "orchid",
         "label": "Orchid",
-        "color": "#D6BCFA",
+        "color": "#DA70D6",
         "family": "Purples"
       },
       {
         "id": "lilac",
         "label": "Lilac",
-        "color": "#E9D8FD",
+        "color": "#C8A2C8",
         "family": "Purples"
       },
       {
         "id": "mauve",
         "label": "Mauve",
-        "color": "#B08D97",
+        "color": "#E0B0FF",
         "family": "Purples"
+      },
+      {
+        "id": "grape",
+        "label": "Grape",
+        "color": "#6F2DA8",
+        "family": "Purples"
+      },
+      {
+        "id": "eggplant",
+        "label": "Eggplant",
+        "color": "#614051",
+        "family": "Purples"
+      },
+      {
+        "id": "periwinkle",
+        "label": "Periwinkle",
+        "color": "#CCCCFF",
+        "family": "Purples"
+      },
+      {
+        "id": "heather",
+        "label": "Heather",
+        "color": "#B7A9C7",
+        "family": "Purples"
+      },
+      {
+        "id": "mulberry",
+        "label": "Mulberry",
+        "color": "#C54B8C",
+        "family": "Purples"
+      },
+      {
+        "id": "wisteria",
+        "label": "Wisteria",
+        "color": "#C9A0DC",
+        "family": "Purples"
+      },
+      {
+        "id": "black",
+        "label": "Black",
+        "color": "#000000",
+        "family": "Monochromes & Neutrals"
       },
       {
         "id": "obsidian",
         "label": "Obsidian",
-        "color": "#1A202C",
+        "color": "#0B1015",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "onyx",
+        "label": "Onyx",
+        "color": "#181818",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "charcoal",
+        "label": "Charcoal",
+        "color": "#36454F",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "graphite",
+        "label": "Graphite",
+        "color": "#474747",
         "family": "Monochromes & Neutrals"
       },
       {
         "id": "slate",
         "label": "Slate",
-        "color": "#4A5568",
+        "color": "#708090",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "smoke",
+        "label": "Smoke",
+        "color": "#848884",
         "family": "Monochromes & Neutrals"
       },
       {
         "id": "ash",
         "label": "Ash",
-        "color": "#A0AEC0",
+        "color": "#B2BEB5",
         "family": "Monochromes & Neutrals"
       },
       {
-        "id": "sepia",
-        "label": "Sepia",
-        "color": "#975A16",
+        "id": "silver",
+        "label": "Silver",
+        "color": "#C0C0C0",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "pearl",
+        "label": "Pearl",
+        "color": "#EAE0C8",
+        "family": "Monochromes & Neutrals"
+      },
+      {
+        "id": "bone",
+        "label": "Bone",
+        "color": "#E3DAC9",
         "family": "Monochromes & Neutrals"
       },
       {
@@ -297,28 +657,106 @@
         "family": "Monochromes & Neutrals"
       },
       {
-        "id": "charcoal",
-        "label": "Charcoal",
-        "color": "#2D3748",
+        "id": "white",
+        "label": "White",
+        "color": "#FFFFFF",
         "family": "Monochromes & Neutrals"
       },
       {
-        "id": "silver",
-        "label": "Silver",
-        "color": "#CBD5E0",
-        "family": "Monochromes & Neutrals"
-      },
-      {
-        "id": "bone",
-        "label": "Bone",
-        "color": "#E2E8F0",
-        "family": "Monochromes & Neutrals"
+        "id": "sepia",
+        "label": "Sepia",
+        "color": "#704214",
+        "family": "Browns & Earth"
       },
       {
         "id": "coffee",
         "label": "Coffee",
-        "color": "#4A3018",
-        "family": "Monochromes & Neutrals"
+        "color": "#6F4E37",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "chocolate",
+        "label": "Chocolate",
+        "color": "#7B3F00",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "mahogany",
+        "label": "Mahogany",
+        "color": "#C04000",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "chestnut",
+        "label": "Chestnut",
+        "color": "#954535",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "walnut",
+        "label": "Walnut",
+        "color": "#5C4033",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "caramel",
+        "label": "Caramel",
+        "color": "#FFD59A",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "sand",
+        "label": "Sand",
+        "color": "#C2B280",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "tan",
+        "label": "Tan",
+        "color": "#D2B48C",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "sienna",
+        "label": "Sienna",
+        "color": "#A0522D",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "umber",
+        "label": "Umber",
+        "color": "#635147",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "clay",
+        "label": "Clay",
+        "color": "#B66A50",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "cocoa",
+        "label": "Cocoa",
+        "color": "#3B1F12",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "espresso",
+        "label": "Espresso",
+        "color": "#3C1414",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "cinnamon",
+        "label": "Cinnamon",
+        "color": "#D2691E",
+        "family": "Browns & Earth"
+      },
+      {
+        "id": "mocha",
+        "label": "Mocha",
+        "color": "#967969",
+        "family": "Browns & Earth"
       }
     ]
   },
@@ -424,26 +862,6 @@
         "ike"
       ],
       "id": "a1789847815648",
-      "format": "poster"
-    },
-    {
-      "title": "DELUSIONAL",
-      "category": [
-        "gold",
-        "mustard",
-        "obsidian"
-      ],
-      "year": 2026,
-      "medium": "",
-      "imageUrl": "/artworks/delusional-png-17fd9b12.webp",
-      "description": "A study in overthinking.",
-      "featured": false,
-      "tags": [
-        "poster",
-        "halftone",
-        "ike"
-      ],
-      "id": "a1789847906301",
       "format": "poster"
     },
     {
