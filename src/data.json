@@ -937,7 +937,7 @@
       "medium": "",
       "imageUrl": "/artworks/composure-png-a2b9bda0.webp",
       "description": "The quieter is gets , the louder it burns.",
-      "featured": true,
+      "featured": false,
       "tags": [
         "poster",
         "grunge",
@@ -1042,7 +1042,7 @@
       "medium": "",
       "imageUrl": "/artworks/awaken-png-b366e7d4.webp",
       "description": "DISCOVER WHAT LIES WITHIN.",
-      "featured": false,
+      "featured": true,
       "tags": [
         "poster",
         "grunge",
