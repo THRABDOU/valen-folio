@@ -1050,6 +1050,27 @@
       ],
       "format": "poster",
       "id": "a1790538984179"
+    },
+    {
+      "title": "NO MERCY",
+      "category": [
+        "scarlet",
+        "yellow",
+        "army"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/gon-peak-png-fba8a750.webp",
+      "description": "GONE FREECSS.",
+      "featured": false,
+      "tags": [
+        "grunge",
+        "poster",
+        "ike",
+        "anime"
+      ],
+      "format": "poster",
+      "id": "a1790613845542"
     }
   ]
 }
