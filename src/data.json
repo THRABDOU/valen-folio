@@ -1112,6 +1112,27 @@
       ],
       "format": "poster",
       "id": "a1790712578988"
+    },
+    {
+      "title": "EVEN PENGUINS DREAM",
+      "category": [
+        "mocha",
+        "sand",
+        "coffee"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/penguins-big-png-e654041a.webp",
+      "description": "No permission needed.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "silly",
+        "ike",
+        "grunge"
+      ],
+      "format": "poster",
+      "id": "a1790714713129"
     }
   ]
 }
