@@ -1029,7 +1029,10 @@
         "glitch"
       ],
       "format": "banner",
-      "id": "a1790292043419"
+      "id": "a1790292043419",
+      "gallery": [
+        "/artworks/gallery-take-over-the-world-d5613fda.webp"
+      ]
     },
     {
       "title": "AWAKEN",
@@ -1049,7 +1052,11 @@
         "ike"
       ],
       "format": "poster",
-      "id": "a1790538984179"
+      "id": "a1790538984179",
+      "gallery": [
+        "/artworks/gallery-awaken-5672893f.webp",
+        "/artworks/gallery-awaken-33c9e81c.webp"
+      ]
     },
     {
       "title": "NO MERCY",
@@ -1070,7 +1077,10 @@
         "anime"
       ],
       "format": "poster",
-      "id": "a1790613845542"
+      "id": "a1790613845542",
+      "gallery": [
+        "/artworks/gallery-no-mercy-42cd2e5e.webp"
+      ]
     },
     {
       "title": "LAST BLOOM",
@@ -1091,7 +1101,10 @@
         "ike"
       ],
       "format": "poster",
-      "id": "a1790631798026"
+      "id": "a1790631798026",
+      "gallery": [
+        "/artworks/gallery-last-bloom-0211cad5.webp"
+      ]
     },
     {
       "title": "CALM CUTS DEEPER",
@@ -1111,7 +1124,10 @@
         "ike"
       ],
       "format": "poster",
-      "id": "a1790712578988"
+      "id": "a1790712578988",
+      "gallery": [
+        "/artworks/gallery-calm-cuts-deeper-be5f97e7.webp"
+      ]
     },
     {
       "title": "EVEN PENGUINS DREAM",
@@ -1133,6 +1149,149 @@
       ],
       "format": "poster",
       "id": "a1790714713129"
+    },
+    {
+      "title": "BEYOND THE MOMENT",
+      "category": [
+        "coffee",
+        "walnut",
+        "black"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/brown-raven-big-png-1fd6170d.webp",
+      "description": "A MIND ALREADY PREPARING FOR WHAT COMES NEXT.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "animal",
+        "ike"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-beyond-the-moment-faa26e4a.webp"
+      ],
+      "id": "a1790976579701"
+    },
+    {
+      "title": "THE JESTER'S CURSE",
+      "category": [
+        "red",
+        "wine",
+        "black"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/jester-curse-big-png-ca129495.webp",
+      "description": "",
+      "featured": false,
+      "tags": [
+        "grunge",
+        "ike",
+        "threshold",
+        "dark"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-the-jester-s-curse-b9a02b2f.webp",
+        "/artworks/gallery-the-jester-s-curse-38059883.webp"
+      ],
+      "id": "a1790976739222"
+    },
+    {
+      "title": "ELECTRIC SILENCE",
+      "category": [
+        "green",
+        "sage",
+        "hunter"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/electric-big-png-2f5a0116.webp",
+      "description": "WHERE THE NOISE FADES AWAY.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "digitalism"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-electric-mlue-png-9d91a7f0.webp"
+      ],
+      "id": "a1790976995498"
+    },
+    {
+      "title": "THE LAST PERFORMANCE",
+      "category": [
+        "scarlet",
+        "rust",
+        "onyx"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/the-last-performance-big-png-ffeab606.webp",
+      "description": "",
+      "featured": false,
+      "tags": [
+        "banner",
+        "grunge",
+        "fire",
+        "ike"
+      ],
+      "format": "banner",
+      "gallery": [
+        "/artworks/gallery-ike-n-24-blue-png-0c052541.webp"
+      ],
+      "id": "a1791063424180"
+    },
+    {
+      "title": "UNTIL MY LAST BREATH ,FORWARD",
+      "category": [
+        "mahogany",
+        "onyx",
+        "scarlet"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/forward-big-png-febec609.webp",
+      "description": "",
+      "featured": false,
+      "tags": [
+        "poster",
+        "grunge",
+        "ike",
+        "fire"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-forward-alt-png-8ca9eade.webp"
+      ],
+      "id": "a1791063511049"
+    },
+    {
+      "title": "A TASTE OF ASH",
+      "category": [
+        "scarlet",
+        "sunset",
+        "obsidian"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/tasteof-ash-bl-big-png-6d537678.webp",
+      "description": "A TASTE OF ASH.",
+      "featured": false,
+      "tags": [
+        "poster",
+        "grunge",
+        "ike",
+        "anime"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-tasteof-ash-burn-big-png-345f1eff.webp",
+        "/artworks/gallery-tasteof-ash-blue-big-png-f091bf1c.webp"
+      ],
+      "id": "a1791149979376"
     }
   ]
 }

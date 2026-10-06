@@ -291,6 +291,184 @@ function AdaptiveImage({ src, alt, className = "", onError, ...props }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   HERO SHOWCASE — cinematic banner curtain-wipe slider
+   GPU-only (transform/opacity), progress-bar driven, swipeable
+   ═══════════════════════════════════════════════════════════════ */
+
+const HERO_INTERVAL = 4200; // ms each banner stays on screen
+
+function HeroCarousel({ items, colorMap, themes, onOpen }) {
+  const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState(null);
+  const [dir, setDir] = useState(1);
+  const [hovered, setHovered] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [ratio, setRatio] = useState(null);
+  const reduced = useReducedMotion();
+  const rootRef = useRef(null);
+  const touchRef = useRef(null);
+  const n = items.length;
+
+  // Keep index valid if the banner list changes
+  useEffect(() => { if (active >= n) { setActive(0); setPrev(null); } }, [n, active]);
+
+  // Pause autoplay while the hero is off-screen (saves battery on weak phones)
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.15 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const go = useCallback((target, d) => {
+    if (n < 2) return;
+    const nx = ((target % n) + n) % n;
+    if (nx === active) return;
+    setPrev(active);
+    setDir(d);
+    setActive(nx);
+  }, [n, active]);
+
+  const next = useCallback(() => go(active + 1, 1), [go, active]);
+  const back = useCallback(() => go(active - 1, -1), [go, active]);
+
+  const paused = hovered || touching || !inView || reduced;
+  const autoplay = n > 1 && !reduced;
+
+  function onTouchStart(e) {
+    const t = e.touches[0];
+    touchRef.current = { x: t.clientX, y: t.clientY };
+    setTouching(true);
+  }
+  function onTouchEnd(e) {
+    setTouching(false);
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      dx < 0 ? next() : back();
+    }
+  }
+
+  if (n === 0) return null;
+  const art = items[Math.min(active, n - 1)];
+  const words = (art.title || "").split(/\s+/).filter(Boolean);
+  const catLabels = getCatsArray(art.category).map(c => themes.find(t => t.id === c)?.label || c);
+
+  return (
+    <div
+      ref={rootRef}
+      className={`hero-showcase ${paused ? "is-paused" : ""}`}
+      style={{ "--hs-interval": `${HERO_INTERVAL}ms` }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => setTouching(false)}
+      aria-roledescription="carousel"
+      aria-label="Featured banners"
+    >
+      <div className="hs-stage" style={{ aspectRatio: ratio || "21 / 9" }}>
+        {items.map((it, i) => {
+          let state = "is-idle";
+          if (i === active) state = `is-active ${dir > 0 ? "from-right" : "from-left"}`;
+          else if (i === prev) state = `is-leaving ${dir > 0 ? "to-left" : "to-right"}`;
+          return (
+            <button
+              key={it.id}
+              type="button"
+              className={`hs-slide ${state}`}
+              onClick={() => onOpen(it)}
+              aria-hidden={i !== active}
+              tabIndex={i === active ? 0 : -1}
+              aria-label={`Open ${it.title}`}
+            >
+              <span className="hs-curtain">
+                <span className="hs-parallax">
+                  <img
+                    className="hs-img"
+                    src={it.imageUrl}
+                    alt={it.title}
+                    decoding="async"
+                    draggable="false"
+                    onLoad={i === 0 ? (e) => {
+                      const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                      if (w && h && !ratio) setRatio(Math.min(3.2, Math.max(1.6, w / h)));
+                    } : undefined}
+                  />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+
+        <CropCorners />
+
+        {n > 1 && (
+          <div className="hs-progress">
+            {items.map((it, i) => (
+              <button
+                key={it.id}
+                type="button"
+                className={`hs-seg ${i === active ? "is-active" : ""} ${i < active ? "is-done" : ""}`}
+                onClick={() => go(i, i > active ? 1 : -1)}
+                aria-label={`Show ${it.title}`}
+              >
+                <span className="hs-seg-track">
+                  <span
+                    key={i === active ? `run-${active}` : "idle"}
+                    className="hs-seg-fill"
+                    onAnimationEnd={i === active && autoplay ? (e) => { if (e.animationName === "hs-progress") next(); } : undefined}
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hs-info">
+        <div className="hs-info-main" key={`info-${art.id}`}>
+          <span className="hs-counter mono">
+            <span className="hs-counter-now">{String(active + 1).padStart(2, "0")}</span>
+            <span className="hs-counter-total">/ {String(n).padStart(2, "0")}</span>
+          </span>
+          <h2 className="hs-title">
+            {words.map((w, i) => (
+              <span className="hs-word" key={i}>
+                <span style={{ animationDelay: `${0.22 + i * 0.07}s` }}>{w}</span>
+              </span>
+            ))}
+          </h2>
+          <p className="hs-meta mono dim">
+            {getCatsArray(art.category).map(c => (
+              <span key={c} className="swatch-chip" style={{ background: colorMap[c] || "#B9BDB0" }} />
+            ))}
+            <span>{catLabels.join(" · ")}{art.year ? ` · ${art.year}` : ""}</span>
+          </p>
+        </div>
+        <div className="hs-controls">
+          <button type="button" className="hs-cta" onClick={() => onOpen(art)}>
+            View piece <ArrowRight size={14} />
+          </button>
+          {n > 1 && (
+            <>
+              <button type="button" className="hs-arrow" onClick={back} aria-label="Previous banner"><ChevronLeft size={18} /></button>
+              <button type="button" className="hs-arrow" onClick={next} aria-label="Next banner"><ChevronRight size={18} /></button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    ART CARD — with 3D tilt + cursor-following shine
    ═══════════════════════════════════════════════════════════════ */
 
@@ -374,7 +552,7 @@ function ArtCard({ art, index, color, onOpen, dark, themes = [] }) {
 function ArtworkModal({ initial, themes, onClose, onSave }) {
   const isEdit = !!initial?.id;
   const [form, setForm] = useState(
-    initial || { title: "", category: themes[0]?.id || "", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false, tags: [], format: "poster" }
+    initial ? { ...initial, gallery: initial.gallery || [] } : { title: "", category: themes[0]?.id || "", year: new Date().getFullYear(), medium: "", imageUrl: "", description: "", featured: false, tags: [], format: "poster", gallery: [] }
   );
   const [tagInput, setTagInput] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
@@ -394,6 +572,7 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
     setForm(f => ({ ...f, tags: (f.tags || []).filter(t => t !== tag) }));
   }
   const fileRef = useRef(null);
+  const galleryFileRef = useRef(null);
   useEscapeKey(onClose);
   useBodyScrollLock(true);
   const trapRef = useFocusTrap(true);
@@ -454,6 +633,49 @@ function ArtworkModal({ initial, themes, onClose, onSave }) {
               <img src={form.imageUrl} alt="Preview" onError={(e) => { e.target.style.display = "none"; }} />
             </div>
           )}
+          <div style={{ marginTop: 16 }}>
+            <span className="mono dim small" style={{ display: 'block', marginBottom: 6 }}>Gallery Images (Optional)</span>
+            <input
+              ref={galleryFileRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={async (e) => {
+                if (e.target.files[0]) {
+                  const b64 = await processImageFile(e.target.files[0]);
+                  try {
+                    const res = await fetch('/api/upload', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ base64: b64, filename: "gallery-" + (form.title || e.target.files[0].name) }),
+                    });
+                    if (res.ok) {
+                      const { url } = await res.json();
+                      setForm(f => ({ ...f, gallery: [...(f.gallery || []), url] }));
+                    } else {
+                      setForm(f => ({ ...f, gallery: [...(f.gallery || []), b64] }));
+                    }
+                  } catch {
+                    setForm(f => ({ ...f, gallery: [...(f.gallery || []), b64] }));
+                  }
+                }
+                e.target.value = "";
+              }}
+            />
+            <div className="gallery-thumbs">
+              {(form.gallery || []).map((gUrl, idx) => (
+                <div key={idx} className="gallery-thumb">
+                  <img src={gUrl} alt={`Gallery ${idx}`} />
+                  <button type="button" onClick={() => setForm(f => ({ ...f, gallery: f.gallery.filter((_, i) => i !== idx) }))}>
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" className="gallery-thumb-add" onClick={() => galleryFileRef.current?.click()}>
+                <Plus size={16} />
+              </button>
+            </div>
+          </div>
           <div className="modal-grid" style={{ gridTemplateColumns: '1fr' }}>
             <div>
               <span className="mono dim small" style={{ display: 'block', marginBottom: 12 }}>Theme <span className="dim" style={{ opacity: 0.5 }}>(pick up to 3)</span></span>
@@ -559,21 +781,47 @@ function Lightbox({ art, colorMap, onClose, onNav, position }) {
   useEscapeKey(onClose);
   useBodyScrollLock(true);
   const trapRef = useFocusTrap(true);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+
+  const allImages = [art.imageUrl, ...(art.gallery || [])];
+
+  useEffect(() => {
+    setGalleryIndex(0);
+  }, [art.id]);
+
   useEffect(() => {
     const fn = (e) => {
-      if (e.key === "ArrowRight") onNav(1);
-      if (e.key === "ArrowLeft") onNav(-1);
+      if (e.key === "ArrowRight") {
+        if (galleryIndex < allImages.length - 1) setGalleryIndex(prev => prev + 1);
+        else onNav(1);
+      }
+      if (e.key === "ArrowLeft") {
+        if (galleryIndex > 0) setGalleryIndex(prev => prev - 1);
+        else onNav(-1);
+      }
     };
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
-  }, [onNav]);
+  }, [onNav, galleryIndex, allImages.length]);
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <button className="lightbox-close-fixed" onClick={onClose} aria-label="Close"><X size={24} /></button>
       <div className="lightbox" role="dialog" aria-modal="true" aria-label={art.title} ref={trapRef}>
         <div className="lightbox-media">
-          <img key={`img-${art.id}`} src={art.imageUrl} alt={art.title} className="lightbox-fade-in" />
+          <img key={`img-${art.id}-${galleryIndex}`} src={allImages[galleryIndex]} alt={`${art.title} ${galleryIndex + 1}`} className="lightbox-fade-in" />
+          {allImages.length > 1 && (
+            <div className="lightbox-dots">
+              {allImages.map((_, i) => (
+                <button
+                  key={i}
+                  className={`lightbox-dot ${i === galleryIndex ? 'active' : ''}`}
+                  onClick={() => setGalleryIndex(i)}
+                  aria-label={`View image ${i + 1}`}
+                />
+              ))}
+            </div>
+          )}
           {position && (
             <>
               <button className="lightbox-nav lightbox-nav-prev" onClick={() => onNav(-1)} aria-label="Previous piece"><ChevronLeft size={20} /></button>
@@ -1042,14 +1290,20 @@ export default function App() {
   }, [categories, meta.themes]);
 
   const featured = useMemo(() => artworks.filter((a) => a.featured), [artworks]);
-  const heroArt = useMemo(() => {
-    if (meta.heroArtId) {
-      const picked = featured.find(a => a.id === meta.heroArtId);
-      if (picked) return picked;
-    }
-    return featured[0] || null;
-  }, [featured, meta.heroArtId]);
-  const restFeatured = useMemo(() => featured.filter(a => a !== heroArt), [featured, heroArt]);
+  // Hero showcase = banners only (featured first, pinned hero piece first of all)
+  const heroItems = useMemo(() => {
+    const banners = artworks.filter(a => a.format === "banner");
+    banners.sort((a, b) => {
+      if (a.id === meta.heroArtId) return -1;
+      if (b.id === meta.heroArtId) return 1;
+      return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+    });
+    return banners.slice(0, 6);
+  }, [artworks, meta.heroArtId]);
+  const restFeatured = useMemo(() => {
+    const heroIds = new Set(heroItems.map(a => a.id));
+    return featured.filter(a => !heroIds.has(a.id));
+  }, [featured, heroItems]);
 
   useEffect(() => {
     if (filter !== "All" && !categories.includes(filter)) setFilter("All");
@@ -1094,7 +1348,8 @@ export default function App() {
     return order.filter(f => groups[f]).map(f => ({ key: f, label: labels[f] || f, items: groups[f] }));
   }, [filteredExplore]);
 
-  const lightboxList = page === "home" ? featured : filteredExplore;
+  const homeList = useMemo(() => [...heroItems, ...restFeatured], [heroItems, restFeatured]);
+  const lightboxList = page === "home" ? homeList : filteredExplore;
 
   function handleUpdateMeta(newMeta) {
     setMeta(newMeta);
@@ -1200,26 +1455,11 @@ export default function App() {
               <p className="tagline">{meta.tagline}</p>
             </div>
 
-            {heroArt ? (
-              <div className="hero-piece">
-                <button className="hero-media" onClick={() => setLightboxArt(heroArt)}>
-                  <img src={heroArt.imageUrl} alt={heroArt.title} />
-                  <CropCorners />
-                </button>
-                <div className="hero-piece-meta">
-                  <h2>{heroArt.title}</h2>
-                  <p className="mono dim">
-                    {getCatsArray(heroArt.category).map(c => {
-                      const theme = (meta.themes || SEED_META.themes).find(t => t.id === c);
-                      return <span key={c} className="swatch-chip" style={{ background: theme?.color || swatchFor(c, colorMap) }} />;
-                    })}
-                    {" "}{getCatsArray(heroArt.category).map(c => (meta.themes || SEED_META.themes).find(t => t.id === c)?.label || c).join(" · ")} · {heroArt.medium} · {heroArt.year}
-                  </p>
-                </div>
-              </div>
+            {heroItems.length > 0 ? (
+              <HeroCarousel items={heroItems} colorMap={colorMap} themes={meta.themes || SEED_META.themes} onOpen={setLightboxArt} />
             ) : (
               <div className="empty-hero">
-                <p>Nothing featured yet.</p>
+                <p>No banners yet — add a piece with the “Banner” format to fill this space.</p>
               </div>
             )}
           </section>
@@ -1304,6 +1544,24 @@ export default function App() {
               <ChevronDown size={12} className="sort-select-chevron" />
             </label>
           </div>
+
+          {allTags.length > 0 && (
+            <div className="tag-filter-section">
+              <div className="tag-filter-row">
+                <span className="tag-filter-label"><Tag size={11} /> Tags</span>
+                {tagFilter && (
+                  <button className="tag-chip-filter active" onClick={() => setTagFilter(null)}>
+                    {tagFilter} <X size={10} />
+                  </button>
+                )}
+                {allTags.filter(t => t !== tagFilter).slice(0, 15).map(t => (
+                  <button key={t} className="tag-chip-filter" onClick={() => setTagFilter(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {filteredExplore.length === 0 ? (
             <div className="empty-hero">
