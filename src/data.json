@@ -1292,6 +1292,53 @@
         "/artworks/gallery-tasteof-ash-blue-big-png-f091bf1c.webp"
       ],
       "id": "a1791149979376"
+    },
+    {
+      "title": "A SHELTER FOR TWO",
+      "category": [
+        "emerald",
+        "hunter",
+        "seafoam"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/shelter-for-two-big-png-204e8fba.webp",
+      "description": "",
+      "featured": false,
+      "tags": [
+        "poster",
+        "ike"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-shelter-for-two-blue-big-png-1ab56e9e.webp",
+        "/artworks/gallery-shelter-for-two-burn-big-png-76d7e0f2.webp"
+      ],
+      "id": "a1791324995424"
+    },
+    {
+      "title": "THE HOURS GOT AWAY",
+      "category": [
+        "salmon",
+        "eggplant",
+        "walnut"
+      ],
+      "year": 2026,
+      "medium": "",
+      "imageUrl": "/artworks/the-hours-got-away-big-png-33b95f1c.webp",
+      "description": "",
+      "featured": false,
+      "tags": [
+        "poster",
+        "ike",
+        "grunge"
+      ],
+      "format": "poster",
+      "gallery": [
+        "/artworks/gallery-the-hours-got-away-blue-big-png-82465b68.webp",
+        "/artworks/gallery-the-hours-got-away-burn-big-png-70441fc0.webp"
+      ],
+      "id": "a1791325083412"
     }
   ]
 }
