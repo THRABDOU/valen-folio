@@ -58,6 +58,10 @@ test("local-only studio, edits and exact static delivery", async (t) => {
     { data } = state;
   const previous = fs.readFileSync("src/data.json");
   assert.equal((await post("upload", Buffer.from("bad"))).status, 422);
+  assert.equal(
+    (await post("upload", Buffer.alloc(48 * 1024 * 1024 + 1))).status,
+    413,
+  );
   const large = await sharp(
     Buffer.from(
       '<svg width="6000" height="4000"><rect width="6000" height="4000" fill="#ffeeee"/><text x="56" y="45" font-size="12">Fine detail 0123456789</text></svg>',
@@ -212,6 +216,23 @@ test("local-only studio, edits and exact static delivery", async (t) => {
       await admin.goto(origin + "/#admin/" + ticket());
       await admin.getByText("Phone preview").click();
       await admin.frameLocator("iframe").locator("#cover").waitFor();
+      await admin
+        .locator("iframe")
+        .evaluate((frame) =>
+          frame.contentWindow.postMessage(
+            {
+              draft: {
+                meta: { name: "IKE", themes: [], exhibitions: [] },
+                artworks: [],
+              },
+            },
+            location.origin,
+          ),
+        );
+      await admin
+        .frameLocator("iframe")
+        .getByText("No published work yet.")
+        .waitFor();
       await admin.getByText("Close preview").click();
       await admin.getByText("+ Add artwork").click();
       await admin.getByLabel("Title", { exact: true }).fill("UI proof");
@@ -221,13 +242,11 @@ test("local-only studio, edits and exact static delivery", async (t) => {
         await admin.getByLabel("Title", { exact: true }).inputValue(),
         "UI proof",
       );
-      await admin
-        .getByLabel("Upload original")
-        .setInputFiles({
-          name: "alpha.webp",
-          mimeType: "image/webp",
-          buffer: alpha,
-        });
+      await admin.getByLabel("Upload original").setInputFiles({
+        name: "alpha.webp",
+        mimeType: "image/webp",
+        buffer: alpha,
+      });
       await admin.getByText(/Original verified/).waitFor();
       await admin.getByText("Save locally", { exact: true }).click();
       await admin.getByText("Saved locally.").waitFor();

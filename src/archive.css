@@ -237,3 +237,9 @@ footer a {
     font-size: 10px;
   }
 }
+.empty {
+  margin-block: 12svh;
+  font:
+    italic clamp(30px, 5vw, 70px) Bodoni,
+    serif;
+}

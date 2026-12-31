@@ -17,7 +17,7 @@ function Plate({ ink }) {
     </div>
   );
 }
-export default function Cover({ meta: m, count }) {
+export default function Cover({ meta: m, count, selected }) {
   const ref = useRef(),
     flight = useRef(),
     timer = useRef(),
@@ -107,7 +107,7 @@ export default function Cover({ meta: m, count }) {
           </span>
         </a>
         <nav>
-          <a href="#prints">Work</a>
+          {selected && <a href="#prints">Work</a>}
           <a href="#archive">
             Index<sup>{count}</sup>
           </a>
@@ -140,8 +140,9 @@ export default function Cover({ meta: m, count }) {
             {red ? "Blue ink" : "Shift ink"}
           </button>
         )}
-        <a href="#prints">
-          Selected work <ArrowDown size={25} strokeWidth={1.5} />
+        <a href={selected ? "#prints" : "#archive"}>
+          {selected ? "Selected work" : "Index"}{" "}
+          <ArrowDown size={25} strokeWidth={1.5} />
         </a>
       </div>
     </section>

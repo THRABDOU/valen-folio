@@ -56,7 +56,11 @@ export default function App({ data }) {
       <a className="skip" href="#archive">
         Skip to index
       </a>
-      <Cover meta={meta} count={artworks.length} />
+      <Cover
+        meta={meta}
+        count={artworks.length}
+        selected={selected.length > 0}
+      />
       <section id="prints" aria-label="Selected work">
         {selected.map((work, i) => (
           <Print

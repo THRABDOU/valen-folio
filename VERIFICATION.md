@@ -1,4 +1,4 @@
-﻿# IKE / Afterimage — local verification
+# IKE / Afterimage — local verification
 
 Checkout `E:\etc\ike-V2\valen-folio` on `feature/ike-afterimage`. Independent clone, GitHub origin. Verification snapshot before publication. The previous checkout and external launcher were left intact.
 
@@ -15,11 +15,11 @@ Checkout `E:\etc\ike-V2\valen-folio` on `feature/ike-afterimage`. Independent cl
 | --- | --- |
 | Repository | Old clean main and remote HEAD both 8fe840d. Baseline clean install and production build passed. Separate clean install from a path with spaces passed. |
 | Preservation | Deep equality of all original artworks, order, IDs, galleries, descriptions, tags and profile including hero and themes. The obsolete credential was removed. Ordered exhibition IDs and a media registry were added. All 26 covers, 18 alternates, unreferenced reverie-png-d429676c.webp and .gitkeep preserved. |
-| Launcher | Called from unrelated directory with spaces with browser opening suppressed. Both loopback ports 5173 and 3001 had one PID. Second launch gave occupied-port guidance. Ctrl+C released both ports. Authenticated Chromium entry and phone preview tested separately. |
+| Launcher | Called from unrelated directory with spaces with browser opening suppressed. Both loopback ports 5173 and 3001 had one PID. Second launch gave occupied-port guidance. Ctrl+C released both ports. Authenticated Chromium entry and phone preview tested separately. With Node removed from PATH the launcher showed setup guidance and exited 1. Empty collection preview also passed. |
 | Security | Rejected unauthenticated reads and writes, wrong origin and token replay. Logout revoked session. Old value absent from release assets. Production editor marker scan passed. Static POST /api/save returned 404. Previously exposed credentials still exist in Git history and may still be live until a separate authorized release. Never reuse them. |
 | Editor | npm test with Chromium passed. Fixture poster, banner, alternate, replacement, reorder, shared references, simulated failed rename, stale save, restart, UI add, rejected save retaining title, upload, save, refresh, deletion, undo and logout. |
-| Original delivery | Three fixtures below passed as cover and alternate. Compared SHA-256 at input, stored bytes, restart, production build and direct GET. Checked selected and dialog currentSrc at 390×844 and 1440×900. Corrupt input rejected. Unavailable image retried successfully. |
-| Build | npm run build and postbuild passed. 9,518,187 bytes in .release. All 44 local static GET bodies matched their baseline SHA-256 digests. Total display files 5,228,220 bytes. 88 separate previews total 1,955,774 bytes. No verified higher-resolution source candidates were supplied. |
+| Original delivery | Three fixtures below passed as cover and alternate. Compared SHA-256 at input, stored bytes, restart, production build and direct GET. Checked selected and dialog currentSrc at 390×844 and 1440×900. Corrupt input rejected. The proxy returned HTTP 413 for 48 MiB plus one byte. Unavailable image retried successfully. |
+| Build | npm run build and postbuild passed. 9,518,432 bytes in .release. All 44 local static GET bodies matched their baseline SHA-256 digests. Total display files 5,228,220 bytes. 88 separate previews total 1,955,774 bytes. No verified higher-resolution source candidates were supplied. |
 | Interaction | Chromium checked 26 all, 23 posters, 3 banners, 4 Scarlet, all 46 ink and 20 tag totals, empty combined results, reset, comparison endpoints and alternates, wheel, fit, actual 960 × 1200 CSS pixels, Escape, focus return, filtered Back/Forward and direct alternate reload. |
 | Touch emulation | Ink reveal and reduced-motion suppression, horizontal comparison 68% to 28%, vertical scroll 135 px, swipe, pinch, zoomed pan 110 px, unavailable-source retry. |
 | Layout | Chromium captured cover, three prints and index at 320×568, 360×740, 390×844, 430×932, 844×390, 768×1024, 1024×768, 1366×768, 1440×900 and 1920×1080. No document-width overflow detected. Representative desktop, phone, landscape and tablet captures inspected. |
@@ -51,5 +51,4 @@ With motion enabled, CDP main thread TaskDuration increased 5.2 ms over 3 idle s
 
 ## Remaining release checks
 
-Only Chromium was exercised. No physical iOS or Android devices, Safari, screen reader, real browser 200% text-only scaling, or phone GPU and thermal measurements. The half-size desktop viewport check is only a proxy for zoom. Missing-runtime and interrupted-startup paths, actual default browser auto-open, every customization combination, oversize rejection and empty-collection rendering were not independently tested. Desktop shortcut creation is outside this workspace's write access. The live domain was inspected but Vercel account integration, production branch and remote bytes have not been verified. Do not release until those are reviewed.
-
+Only Chromium was exercised. No physical iOS or Android devices, Safari, screen reader, real browser 200% text-only scaling, or phone GPU and thermal measurements. The half-size desktop viewport check is only a proxy for zoom. Interrupted startup, actual default browser auto-open, and every customization combination were not independently tested. Desktop shortcut creation is outside this workspace's write access. The live domain was inspected but Vercel account integration, production branch and remote bytes have not been verified. Do not release until those are reviewed.

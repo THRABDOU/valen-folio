@@ -54,113 +54,123 @@ export default function Archive({ data, open }) {
           <ArrowUp />
         </a>
       </div>
-      <div className="filters">
-        {["", ...formats].map((f) => (
-          <button key={f} aria-pressed={f === format} onClick={() => kind(f)}>
-            {f ? f + "s" : "All"}
-          </button>
-        ))}
-        <select
-          aria-label="Tag"
-          value={tag}
-          onChange={(e) => label(e.target.value)}
-        >
-          <option value="">All tags</option>
-          {tags.map((t) => (
-            <option key={t}>{t}</option>
+      {artworks.length === 0 ? (
+        <p className="empty">No published work yet.</p>
+      ) : (
+        <>
+          <div className="filters">
+            {["", ...formats].map((f) => (
+              <button
+                key={f}
+                aria-pressed={f === format}
+                onClick={() => kind(f)}
+              >
+                {f ? f + "s" : "All"}
+              </button>
+            ))}
+            <select
+              aria-label="Tag"
+              value={tag}
+              onChange={(e) => label(e.target.value)}
+            >
+              <option value="">All tags</option>
+              {tags.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Ink"
+              value={color}
+              onChange={(e) => ink(e.target.value)}
+            >
+              <option value="">All inks</option>
+              {colors.map((c) => (
+                <option key={c} value={c}>
+                  {palette(meta, c).label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Sort"
+              value={sort}
+              onChange={(e) => order(e.target.value)}
+            >
+              {["Newest first", "Oldest first", "A–Z"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="strip" role="group" aria-label="Filter by ink">
+            {colors.map((c) => {
+              const t = palette(meta, c);
+              return (
+                <button
+                  key={c}
+                  title={t.label}
+                  aria-label={t.label}
+                  aria-pressed={c === color}
+                  style={{ "--paint": t.color }}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && hint(c)}
+                  onPointerLeave={() => hint("")}
+                  onFocus={() => hint(c)}
+                  onBlur={() => hint("")}
+                  onClick={() => {
+                    ink(c === color ? "" : c);
+                    hint("");
+                  }}
+                />
+              );
+            })}
+          </div>
+          <div className="line report">
+            <span aria-live="polite">
+              {chosen && palette(meta, chosen).label + " / "}
+              {n} {n === 1 ? "piece" : "pieces"}
+            </span>
+            <button onClick={reset}>Reset filters</button>
+          </div>
+          {!result.length && <p>No work matches these filters.</p>}
+          {result.map((a) => (
+            <div className="entry" key={a.id}>
+              <button
+                className="row"
+                onClick={() => open(result, a, 0)}
+                onMouseEnter={() => {
+                  if (matchMedia("(hover:hover)").matches) show(a);
+                }}
+                onMouseLeave={() => {
+                  if (matchMedia("(hover:hover)").matches) show(null);
+                }}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) show(a);
+                }}
+                onBlur={() => show(null)}
+              >
+                <small>{pad(artworks.indexOf(a) + 1)}</small>
+                <img loading="lazy" alt="" src={thumb(media, a.imageUrl)} />
+                <span>{a.title.replace(/\s+,/g, ", ")}</span>
+                <small>{a.format}</small>
+                <ArrowUpRight />
+              </button>
+              <button
+                className="expand"
+                aria-label={"Preview " + a.title}
+                aria-expanded={peek === a}
+                onClick={() => show(peek === a ? null : a)}
+              >
+                {peek === a ? <Minus /> : <Plus />}
+              </button>
+              {peek === a && (
+                <img
+                  className="preview"
+                  alt={a.title}
+                  src={thumb(media, a.imageUrl, 480)}
+                />
+              )}
+            </div>
           ))}
-        </select>
-        <select
-          aria-label="Ink"
-          value={color}
-          onChange={(e) => ink(e.target.value)}
-        >
-          <option value="">All inks</option>
-          {colors.map((c) => (
-            <option key={c} value={c}>
-              {palette(meta, c).label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sort"
-          value={sort}
-          onChange={(e) => order(e.target.value)}
-        >
-          {["Newest first", "Oldest first", "A–Z"].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </div>
-      <div className="strip" role="group" aria-label="Filter by ink">
-        {colors.map((c) => {
-          const t = palette(meta, c);
-          return (
-            <button
-              key={c}
-              title={t.label}
-              aria-label={t.label}
-              aria-pressed={c === color}
-              style={{ "--paint": t.color }}
-              onPointerEnter={(e) => e.pointerType === "mouse" && hint(c)}
-              onPointerLeave={() => hint("")}
-              onFocus={() => hint(c)}
-              onBlur={() => hint("")}
-              onClick={() => {
-                ink(c === color ? "" : c);
-                hint("");
-              }}
-            />
-          );
-        })}
-      </div>
-      <div className="line report">
-        <span aria-live="polite">
-          {chosen && palette(meta, chosen).label + " / "}
-          {n} {n === 1 ? "piece" : "pieces"}
-        </span>
-        <button onClick={reset}>Reset filters</button>
-      </div>
-      {!result.length && <p>No work matches these filters.</p>}
-      {result.map((a) => (
-        <div className="entry" key={a.id}>
-          <button
-            className="row"
-            onClick={() => open(result, a, 0)}
-            onMouseEnter={() => {
-              if (matchMedia("(hover:hover)").matches) show(a);
-            }}
-            onMouseLeave={() => {
-              if (matchMedia("(hover:hover)").matches) show(null);
-            }}
-            onFocus={(e) => {
-              if (e.currentTarget.matches(":focus-visible")) show(a);
-            }}
-            onBlur={() => show(null)}
-          >
-            <small>{pad(artworks.indexOf(a) + 1)}</small>
-            <img loading="lazy" alt="" src={thumb(media, a.imageUrl)} />
-            <span>{a.title.replace(/\s+,/g, ", ")}</span>
-            <small>{a.format}</small>
-            <ArrowUpRight />
-          </button>
-          <button
-            className="expand"
-            aria-label={"Preview " + a.title}
-            aria-expanded={peek === a}
-            onClick={() => show(peek === a ? null : a)}
-          >
-            {peek === a ? <Minus /> : <Plus />}
-          </button>
-          {peek === a && (
-            <img
-              className="preview"
-              alt={a.title}
-              src={thumb(media, a.imageUrl, 480)}
-            />
-          )}
-        </div>
-      ))}
+        </>
+      )}
       <footer>
         <img src="/press/wing.svg" alt="" />
         <p>

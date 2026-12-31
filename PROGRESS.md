@@ -19,3 +19,4 @@ M7 — Local verification complete with gaps in VERIFICATION.md. No deployment.
 | Untested | Physical devices, OS browser association, Vercel integration and live file hashes. |
 
 Next action is owner review at http://127.0.0.1:4173/. Nothing published.
+Follow-up — Chromium fixture verified empty collection and 48 MiB + 1 upload rejection. Missing-runtime launcher returned 1. Production build passed. All 44 preview GETs verified again.

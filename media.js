@@ -61,12 +61,16 @@ export async function inspect(path, sha256, provenance, url) {
 }
 export async function storeUpload(req, res) {
   const bytes = Number(req.get("content-length"));
-  if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > maximum)
+  if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > maximum) {
+    // Drain without buffering so the loopback proxy can deliver the 413 response.
+    for await (const _ of req) {
+    }
     return res
       .status(413)
       .send(
         "Choose a file up to 48 MiB. Keep larger masters offline for separate hosting review.",
       );
+  }
   if (!req.is("application/octet-stream") || req.get("content-encoding"))
     return res.sendStatus(415);
   const tmp = ".studio/" + randomUUID();
