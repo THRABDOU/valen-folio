@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "admin": "admin.bat",
+    "admin": "node admin-server.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "postbuild": "node verify-media.js .release"
   },
   "dependencies": {
     "express": "^5.2.1",
@@ -17,6 +19,12 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.6.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

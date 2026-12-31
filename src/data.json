@@ -6,7 +6,6 @@
     "footerQuote": "\"Fall once, rise twice.\"",
     "heroArtId": "a1790175576916",
     "instagramUrl": "https://www.instagram.com/ike_.png",
-    "editPasscode": "rendy",
     "themes": [
       {
         "id": "red",
@@ -758,6 +757,32 @@
         "color": "#967969",
         "family": "Browns & Earth"
       }
+    ],
+    "exhibitions": [
+      {
+        "id": "a1790538984179",
+        "paper": "#e8e7de",
+        "pair": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "a1791324995424",
+        "paper": "#03231e",
+        "pair": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "a1791149979376",
+        "paper": "#ff4f1c",
+        "pair": [
+          0,
+          2
+        ]
+      }
     ]
   },
   "artworks": [
@@ -1340,5 +1365,667 @@
       ],
       "id": "a1791325083412"
     }
-  ]
+  ],
+  "media": {
+    "/artworks/mirage-png-fd50f50d.webp": {
+      "url": "/artworks/mirage-png-fd50f50d.webp",
+      "provenance": "legacy-export",
+      "sha256": "4fcb22a35808ec66698c310bcafee734fba158d1c00cefc0c744e672d8f64696",
+      "bytes": 225004,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/4fcb22a35808ec66698c310bcafee734fba158d1c00cefc0c744e672d8f64696-96.webp",
+        "480": "/thumbs/4fcb22a35808ec66698c310bcafee734fba158d1c00cefc0c744e672d8f64696-480.webp"
+      }
+    },
+    "/artworks/withering-png-cca30db5.webp": {
+      "url": "/artworks/withering-png-cca30db5.webp",
+      "provenance": "legacy-export",
+      "sha256": "a01ec7f9a9d642624bea99cf622e0efabf4adb64eb591fa7533bd1b2d989faeb",
+      "bytes": 185372,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/a01ec7f9a9d642624bea99cf622e0efabf4adb64eb591fa7533bd1b2d989faeb-96.webp",
+        "480": "/thumbs/a01ec7f9a9d642624bea99cf622e0efabf4adb64eb591fa7533bd1b2d989faeb-480.webp"
+      }
+    },
+    "/artworks/malevolent-png-1e710263.webp": {
+      "url": "/artworks/malevolent-png-1e710263.webp",
+      "provenance": "legacy-export",
+      "sha256": "8e7d2339a1f318b662d9765e17d06f8e70bd4964a6525287ddfd29337b1cdc49",
+      "bytes": 51846,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/8e7d2339a1f318b662d9765e17d06f8e70bd4964a6525287ddfd29337b1cdc49-96.webp",
+        "480": "/thumbs/8e7d2339a1f318b662d9765e17d06f8e70bd4964a6525287ddfd29337b1cdc49-480.webp"
+      }
+    },
+    "/artworks/wretched-png-83e8b546.webp": {
+      "url": "/artworks/wretched-png-83e8b546.webp",
+      "provenance": "legacy-export",
+      "sha256": "457f736dac02baa20b2bc1e3c20eeb20b6ce7167633e0984ae811771dfea1876",
+      "bytes": 65090,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/457f736dac02baa20b2bc1e3c20eeb20b6ce7167633e0984ae811771dfea1876-96.webp",
+        "480": "/thumbs/457f736dac02baa20b2bc1e3c20eeb20b6ce7167633e0984ae811771dfea1876-480.webp"
+      }
+    },
+    "/artworks/samar-png-d75c2b1e.webp": {
+      "url": "/artworks/samar-png-d75c2b1e.webp",
+      "provenance": "legacy-export",
+      "sha256": "9c9ab6773a651f15561fe4ecd9a459932b1ce2812f273422aba24be5ce1a3cf5",
+      "bytes": 110640,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/9c9ab6773a651f15561fe4ecd9a459932b1ce2812f273422aba24be5ce1a3cf5-96.webp",
+        "480": "/thumbs/9c9ab6773a651f15561fe4ecd9a459932b1ce2812f273422aba24be5ce1a3cf5-480.webp"
+      }
+    },
+    "/artworks/malice-png-d61c06b1.webp": {
+      "url": "/artworks/malice-png-d61c06b1.webp",
+      "provenance": "legacy-export",
+      "sha256": "13d2c37ad88e3eaf83b605b4c7b4faa734f69eb40cde38a8f7927801314abd12",
+      "bytes": 61264,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/13d2c37ad88e3eaf83b605b4c7b4faa734f69eb40cde38a8f7927801314abd12-96.webp",
+        "480": "/thumbs/13d2c37ad88e3eaf83b605b4c7b4faa734f69eb40cde38a8f7927801314abd12-480.webp"
+      }
+    },
+    "/artworks/reverie-png-f73b8eb4.webp": {
+      "url": "/artworks/reverie-png-f73b8eb4.webp",
+      "provenance": "legacy-export",
+      "sha256": "e9ccd07837a1cf1070e6a9089786415483ced4da57d176212f5c5a3e4f5c1ba4",
+      "bytes": 80418,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/e9ccd07837a1cf1070e6a9089786415483ced4da57d176212f5c5a3e4f5c1ba4-96.webp",
+        "480": "/thumbs/e9ccd07837a1cf1070e6a9089786415483ced4da57d176212f5c5a3e4f5c1ba4-480.webp"
+      }
+    },
+    "/artworks/seethe-png-562edc52.webp": {
+      "url": "/artworks/seethe-png-562edc52.webp",
+      "provenance": "legacy-export",
+      "sha256": "4e7234e1b7591b8d9c4fc122c2d3da8a00fea1c55ed03bdf38ef97475eec8c90",
+      "bytes": 77124,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/4e7234e1b7591b8d9c4fc122c2d3da8a00fea1c55ed03bdf38ef97475eec8c90-96.webp",
+        "480": "/thumbs/4e7234e1b7591b8d9c4fc122c2d3da8a00fea1c55ed03bdf38ef97475eec8c90-480.webp"
+      }
+    },
+    "/artworks/composure-png-a2b9bda0.webp": {
+      "url": "/artworks/composure-png-a2b9bda0.webp",
+      "provenance": "legacy-export",
+      "sha256": "e12cc73262aca0a3be30c75370ee916ea292dd161df09d7a17ee12fa26b9b8b1",
+      "bytes": 45630,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/e12cc73262aca0a3be30c75370ee916ea292dd161df09d7a17ee12fa26b9b8b1-96.webp",
+        "480": "/thumbs/e12cc73262aca0a3be30c75370ee916ea292dd161df09d7a17ee12fa26b9b8b1-480.webp"
+      }
+    },
+    "/artworks/tempered-png-fa6132a1.webp": {
+      "url": "/artworks/tempered-png-fa6132a1.webp",
+      "provenance": "legacy-export",
+      "sha256": "f91396ca22e51a061bfff2b3ae17eecab570e0e2da2583ef14dc1d93e8297542",
+      "bytes": 160962,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/f91396ca22e51a061bfff2b3ae17eecab570e0e2da2583ef14dc1d93e8297542-96.webp",
+        "480": "/thumbs/f91396ca22e51a061bfff2b3ae17eecab570e0e2da2583ef14dc1d93e8297542-480.webp"
+      }
+    },
+    "/artworks/ruthless-png-0cde3af5.webp": {
+      "url": "/artworks/ruthless-png-0cde3af5.webp",
+      "provenance": "legacy-export",
+      "sha256": "84197cfafe420347c6ddc19d393fabe615ce32dca78d4a8a73ef6b8ac374fb18",
+      "bytes": 353644,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/84197cfafe420347c6ddc19d393fabe615ce32dca78d4a8a73ef6b8ac374fb18-96.webp",
+        "480": "/thumbs/84197cfafe420347c6ddc19d393fabe615ce32dca78d4a8a73ef6b8ac374fb18-480.webp"
+      }
+    },
+    "/artworks/tatakae-png-5e367c7c.webp": {
+      "url": "/artworks/tatakae-png-5e367c7c.webp",
+      "provenance": "legacy-export",
+      "sha256": "798f6f7fcec3d9a977482450d7e4b44e6e3a5b13229c42276a23a69cd700ceb3",
+      "bytes": 105700,
+      "format": "webp",
+      "width": 1200,
+      "height": 750,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/798f6f7fcec3d9a977482450d7e4b44e6e3a5b13229c42276a23a69cd700ceb3-96.webp",
+        "480": "/thumbs/798f6f7fcec3d9a977482450d7e4b44e6e3a5b13229c42276a23a69cd700ceb3-480.webp"
+      }
+    },
+    "/artworks/over-the-world-yellow-png-fbe0c7a7.webp": {
+      "url": "/artworks/over-the-world-yellow-png-fbe0c7a7.webp",
+      "provenance": "legacy-export",
+      "sha256": "43d56f43a1c2ef5c423b4f8603d4de2ffe380cf2976aa8d9608808b5ca83137c",
+      "bytes": 95202,
+      "format": "webp",
+      "width": 1200,
+      "height": 750,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/43d56f43a1c2ef5c423b4f8603d4de2ffe380cf2976aa8d9608808b5ca83137c-96.webp",
+        "480": "/thumbs/43d56f43a1c2ef5c423b4f8603d4de2ffe380cf2976aa8d9608808b5ca83137c-480.webp"
+      }
+    },
+    "/artworks/gallery-take-over-the-world-d5613fda.webp": {
+      "url": "/artworks/gallery-take-over-the-world-d5613fda.webp",
+      "provenance": "legacy-export",
+      "sha256": "b7cb31e0c1b911b5e52922ba03a31c9abd029fa0de6068053a5f8d1155d06d12",
+      "bytes": 133942,
+      "format": "webp",
+      "width": 1200,
+      "height": 750,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/b7cb31e0c1b911b5e52922ba03a31c9abd029fa0de6068053a5f8d1155d06d12-96.webp",
+        "480": "/thumbs/b7cb31e0c1b911b5e52922ba03a31c9abd029fa0de6068053a5f8d1155d06d12-480.webp"
+      }
+    },
+    "/artworks/awaken-png-b366e7d4.webp": {
+      "url": "/artworks/awaken-png-b366e7d4.webp",
+      "provenance": "legacy-export",
+      "sha256": "60837529b9e8d56d3577691867fcd0ce26f629ad0f52c9047c579474efaecaf2",
+      "bytes": 105782,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/60837529b9e8d56d3577691867fcd0ce26f629ad0f52c9047c579474efaecaf2-96.webp",
+        "480": "/thumbs/60837529b9e8d56d3577691867fcd0ce26f629ad0f52c9047c579474efaecaf2-480.webp"
+      }
+    },
+    "/artworks/gallery-awaken-5672893f.webp": {
+      "url": "/artworks/gallery-awaken-5672893f.webp",
+      "provenance": "legacy-export",
+      "sha256": "32809fe79fa4123a6d08f24660879f56f4639c05b5d6f4d0557082ab10b564e7",
+      "bytes": 69620,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/32809fe79fa4123a6d08f24660879f56f4639c05b5d6f4d0557082ab10b564e7-96.webp",
+        "480": "/thumbs/32809fe79fa4123a6d08f24660879f56f4639c05b5d6f4d0557082ab10b564e7-480.webp"
+      }
+    },
+    "/artworks/gallery-awaken-33c9e81c.webp": {
+      "url": "/artworks/gallery-awaken-33c9e81c.webp",
+      "provenance": "legacy-export",
+      "sha256": "ad2c579a53701ca16ac7bf8bb97723f287b60eef313641c077675102bc760bee",
+      "bytes": 105456,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/ad2c579a53701ca16ac7bf8bb97723f287b60eef313641c077675102bc760bee-96.webp",
+        "480": "/thumbs/ad2c579a53701ca16ac7bf8bb97723f287b60eef313641c077675102bc760bee-480.webp"
+      }
+    },
+    "/artworks/gon-peak-png-fba8a750.webp": {
+      "url": "/artworks/gon-peak-png-fba8a750.webp",
+      "provenance": "legacy-export",
+      "sha256": "893a65c755e1e32aa36f845f07ee5a8ed4e51a77d0ba7512c594941d010a4de5",
+      "bytes": 151608,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/893a65c755e1e32aa36f845f07ee5a8ed4e51a77d0ba7512c594941d010a4de5-96.webp",
+        "480": "/thumbs/893a65c755e1e32aa36f845f07ee5a8ed4e51a77d0ba7512c594941d010a4de5-480.webp"
+      }
+    },
+    "/artworks/gallery-no-mercy-42cd2e5e.webp": {
+      "url": "/artworks/gallery-no-mercy-42cd2e5e.webp",
+      "provenance": "legacy-export",
+      "sha256": "2e327efcb13f4c8841b2e0e886c15440a9e0317eaae4ee61c299ddc777e51c5c",
+      "bytes": 85194,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/2e327efcb13f4c8841b2e0e886c15440a9e0317eaae4ee61c299ddc777e51c5c-96.webp",
+        "480": "/thumbs/2e327efcb13f4c8841b2e0e886c15440a9e0317eaae4ee61c299ddc777e51c5c-480.webp"
+      }
+    },
+    "/artworks/bl-png-43a07698.webp": {
+      "url": "/artworks/bl-png-43a07698.webp",
+      "provenance": "legacy-export",
+      "sha256": "e7cb73f9f59aa7ce23768cc8a5eadd6f18d677b8f73d6026fd06143f408e86ff",
+      "bytes": 134268,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/e7cb73f9f59aa7ce23768cc8a5eadd6f18d677b8f73d6026fd06143f408e86ff-96.webp",
+        "480": "/thumbs/e7cb73f9f59aa7ce23768cc8a5eadd6f18d677b8f73d6026fd06143f408e86ff-480.webp"
+      }
+    },
+    "/artworks/gallery-last-bloom-0211cad5.webp": {
+      "url": "/artworks/gallery-last-bloom-0211cad5.webp",
+      "provenance": "legacy-export",
+      "sha256": "158d2df69d2b182401ecd03fe59f5e9bc8dcb10cb37ba0f2a5b5a83c20df548d",
+      "bytes": 122256,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/158d2df69d2b182401ecd03fe59f5e9bc8dcb10cb37ba0f2a5b5a83c20df548d-96.webp",
+        "480": "/thumbs/158d2df69d2b182401ecd03fe59f5e9bc8dcb10cb37ba0f2a5b5a83c20df548d-480.webp"
+      }
+    },
+    "/artworks/calm-cuts-deeper-39f679d4.webp": {
+      "url": "/artworks/calm-cuts-deeper-39f679d4.webp",
+      "provenance": "legacy-export",
+      "sha256": "816598b83ddc55aa3177aaf004fe6e4c1daa7143991a14728587a590821c8e53",
+      "bytes": 76822,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/816598b83ddc55aa3177aaf004fe6e4c1daa7143991a14728587a590821c8e53-96.webp",
+        "480": "/thumbs/816598b83ddc55aa3177aaf004fe6e4c1daa7143991a14728587a590821c8e53-480.webp"
+      }
+    },
+    "/artworks/gallery-calm-cuts-deeper-be5f97e7.webp": {
+      "url": "/artworks/gallery-calm-cuts-deeper-be5f97e7.webp",
+      "provenance": "legacy-export",
+      "sha256": "9ab5d6d5a1a53297e47a1eb0815e28b6cf5c1ffb8295ee20fd9b6e99fe95d128",
+      "bytes": 61566,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/9ab5d6d5a1a53297e47a1eb0815e28b6cf5c1ffb8295ee20fd9b6e99fe95d128-96.webp",
+        "480": "/thumbs/9ab5d6d5a1a53297e47a1eb0815e28b6cf5c1ffb8295ee20fd9b6e99fe95d128-480.webp"
+      }
+    },
+    "/artworks/penguins-big-png-e654041a.webp": {
+      "url": "/artworks/penguins-big-png-e654041a.webp",
+      "provenance": "legacy-export",
+      "sha256": "81c61db0e00d13c9443a3d11a69abaffe481420e57655038a22bd5f6b2ac3647",
+      "bytes": 59830,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/81c61db0e00d13c9443a3d11a69abaffe481420e57655038a22bd5f6b2ac3647-96.webp",
+        "480": "/thumbs/81c61db0e00d13c9443a3d11a69abaffe481420e57655038a22bd5f6b2ac3647-480.webp"
+      }
+    },
+    "/artworks/brown-raven-big-png-1fd6170d.webp": {
+      "url": "/artworks/brown-raven-big-png-1fd6170d.webp",
+      "provenance": "legacy-export",
+      "sha256": "b6ae17fda76e277f68c11b240ab5b8257a63657da5e50474a3b44e58a453c8c7",
+      "bytes": 156132,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/b6ae17fda76e277f68c11b240ab5b8257a63657da5e50474a3b44e58a453c8c7-96.webp",
+        "480": "/thumbs/b6ae17fda76e277f68c11b240ab5b8257a63657da5e50474a3b44e58a453c8c7-480.webp"
+      }
+    },
+    "/artworks/gallery-beyond-the-moment-faa26e4a.webp": {
+      "url": "/artworks/gallery-beyond-the-moment-faa26e4a.webp",
+      "provenance": "legacy-export",
+      "sha256": "c5684b83c4258e2d1594c62fb92915c4804c6054de38450d72a83c82b986e264",
+      "bytes": 140224,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/c5684b83c4258e2d1594c62fb92915c4804c6054de38450d72a83c82b986e264-96.webp",
+        "480": "/thumbs/c5684b83c4258e2d1594c62fb92915c4804c6054de38450d72a83c82b986e264-480.webp"
+      }
+    },
+    "/artworks/jester-curse-big-png-ca129495.webp": {
+      "url": "/artworks/jester-curse-big-png-ca129495.webp",
+      "provenance": "legacy-export",
+      "sha256": "db9af157b4e6daa9d139f3dc0e01c800c9c1bd11b3e86fa61230b48103c59ef4",
+      "bytes": 94464,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/db9af157b4e6daa9d139f3dc0e01c800c9c1bd11b3e86fa61230b48103c59ef4-96.webp",
+        "480": "/thumbs/db9af157b4e6daa9d139f3dc0e01c800c9c1bd11b3e86fa61230b48103c59ef4-480.webp"
+      }
+    },
+    "/artworks/gallery-the-jester-s-curse-b9a02b2f.webp": {
+      "url": "/artworks/gallery-the-jester-s-curse-b9a02b2f.webp",
+      "provenance": "legacy-export",
+      "sha256": "17f5f131a6507f7c700c1734deb22bc166dbb5b6460512b1efe07962922efaf3",
+      "bytes": 154598,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/17f5f131a6507f7c700c1734deb22bc166dbb5b6460512b1efe07962922efaf3-96.webp",
+        "480": "/thumbs/17f5f131a6507f7c700c1734deb22bc166dbb5b6460512b1efe07962922efaf3-480.webp"
+      }
+    },
+    "/artworks/gallery-the-jester-s-curse-38059883.webp": {
+      "url": "/artworks/gallery-the-jester-s-curse-38059883.webp",
+      "provenance": "legacy-export",
+      "sha256": "1eb2affde98bed7e0dd5a3890bf51c9d464f499cb44570c332ba46fd612e586c",
+      "bytes": 117428,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/1eb2affde98bed7e0dd5a3890bf51c9d464f499cb44570c332ba46fd612e586c-96.webp",
+        "480": "/thumbs/1eb2affde98bed7e0dd5a3890bf51c9d464f499cb44570c332ba46fd612e586c-480.webp"
+      }
+    },
+    "/artworks/electric-big-png-2f5a0116.webp": {
+      "url": "/artworks/electric-big-png-2f5a0116.webp",
+      "provenance": "legacy-export",
+      "sha256": "fcfcc489dcfda8c33da9ba62155d1af98c312092d960d87c2689eaa8538b43bd",
+      "bytes": 82938,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/fcfcc489dcfda8c33da9ba62155d1af98c312092d960d87c2689eaa8538b43bd-96.webp",
+        "480": "/thumbs/fcfcc489dcfda8c33da9ba62155d1af98c312092d960d87c2689eaa8538b43bd-480.webp"
+      }
+    },
+    "/artworks/gallery-electric-mlue-png-9d91a7f0.webp": {
+      "url": "/artworks/gallery-electric-mlue-png-9d91a7f0.webp",
+      "provenance": "legacy-export",
+      "sha256": "d351a0ed56f23a97d2681b027621006c538b113fe6cb8b8d57d13226fa45ca1e",
+      "bytes": 89442,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/d351a0ed56f23a97d2681b027621006c538b113fe6cb8b8d57d13226fa45ca1e-96.webp",
+        "480": "/thumbs/d351a0ed56f23a97d2681b027621006c538b113fe6cb8b8d57d13226fa45ca1e-480.webp"
+      }
+    },
+    "/artworks/the-last-performance-big-png-ffeab606.webp": {
+      "url": "/artworks/the-last-performance-big-png-ffeab606.webp",
+      "provenance": "legacy-export",
+      "sha256": "2ffbd7bc2f14142cf3de193bd6bf2f8b2fd41c861edc34e7f22054e5d3d4288d",
+      "bytes": 78792,
+      "format": "webp",
+      "width": 1200,
+      "height": 750,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/2ffbd7bc2f14142cf3de193bd6bf2f8b2fd41c861edc34e7f22054e5d3d4288d-96.webp",
+        "480": "/thumbs/2ffbd7bc2f14142cf3de193bd6bf2f8b2fd41c861edc34e7f22054e5d3d4288d-480.webp"
+      }
+    },
+    "/artworks/gallery-ike-n-24-blue-png-0c052541.webp": {
+      "url": "/artworks/gallery-ike-n-24-blue-png-0c052541.webp",
+      "provenance": "legacy-export",
+      "sha256": "8b349d5c212792078d66d9358db50791ec5e99d91a9d4302a2c5d5dba8e01dce",
+      "bytes": 84834,
+      "format": "webp",
+      "width": 1200,
+      "height": 750,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/8b349d5c212792078d66d9358db50791ec5e99d91a9d4302a2c5d5dba8e01dce-96.webp",
+        "480": "/thumbs/8b349d5c212792078d66d9358db50791ec5e99d91a9d4302a2c5d5dba8e01dce-480.webp"
+      }
+    },
+    "/artworks/forward-big-png-febec609.webp": {
+      "url": "/artworks/forward-big-png-febec609.webp",
+      "provenance": "legacy-export",
+      "sha256": "e357d0a08f1488dda43399b5a4e296f59f2d8c308458d03e7818cfa82f3635fe",
+      "bytes": 100802,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/e357d0a08f1488dda43399b5a4e296f59f2d8c308458d03e7818cfa82f3635fe-96.webp",
+        "480": "/thumbs/e357d0a08f1488dda43399b5a4e296f59f2d8c308458d03e7818cfa82f3635fe-480.webp"
+      }
+    },
+    "/artworks/gallery-forward-alt-png-8ca9eade.webp": {
+      "url": "/artworks/gallery-forward-alt-png-8ca9eade.webp",
+      "provenance": "legacy-export",
+      "sha256": "02248d66c2cef6eb25afb0513ce8955574ebd0384b05c3db04123b6503347c04",
+      "bytes": 115302,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/02248d66c2cef6eb25afb0513ce8955574ebd0384b05c3db04123b6503347c04-96.webp",
+        "480": "/thumbs/02248d66c2cef6eb25afb0513ce8955574ebd0384b05c3db04123b6503347c04-480.webp"
+      }
+    },
+    "/artworks/tasteof-ash-bl-big-png-6d537678.webp": {
+      "url": "/artworks/tasteof-ash-bl-big-png-6d537678.webp",
+      "provenance": "legacy-export",
+      "sha256": "de02c097355533fae39834cbae87ec4258875b44398d8a242beaba04bbf5c1a6",
+      "bytes": 155400,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/de02c097355533fae39834cbae87ec4258875b44398d8a242beaba04bbf5c1a6-96.webp",
+        "480": "/thumbs/de02c097355533fae39834cbae87ec4258875b44398d8a242beaba04bbf5c1a6-480.webp"
+      }
+    },
+    "/artworks/gallery-tasteof-ash-burn-big-png-345f1eff.webp": {
+      "url": "/artworks/gallery-tasteof-ash-burn-big-png-345f1eff.webp",
+      "provenance": "legacy-export",
+      "sha256": "57786b1e80e585bfd0102c0ca801f613355d91ece1bbabd91fe9899a736e2f28",
+      "bytes": 133330,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/57786b1e80e585bfd0102c0ca801f613355d91ece1bbabd91fe9899a736e2f28-96.webp",
+        "480": "/thumbs/57786b1e80e585bfd0102c0ca801f613355d91ece1bbabd91fe9899a736e2f28-480.webp"
+      }
+    },
+    "/artworks/gallery-tasteof-ash-blue-big-png-f091bf1c.webp": {
+      "url": "/artworks/gallery-tasteof-ash-blue-big-png-f091bf1c.webp",
+      "provenance": "legacy-export",
+      "sha256": "872e6b128fc22e495af7984984a1af5c9ca4d35f1853e08af2e92f3d9059100a",
+      "bytes": 147998,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/872e6b128fc22e495af7984984a1af5c9ca4d35f1853e08af2e92f3d9059100a-96.webp",
+        "480": "/thumbs/872e6b128fc22e495af7984984a1af5c9ca4d35f1853e08af2e92f3d9059100a-480.webp"
+      }
+    },
+    "/artworks/shelter-for-two-big-png-204e8fba.webp": {
+      "url": "/artworks/shelter-for-two-big-png-204e8fba.webp",
+      "provenance": "legacy-export",
+      "sha256": "d185cf3019a59788707310ce72a18b0c74a2975b962bba7bcb994205055c22f3",
+      "bytes": 168962,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/d185cf3019a59788707310ce72a18b0c74a2975b962bba7bcb994205055c22f3-96.webp",
+        "480": "/thumbs/d185cf3019a59788707310ce72a18b0c74a2975b962bba7bcb994205055c22f3-480.webp"
+      }
+    },
+    "/artworks/gallery-shelter-for-two-blue-big-png-1ab56e9e.webp": {
+      "url": "/artworks/gallery-shelter-for-two-blue-big-png-1ab56e9e.webp",
+      "provenance": "legacy-export",
+      "sha256": "637ba2a7f2c5861eefcef150738ca9b353e04c3753f4eafc2f7fdcafe6abdbd3",
+      "bytes": 113140,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/637ba2a7f2c5861eefcef150738ca9b353e04c3753f4eafc2f7fdcafe6abdbd3-96.webp",
+        "480": "/thumbs/637ba2a7f2c5861eefcef150738ca9b353e04c3753f4eafc2f7fdcafe6abdbd3-480.webp"
+      }
+    },
+    "/artworks/gallery-shelter-for-two-burn-big-png-76d7e0f2.webp": {
+      "url": "/artworks/gallery-shelter-for-two-burn-big-png-76d7e0f2.webp",
+      "provenance": "legacy-export",
+      "sha256": "bd413842a5ba3286caf7a4e0abd59a73ae77c11ea1f6267a02733067f523fbde",
+      "bytes": 140596,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/bd413842a5ba3286caf7a4e0abd59a73ae77c11ea1f6267a02733067f523fbde-96.webp",
+        "480": "/thumbs/bd413842a5ba3286caf7a4e0abd59a73ae77c11ea1f6267a02733067f523fbde-480.webp"
+      }
+    },
+    "/artworks/the-hours-got-away-big-png-33b95f1c.webp": {
+      "url": "/artworks/the-hours-got-away-big-png-33b95f1c.webp",
+      "provenance": "legacy-export",
+      "sha256": "80971b000c16815196c846e6be940a9e2213758b8bac81e43274ddfac6ee6cad",
+      "bytes": 145872,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/80971b000c16815196c846e6be940a9e2213758b8bac81e43274ddfac6ee6cad-96.webp",
+        "480": "/thumbs/80971b000c16815196c846e6be940a9e2213758b8bac81e43274ddfac6ee6cad-480.webp"
+      }
+    },
+    "/artworks/gallery-the-hours-got-away-blue-big-png-82465b68.webp": {
+      "url": "/artworks/gallery-the-hours-got-away-blue-big-png-82465b68.webp",
+      "provenance": "legacy-export",
+      "sha256": "e706fd3e5d8900668f00c8c3a18aab3f42fb27857921489eebea6f3b4999c0b5",
+      "bytes": 145220,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/e706fd3e5d8900668f00c8c3a18aab3f42fb27857921489eebea6f3b4999c0b5-96.webp",
+        "480": "/thumbs/e706fd3e5d8900668f00c8c3a18aab3f42fb27857921489eebea6f3b4999c0b5-480.webp"
+      }
+    },
+    "/artworks/gallery-the-hours-got-away-burn-big-png-70441fc0.webp": {
+      "url": "/artworks/gallery-the-hours-got-away-burn-big-png-70441fc0.webp",
+      "provenance": "legacy-export",
+      "sha256": "c624d795667b5250910c0545709b2a810a2df188821a994c5a4f687400d8e00e",
+      "bytes": 138506,
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "orientation": 1,
+      "hasProfile": true,
+      "thumbs": {
+        "96": "/thumbs/c624d795667b5250910c0545709b2a810a2df188821a994c5a4f687400d8e00e-96.webp",
+        "480": "/thumbs/c624d795667b5250910c0545709b2a810a2df188821a994c5a4f687400d8e00e-480.webp"
+      }
+    }
+  }
 }

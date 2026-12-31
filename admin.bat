@@ -1,5 +1,1 @@
-@echo off
-echo Starting admin server...
-start /B node admin-server.js
-echo Starting Vite dev server...
-npx vite --open
+@call "%~dp0Launch-Portfolio.cmd"

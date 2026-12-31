@@ -1,0 +1,21 @@
+﻿# IKE / Afterimage
+M0 PASS — E:\etc\ike-V2\valen-folio, feature/ike-afterimage. No applicable AGENTS.md. Old D: absent. Clean main 8fe840d in C:/Users/Administrator/Documents/Codex/2026-12-31/new-chat/work/valen-folio matched remote HEAD. Independent local clone with GitHub origin. External ../baseline holds private JSON, artwork, hashes and status. 26 covers + 18 alternates, 44/44 SHA-256 matched. Extra WebP and .gitkeep retained. Node 24.12 npm 11.6 ci + build --outDir .baseline passed. React/Vite static site, unsecured Express writes, destructive cleanup and browser recompression to replace. No releases.
+
+M1 — Launcher and studio implemented. node .review/login.mjs opened authenticated profile and artwork list. Vite production build excludes Studio. Desktop shortcut outside writable root, pending fixture checks.
+M2 — All 44 legacy exports registered and checked, 88 derivatives (1,955,774 bytes). Streaming imports capped at 48 MiB and 80 MP, content-addressed originals. Synthetic round-trip gate planned for M7.
+M3 — Prototype, live site and Valenized inspected in Chromium. Reviewed 1440, 390, 320, tablet and landscape browser captures. Adjusted tablet spacing, K/E cut and mast contrast. Source-size ink plates + independent cropped feathers, zero continuous JS frame loop.
+M4 — Reviewed three real slider pairs at desktop, phone and landscape. Moved AWAKEN engraved rings off small labels, adjusted ASH plate spacing, put blue opposite the fire print. Native scrolling and chapter sheet entrances.
+M5 — Index, filtered links and dialog viewer implemented. Reviewed 390 and 1440 index, retained all 46 inks including deep-blue.
+M6 — Chromium tested all tag/ink filters, compare endpoints, 100% at 960 CSS px, wheel, focus return, filtered Back/Forward, real deep link. First phone lab found 2 masters requested before scrolling. Changed intersection margin to keep them deferred.
+
+M7 — Local verification complete with gaps in VERIFICATION.md. No deployment.
+
+| Status | Evidence |
+|---|---|
+| Pass | npm run build, postbuild credential markers, 44/44 SHA-256 local static GET checks. |
+| Pass | npm test with Chromium, fixture CRUD, session, stale save, failed rename, original delivery and UI preview. |
+| Pass | 50 layout captures, touch slider retest 68 to 28, 135 px vertical scroll, 0 masters at startup. |
+| Lab | Emulated phone LCP 312/204 ms cold/warm, CLS 0. |
+| Untested | Physical devices, OS browser association, Vercel integration and live file hashes. |
+
+Next action is owner review at http://127.0.0.1:4173/. Nothing published.

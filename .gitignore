@@ -2,3 +2,10 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+.baseline/
+.review/
+.studio/
+.release/
+debug.log
+.fixture-*/

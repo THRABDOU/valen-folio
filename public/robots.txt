@@ -1,5 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /#admin
-
-Sitemap: https://valen-folio.vercel.app/sitemap.xml
+Sitemap: https://ike-folio.vercel.app/sitemap.xml

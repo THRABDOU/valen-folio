@@ -1,69 +1,81 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- ── PRIMARY SEO ── -->
-    <title>Ike — Graphic Designer | Portfolio</title>
-    <meta name="description" content="Ike is a graphic designer specializing in poster design, branding, editorial, and visual identity. Explore a curated portfolio of dark, grunge-inspired graphic design work." />
-    <meta name="keywords" content="graphic designer, graphic design portfolio, poster design, branding, visual identity, editorial design, Ike, ike_.png, dark design, grunge aesthetic, typography, illustration" />
-    <meta name="author" content="Ike" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://valen-folio.vercel.app/" />
-    <meta name="theme-color" content="#0a0c10" />
-
-    <!-- ── OPEN GRAPH (Facebook, Discord, iMessage, etc.) ── -->
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>IKE — Afterimage · Graphic designer</title>
+    <meta
+      name="description"
+      content="Graphic design by Ike. Selected posters, alternate prints and the full design index."
+    />
+    <link rel="canonical" href="https://ike-folio.vercel.app/" />
+    <link rel="icon" href="/press/wing.svg" />
+    <meta name="theme-color" content="#020305" />
+    <meta property="og:title" content="IKE — Afterimage" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ike — Graphic Designer | Portfolio" />
-    <meta property="og:description" content="Dark, grunge-inspired graphic design. Posters, branding, editorial — explore the full portfolio." />
-    <meta property="og:url" content="https://valen-folio.vercel.app/" />
-    <meta property="og:site_name" content="Ike Portfolio" />
-    <meta property="og:image" content="https://valen-folio.vercel.app/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- ── TWITTER CARD ── -->
+    <meta property="og:url" content="https://ike-folio.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://ike-folio.vercel.app/og-image.png"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ike — Graphic Designer | Portfolio" />
-    <meta name="twitter:description" content="Dark, grunge-inspired graphic design. Posters, branding, editorial." />
-    <meta name="twitter:image" content="https://valen-folio.vercel.app/og-image.png" />
-
-    <!-- ── STRUCTURED DATA (JSON-LD) — tells Google exactly what this site is ── -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfilePage",
-      "mainEntity": {
-        "@type": "Person",
-        "name": "Ike",
-        "alternateName": "ike_.png",
-        "jobTitle": "Graphic Designer",
-        "description": "Graphic designer specializing in dark, grunge-inspired poster design, branding, and visual identity.",
-        "url": "https://valen-folio.vercel.app",
-        "sameAs": [
-          "https://www.instagram.com/ike_.png"
-        ],
-        "knowsAbout": [
-          "Graphic Design",
-          "Poster Design",
-          "Branding",
-          "Visual Identity",
-          "Typography",
-          "Editorial Design",
-          "Illustration"
-        ]
-      },
-      "name": "Ike — Graphic Design Portfolio",
-      "description": "A curated portfolio of graphic design work by Ike. Posters, branding, editorial, and visual identity.",
-      "url": "https://valen-folio.vercel.app"
-    }
-    </script>
+    <link
+      rel="preload"
+      as="font"
+      href="/press/bodoni-moda-italic.woff2"
+      crossorigin
+    />
+    <link rel="preload" as="image" href="/press/blue.webp" />
+    <style>
+      body {
+        margin: 0;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .first {
+          width: 149svh !important;
+          top: 0 !important;
+          transform: translateX(-51%) !important;
+          left: 51% !important;
+          mask-image: linear-gradient(black 68%, transparent);
+        }
+        .first + img {
+          top: 60% !important;
+          width: 68% !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div
+        style="
+          background: #020305;
+          height: 100svh;
+          overflow: hidden;
+          position: relative;
+        "
+      >
+        <img
+          class="first"
+          style="
+            position: absolute;
+            width: max(100%, 200svh);
+            top: 50%;
+            left: 39%;
+            transform: translate(-39%, -50%);
+          "
+          alt=""
+          src="/press/blue.webp"
+        /><img
+          style="position: absolute; top: 40%; left: 4%; width: 33%"
+          src="/press/ike.svg"
+          alt="Ike"
+        />
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

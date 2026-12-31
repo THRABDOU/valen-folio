@@ -1,0 +1,102 @@
+﻿.studio {
+  padding: 2vw;
+  max-width: 1180px;
+  margin: auto;
+  color-scheme: dark;
+}
+.studio header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #020305;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid #555;
+}
+.studio header span {
+  flex: 1;
+  color: #76d6ff;
+}
+.studio fieldset {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 4vw;
+  border: none;
+  padding: 20px 0;
+}
+.studio aside {
+  display: flex;
+  flex-direction: column;
+  max-height: 78vh;
+  overflow: auto;
+  position: sticky;
+  top: 100px;
+}
+.studio :is(input, button, textarea, select, summary) {
+  background: #17181c;
+  color: white;
+  padding: 12px;
+  border: 1px solid #555;
+  font: inherit;
+  max-width: 100%;
+  min-height: 44px;
+}
+.studio :is(button, summary) {
+  cursor: pointer;
+}
+.studio button:is(:hover, [aria-pressed="true"]),
+.studio header button:nth-of-type(2) {
+  background: #85dfff;
+  color: black;
+}
+.studio button:disabled {
+  opacity: 0.45;
+}
+.studio label {
+  display: block;
+  margin: 16px 0;
+}
+.studio :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.studio input[type="checkbox"] {
+  min-height: auto;
+}
+.studio img {
+  max-height: 200px;
+  max-width: 100%;
+}
+.studio .proof {
+  position: fixed;
+  inset: 0;
+  background: #15151a;
+  z-index: 5;
+  overflow: auto;
+}
+.proof iframe {
+  display: block;
+  margin: auto;
+  border: none;
+}
+.proof button {
+  position: sticky;
+  top: 0;
+  left: 0;
+}
+@media (max-width: 700px) {
+  .studio fieldset {
+    display: block;
+  }
+  .studio header,
+  .studio aside {
+    position: static;
+  }
+  .studio aside {
+    max-height: 180px;
+  }
+}
