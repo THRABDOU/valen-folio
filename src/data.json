@@ -768,19 +768,19 @@
         ]
       },
       {
-        "id": "a1791324995424",
-        "paper": "#03231e",
-        "pair": [
-          0,
-          1
-        ]
-      },
-      {
         "id": "a1791149979376",
         "paper": "#ff4f1c",
         "pair": [
           0,
           2
+        ]
+      },
+      {
+        "id": "a1790631798026",
+        "paper": "#cba8cc",
+        "pair": [
+          0,
+          1
         ]
       }
     ]
@@ -867,26 +867,6 @@
         "halftone"
       ],
       "id": "a1789847743299",
-      "format": "poster"
-    },
-    {
-      "title": "SAMAR",
-      "category": [
-        "blue",
-        "deep-blue",
-        "obsidian"
-      ],
-      "year": 2026,
-      "medium": "",
-      "imageUrl": "/artworks/samar-png-d75c2b1e.webp",
-      "description": "Late night talk.",
-      "featured": false,
-      "tags": [
-        "poster",
-        "halftone",
-        "ike"
-      ],
-      "id": "a1789847815648",
       "format": "poster"
     },
     {
