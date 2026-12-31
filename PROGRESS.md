@@ -25,3 +25,7 @@ Follow-up — Chromium fixture verified empty collection and 48 MiB + 1 upload r
 M0 complete on feature/ike-iris at base 52af7a5. Inspected production and local build in Chromium, both illustration references and the local workflow. Baseline and constraints in doc/iris.md. No changes to the portfolio, its data or the studio.
 M1 in progress. Standalone procedural iris only. Stop before integration for visual review.
 M1 complete for visual review. Standalone iris under iris/ with WebGL 2, Canvas fallback, both inks, pointer, touch, keyboard and pause. Run node iris/preview.mjs for http://127.0.0.1:4285/ or node iris/portable.mjs for .review/iris/IKE-Iris.html. All eight browser layouts captured. Offline review and context recovery passed. Software rendering remained below 60 FPS. See doc/iris.md for measured results. Stop here until visual review. No integration or publishing.
+
+### M1 variation — Black hole
+Preserve the iris for comparison. Explore light bending, a moving inclined disk and an interactive flare in a second standalone study. Same branch and isolation from the portfolio.
+Black hole review ready at http://127.0.0.1:4286/ with offline HTML in .review/horizon. Both inks and all eight sizes checked. See doc/black-hole.md for workflow, measured rates and limitations. Original iris still available at port 4285. Stopped before integration.
