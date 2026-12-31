@@ -1,141 +1,167 @@
-import { project, seeded } from "./orbits.js";
-const { cos, sin, PI, min, max, exp, abs } = Math;
-const rand = seeded(1199);
-const tau = 2 * PI;
-const streams = Array.from({ length: 1100 }, () => {
-  const r = 1.5 + rand() ** 1.65 * 3.35;
-  return {
-    r,
-    a: rand() * tau,
-    speed: 1.22 / r ** 1.5,
-    arc: 0.035 + 0.72 * rand() ** 2,
-    z: (rand() - 0.5) * 0.068,
-    phase: rand() * tau,
-    hot: rand() ** 4,
-    band: rand() < 0.18,
-    flare: rand() < 0.085,
-  };
-});
-const point = { x: 0, y: 0 };
-export function threads(canvas) {
-  const c = canvas.getContext("2d");
-  let count, scale;
-  return {
-    resize(size, level, aspect) {
-      canvas.width = size;
-      canvas.height = Math.round(size / aspect);
-      c.globalCompositeOperation = "lighter";
-      count = [280, 650, 1100][level];
-    },
-    draw(s, tilt, radius) {
-      const { t, ink, x, y, reach, age } = s;
-      scale = canvas.width * radius;
-      c.resetTransform();
-      c.clearRect(0, 0, canvas.width, canvas.height);
-      c.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
-      c.rotate(tilt);
-      const dye = `rgb(${Math.round(12 + 243 * ink)},${Math.round(182 - 128 * ink)},${Math.round(252 - 222 * ink)})`;
-      const ice = `rgb(${Math.round(135 + 120 * ink)},${Math.round(250 - 58 * ink)},${Math.round(255 - 132 * ink)})`;
-      const flash = (1 - exp(-20 * age)) * exp(-2.6 * age);
-      const warp = s.boost;
-      const flareFront = 1.37 + age * 2.15;
-      const clock = t + warp;
-      const glow = (x, y, r, opacity) => {
-        if (opacity < 0.002) return;
-        const g = c.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, ice);
-        g.addColorStop(0.21, dye);
-        g.addColorStop(1, "transparent");
-        c.globalAlpha = min(1, opacity);
-        c.fillStyle = g;
-        c.fillRect(x - r, y - r, r * 2, r * 2);
-      };
-      // Shift the beamed hotspot over the approaching side.
-      glow(
-        -1.63 + 0.26 * sin(t * 0.47),
-        -0.025,
-        0.72,
-        0.09 + 0.045 * cos(t * 0.97) + flash * 0.4,
-      );
-      if (reach > 0.02) {
-        const theta = Math.atan2(y, x);
-        glow(cos(theta) * 1.06, sin(theta) * 1.06, 0.44, 0.19 * reach);
-      }
-      for (let i = 0; i < count; i++) {
-        const f = streams[i];
-        const phase = f.phase + t * 0.9;
-        const a = (f.a + clock * f.speed + f.speed * 0.11 * sin(phase)) % tau;
-        const lift = 0.023 * sin(phase + f.z * 80);
-        const r = f.r + lift;
-        const front = exp(-((r - flareFront) ** 2) * 21);
-        const z = f.z * (1 + 0.36 * sin(a * 5 + phase));
-        const tail = f.arc * (1 + 0.4 * flash);
-        const gain =
-          (0.14 + 0.86 * f.hot) *
-          (0.61 + 0.37 * cos(phase)) *
-          (1 - 0.47 * cos(a)) *
-          (1.18 - r * 0.19);
-        const steps = 6 + Math.floor(22 * tail);
-        // Each visible trail follows an orbit. Split arcs exactly at the
-        // equator so the secondary image never cuts across the shadow.
-        c.beginPath();
-        let previous = -1;
-        for (let j = 0; j <= steps; j++) {
-          const b = a - tail * (1 - j / steps),
-            u = sin(b);
-          const side = f.band ? 2 : u < 0 ? 0 : 1;
-          if (side === 2 && u < 0) {
-            previous = -1;
-            continue;
-          }
-          const radius =
-            r + 0.027 * sin(8 * b + phase) + 0.01 * sin(22 * b + t * 0.9);
-          project(radius, b, side, point);
-          const px = point.x,
-            py =
-              point.y +
-              z * (0.88 + 0.17 * sin(7 * b + phase)) * (side === 2 ? 0.22 : 1);
-          if (previous !== side) c.moveTo(px, py);
-          else c.lineTo(px, py);
-          previous = side;
+import { W, H, ray, gauss, tone, color } from "./orbits.js";
+const { cos, sin, exp, min, max, abs, log } = Math;
+export const extent = 10,
+  height = 5.6;
+const total = W * H;
+// Compress a turbulent density range into the exposure table.
+const heat = Float32Array.from(
+  { length: 1536 },
+  (_, i) => 1.46 * exp((i / 1024 - 1.005) * 3.3),
+);
+const clampLocal = (x) => min(1, max(0, x));
+const mask = W - 1;
+const offsets = new Float32Array(H * 6);
+function phases(s) {
+  const t = s.t + s.boost + 0.47;
+  // Two overlapping flow windows. Each unwinds while its weight is zero.
+  // This keeps differential rotation from winding the disk into stripes.
+  const half = t / 2.8,
+    k = Math.floor(half),
+    alpha = half - k;
+  for (let j = 0; j < H; j++) {
+    const v = j / H,
+      r = 2 * exp(v * 2.15);
+    const vel = 0.139 * (3 / r) ** 1.5;
+    const spin = 0.106 * t;
+    const i = j * 6;
+    offsets[i] = W * (spin + (vel - 0.106) * 2.8 * alpha);
+    offsets[i + 1] = W * (spin + (vel - 0.106) * 2.8 * (alpha - 1));
+    offsets[i + 2] =
+      W * (0.081 * t + 0.112 * v + 0.034 * sin(v * 8 + 0.61 * t));
+    offsets[i + 3] =
+      W * (0.137 * t - 0.37 * v + 0.022 * cos(v * 17 - 0.85 * t));
+    const wave = gauss((r - 2.4 - s.age * 3.4) / 0.93);
+    offsets[i + 4] = 1 + wave * 2.4 * (1 - exp(-s.age * 12)) + s.burst * 0.55;
+    offsets[i + 5] = alpha * alpha * (3 - 2 * alpha);
+  }
+}
+const levels = Float32Array.from({ length: 8192 }, (_, i) => tone(i / 1024));
+function ramp(ink) {
+  const lut = new Uint32Array(8192);
+  for (let i = 0; i < lut.length; i++) {
+    const t = levels[i];
+    let rgba = 0xff000000;
+    for (let k = 0; k < 3; k++)
+      rgba |=
+        Math.round(color(t, 0, k) * (1 - ink) + color(t, 1, k) * ink) <<
+        (8 * k);
+    lut[i] = rgba;
+  }
+  return lut;
+}
+// Cache the per-pixel lens transform once. The CPU then only visits
+// illuminated pixels and samples the three moving planes each frame.
+export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
+  const c = cos(angle) / scale,
+    d = sin(angle) / scale;
+  const n = w * h,
+    p = {},
+    index = new Int32Array(n),
+    u = new Float32Array(n);
+  const row = new Uint16Array(n),
+    power = new Float32Array(n),
+    light = new Float32Array(n);
+  const foreshortening = new Float32Array(n);
+  let count = 0,
+    lut = ramp(0),
+    last = 0;
+  const background = new Uint32Array(n);
+  function integrate(y0, y1) {
+    for (let j = y0; j < y1; j++) {
+      const cy = j - h * 0.5;
+      for (let i = 0; i < w; i++) {
+        const cx = i - w * 0.5,
+          x = c * cx + d * cy,
+          y = c * cy - d * cx;
+        const at = j * w + i;
+        if (abs(x) > extent / 2 || abs(y) > height / 2) {
+          background[at] = lut[0];
+          continue;
         }
-        if (previous < 0) continue;
-        const lit =
-          1 +
-          front * 4 +
-          flash * 0.6 +
-          reach * 1.3 * exp(-((x - point.x) ** 2 + (y - point.y) ** 2) * 2);
-        c.strokeStyle = f.flare ? ice : dye;
-        c.lineWidth = (0.42 + 0.67 * f.hot + 0.54 * front) / scale;
-        c.globalAlpha = min(0.94, gain * lit * (f.flare ? 0.98 : 0.79));
-        c.stroke();
-        if (f.flare) {
-          c.fillStyle = ice;
-          c.fillRect(
-            point.x,
-            point.y + (f.band ? 0.2 : 1) * z,
-            1.35 / scale,
-            1.35 / scale,
-          );
+        const loc =
+          min(sh - 1, Math.floor((y / height + 0.5) * sh)) * sw +
+          min(sw - 1, Math.floor((x / extent + 0.5) * sw));
+        const a = sky[loc] / 255;
+        const base = a * a * 1.35;
+        ray(table, x, y, p);
+        if (base < 0.0007 && p.i < 0.0009) {
+          background[at] = lut[0];
+          continue;
         }
+        index[count] = at;
+        light[count] = base * 1024;
+        if (p.i > 0.0009) {
+          row[count] = min(H - 1, Math.floor((log(p.r * 0.5) * H) / 2.15));
+          u[count] = p.u * W;
+          const edge =
+            clampLocal((extent / 2 - abs(x)) * 1.35) *
+            clampLocal((height / 2 - abs(y)) * 2.2);
+          power[count] = p.i * 1024 * edge * edge;
+          foreshortening[count] =
+            clampLocal((y + 0.01) * 8) * clampLocal((1 - y) * 3) * 0.62;
+        }
+        count++;
       }
-      // A caustic winds along the narrow photon orbit after a pulse.
-      for (let i = 0; i < 4; i++) {
-        const a = i * 1.57 + clock * (0.41 + i * 0.08) + 1.1 * warp;
-        const b = 1 + 0.014 * i;
-        c.beginPath();
-        c.arc(0, 0, b, a - 0.48, a + 0.09);
-        c.strokeStyle = ice;
-        c.globalAlpha = 0.08 + 0.065 * cos(t + i) + 0.42 * flash;
-        c.lineWidth = (0.86 + flash * 1.4) / scale;
-        c.stroke();
-        glow(
-          b * cos(a),
-          b * sin(a),
-          0.18 + flash * 0.27,
-          0.086 + 0.058 * sin(t * 1.3 + i) + 0.43 * flash,
-        );
+    }
+  }
+  function draw(s) {
+    phases(s);
+    if (
+      Math.abs(last - s.ink) > 0.005 ||
+      (last !== s.ink && (s.ink === 0 || s.ink === 1))
+    ) {
+      last = s.ink;
+      lut = ramp(last);
+    }
+    rgba.set(background);
+    const hand = s.reach > 0.01;
+    const px = w / 2 + s.px * scale,
+      py = h / 2 + s.py * scale;
+    const inv = 5 / (scale * scale);
+    for (let k = 0; k < count; k++) {
+      const j = row[k],
+        dest = index[k];
+      let value = light[k];
+      if (j) {
+        const o = j * 6,
+          x = u[k];
+        const a = x + offsets[o],
+          b = x + offsets[o + 1],
+          m = x + offsets[o + 2],
+          f = x + offsets[o + 3];
+        const gutter = total + j * W;
+        const cloud = gas[gutter + ((m | 0) & mask)];
+        const base = min(H - 1, max(0, j + (((cloud - 128) * 0.1) | 0))) << 11;
+        const first = gas[base + ((a | 0) & mask)],
+          second = gas[base + ((b | 0) & mask)];
+        const ribbon = gas[total + gutter + ((f | 0) & mask)];
+        const e =
+          (first + (second - first) * offsets[o + 5]) * 4.05 +
+          cloud * 2.45 +
+          ribbon * 1.5;
+        const energy = (e + (cloud * 7 + 128 - e) * foreshortening[k]) | 0;
+        value += heat[min(1535, energy)] * power[k] * offsets[o + 4];
       }
-    },
-  };
+      if (hand) {
+        const dx = (dest % w) - px,
+          dy = ((dest / w) | 0) - py;
+        const r = 1 + (dx * dx + dy * dy) * inv;
+        value *= 1 + (1.5 * s.reach) / (r * r);
+      }
+      rgba[dest] = lut[min(8191, value | 0)];
+    }
+  }
+  return { integrate, draw };
+}
+export function unpack(img) {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const bytes = ctx.getImageData(0, 0, c.width, c.height).data;
+  const field = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < field.length; i++) field[i] = bytes[4 * i];
+  c.width = 0;
+  return field;
 }

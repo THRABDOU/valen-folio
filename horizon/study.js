@@ -1,24 +1,23 @@
-import { surface } from "./gl.js";
-import { threads } from "./thread.js";
+﻿import { surface } from "./gl.js";
+import { plane, unpack } from "./thread.js";
+import { geodesics } from "./orbits.js";
 
 function mount() {
   const hole = document.querySelector("#hole"),
     plasma = document.querySelector("#plasma"),
     film = document.querySelector("#threads");
   const field = hole.querySelector(".field");
-  let tilt = -0.23,
-    scale = 1;
-  const blue = hole.querySelector("img"),
-    red = document.querySelector("#red");
+  let tilt = -0.225,
+    radius = 0.208;
   const toggle = document.querySelector("#motion"),
     ink = document.querySelector("#ink");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const s = { t: 0, age: 5, boost: 0, x: 0, y: 0, reach: 0, ink: 0 };
-  const goal = { x: 0, y: 0, reach: 0, ink: 0 };
+  const s = { t: 0, age: 5, boost: 0, px: 0, py: 0, reach: 0, ink: 0 };
+  const goal = { px: 0, py: 0, reach: 0, ink: 0 };
   const controller = new AbortController();
   const on = (el, event, fn) =>
     el.addEventListener(event, fn, { signal: controller.signal });
-  const wisps = threads(film);
+  const ctx = film.getContext("2d", { alpha: false });
   let live = null,
     running = !reduced.matches,
     visible = false,
@@ -48,96 +47,128 @@ function mount() {
       gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
     );
   const useGL = gl && (!software || mode.has("webgl"));
-  if (!useGL) level = 1;
+  const sky = new Image(),
+    gas = new Image();
+  let data,
+    stars,
+    table,
+    cpu,
+    pixels,
+    generation = 0,
+    ready = false,
+    build = 0;
+  let baseAngle = -0.225;
+  if (!useGL) level = software ? 0 : 1;
   function resize() {
-    const size = Math.min(
-      [1080, 1620, 2560][level],
-      Math.round(
-        field.clientWidth *
-          Math.min(devicePixelRatio, 2) *
-          [0.78, 1, 1.25][level],
-      ),
-    );
-    if (size < 1) return;
-    // Keep the live overlay in screen space. Rotating a full-size
-    // transparent surface on every frame is expensive in software.
+    if (!ready || disposed) return;
     const aspect = hole.clientWidth / hole.clientHeight;
-    const overlay = Math.round(
-      Math.min(
-        size,
-        hole.clientWidth * Math.min(2, devicePixelRatio),
-        Math.sqrt([800000, 1350000, 2400000][level] * aspect),
-      ),
+    const dpr = Math.min(devicePixelRatio, 2);
+    const cap = (live ? [900000, 1650000, 3200000] : [480000, 750000, 1400000])[
+      level
+    ];
+    const w = Math.round(
+      Math.min(hole.clientWidth * dpr, Math.sqrt(cap * aspect)),
     );
-    wisps.resize(overlay, level, aspect);
-    live?.resize(size, level);
+    const h = Math.round(w / aspect);
+    if (!(w && h)) return;
+    radius = field.clientWidth / hole.clientWidth / 10;
+    baseAngle = -0.225 - 0.42 * Math.max(0, Math.min(1, (1.15 - aspect) * 1.7));
+    tilt = baseAngle;
     n = 0;
-    schedule();
+    hold = performance.now() + 1200;
+    const ticket = ++generation;
+    cancelAnimationFrame(build);
+    if (live) {
+      live.resize(w, h);
+      schedule();
+      return;
+    }
+    data ??= unpack(gas);
+    stars ??= unpack(sky);
+    const next = ctx.createImageData(w, h);
+    const model = plane(
+      w,
+      h,
+      w * radius,
+      tilt,
+      data,
+      stars,
+      sky.naturalWidth,
+      sky.naturalHeight,
+      table,
+      new Uint32Array(next.data.buffer),
+    );
+    let row = 0;
+    // Bound lens construction. Leave the previous frame on screen until
+    // the last row is ready, including while switching to software.
+    function batch() {
+      if (disposed || generation !== ticket) return;
+      const stop = performance.now() + 10;
+      do {
+        model.integrate(row, Math.min(h, row + 8));
+        row += 8;
+      } while (row < h && performance.now() < stop);
+      if (row < h) {
+        build = requestAnimationFrame(batch);
+        return;
+      }
+      cpu = model;
+      pixels = next;
+      film.width = w;
+      film.height = h;
+      hold = performance.now() + 600;
+      sync();
+    }
+    batch();
   }
   function init() {
-    if (
-      disposed ||
-      !gl ||
-      !blue.naturalWidth ||
-      !red.naturalWidth ||
-      gl.isContextLost()
-    )
-      return;
-    try {
-      live = surface(gl, blue, red);
-      resize();
-    } catch (error) {
-      console.warn("Using Canvas illustration", error);
-      live = null;
-      schedule();
+    if (disposed || !ready) return;
+    if (useGL && !gl.isContextLost()) {
+      try {
+        live = surface(gl, gas, sky, table);
+      } catch (error) {
+        console.warn("Using Canvas", error);
+      }
     }
+    resize();
   }
   on(plasma, "webglcontextlost", (e) => {
     e.preventDefault();
     live = null;
     plasma.hidden = true;
-    blue.hidden = false;
-    loadRed();
-    schedule();
+    field.style.visibility = "visible";
+    resize();
   });
   on(plasma, "webglcontextrestored", init);
-  if (useGL) {
-    red.src = "vermilion.webp";
-    Promise.all([blue.decode(), red.decode()])
-      .then(init)
-      .catch(() => schedule());
-  }
-  function loadRed() {
-    if (!red.hasAttribute("src") && (goal.ink || s.ink))
-      red.src = "vermilion.webp";
-  }
-  on(red, "load", schedule);
+  gas.src = "gas.webp";
+  sky.src = "sky.webp";
+  Promise.all([gas.decode(), sky.decode()])
+    .then(() => {
+      if (disposed) return;
+      table = geodesics();
+      ready = true;
+      init();
+    })
+    .catch(console.error);
   function render() {
-    const aspect = hole.clientWidth / hole.clientHeight;
-    const angle =
-      -0.225 - 0.42 * Math.max(0, Math.min(1, (1.15 - aspect) * 1.7));
-    const flare = (1 - Math.exp(-20 * s.age)) * Math.exp(-2.6 * s.age);
-    tilt =
-      angle + (live ? 0.009 * Math.sin(0.35 * s.t) : 0) + 0.034 * s.reach * s.x;
-    scale =
-      1 +
-      (flare > 0.003 ? 0.033 * flare : 0) +
-      (live ? 0.008 * Math.sin(0.55 * s.t) : 0);
-    field.style.transform = `translate(-50%,-50%) rotate(${tilt}rad) scale(${scale})`;
+    s.burst = (1 - Math.exp(-16 * s.age)) * Math.exp(-2.2 * s.age);
+    s.x = s.px * Math.cos(baseAngle) + s.py * Math.sin(baseAngle);
+    s.y = s.py * Math.cos(baseAngle) - s.px * Math.sin(baseAngle);
     if (live) {
-      live.draw(s);
+      tilt = baseAngle + 0.012 * Math.sin(0.31 * s.t) + 0.024 * s.reach * s.x;
+      live.draw(s, tilt, radius * (1 + 0.022 * s.burst));
       plasma.hidden = false;
-      blue.hidden = red.hidden = true;
-    } else {
-      loadRed();
-      red.hidden = !red.naturalWidth || s.ink === 0;
-      blue.hidden = !!red.naturalWidth && s.ink === 1;
-      red.style.opacity = s.ink;
+      film.hidden = true;
+      field.style.visibility = "hidden";
+    } else if (cpu) {
+      cpu.draw(s);
+      ctx.putImageData(pixels, 0, 0);
+      film.hidden = false;
+      field.style.visibility = "hidden";
     }
-    wisps.draw(s, tilt, (field.clientWidth * scale) / (10 * hole.clientWidth));
   }
   function schedule() {
-    if (!frame && visible && !document.hidden && !disposed)
+    if ((cpu || live) && !frame && visible && !document.hidden && !disposed)
       frame = requestAnimationFrame(tick);
   }
   function sync() {
@@ -156,12 +187,12 @@ function mount() {
       schedule();
       return;
     }
-    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0;
+    const dt = last ? Math.min(0.095, (now - last) / 1000) : 0;
     last = now;
     s.t += dt;
-    s.boost += 0.67 * (Math.exp(-3 * s.age) - Math.exp(-3 * (s.age + dt)));
+    s.boost += 0.38 * (Math.exp(-3 * s.age) - Math.exp(-3 * (s.age + dt)));
     s.age += dt;
-    for (const k of ["x", "y", "reach", "ink"]) {
+    for (const k of ["px", "py", "reach", "ink"]) {
       const rate = k === "ink" ? 4.6 : k === "reach" ? 6 : 8;
       s[k] += (goal[k] - s[k]) * (1 - Math.exp(-dt * rate));
       if (Math.abs(goal[k] - s[k]) < 0.0002) s[k] = goal[k];
@@ -178,7 +209,7 @@ function mount() {
           level--;
           resize();
           hold = now + 800;
-        } else if (ms > 29 && level === 0) lowRate = true;
+        } else if (ms > 29 && level === 0 && live) lowRate = true;
         else if (ms < 17.5 && level < (live ? 2 : 1) && !lowRate) {
           level++;
           resize();
@@ -200,11 +231,11 @@ function mount() {
   function point(e) {
     if (!running || !e.isPrimary) return;
     const r = hole.getBoundingClientRect();
-    const unit = (field.clientWidth * scale) / 10;
+    const unit = radius * r.width;
     const px = (e.clientX - r.left - r.width / 2) / unit,
       py = (e.clientY - r.top - r.height / 2) / unit;
-    goal.x = px * Math.cos(tilt) + py * Math.sin(tilt);
-    goal.y = py * Math.cos(tilt) - px * Math.sin(tilt);
+    goal.px = px;
+    goal.py = py;
     goal.reach = Math.min(1, Math.max(0, 4.3 - Math.hypot(px, py)));
   }
   function release() {
@@ -238,7 +269,7 @@ function mount() {
   on(ink, "click", () => {
     goal.ink = 1 - goal.ink;
     ink.setAttribute("aria-pressed", String(Boolean(goal.ink)));
-    if (!live) loadRed();
+
     schedule();
   });
   on(toggle, "click", () => motion(!running));
@@ -251,7 +282,7 @@ function mount() {
   const ro = new ResizeObserver(resize);
   io.observe(hole);
   ro.observe(hole);
-  ro.observe(field);
+
   document.querySelector("#hint span").textContent = matchMedia(
     "(pointer:coarse)",
   ).matches
@@ -266,6 +297,7 @@ function mount() {
     clearTimeout(restTimer);
     clearTimeout(flashTimer);
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(build);
     live?.dispose();
     film.width = plasma.width = 0;
   };

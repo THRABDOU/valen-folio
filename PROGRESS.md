@@ -29,3 +29,6 @@ M1 complete for visual review. Standalone iris under iris/ with WebGL 2, Canvas 
 ### M1 variation — Black hole
 Preserve the iris for comparison. Explore light bending, a moving inclined disk and an interactive flare in a second standalone study. Same branch and isolation from the portfolio.
 Black hole review ready at http://127.0.0.1:4286/ with offline HTML in .review/horizon. Both inks and all eight sizes checked. See doc/black-hole.md for workflow, measured rates and limitations. Original iris still available at port 4285. Stopped before integration.
+
+M1 realism pass in progress. Replace the fixed long exposure and thin overlaid trails with ray-bent moving plasma, then verify visible flow in both modes.
+M1 realism pass ready for review at http://127.0.0.1:4286/. Both renderers now animate gas along bent light paths, with differential orbital flow, occlusion, asymmetric brightness and flares. Confirmed all eight sizes, inspected successive frames, retested the landscape crop, and verified offline playback in both modes. See doc/black-hole.md for measurements and limitations. Offline HTML and the five-second Orbit.webp are in .review/horizon. No portfolio integration or publishing.

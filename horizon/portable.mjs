@@ -23,7 +23,8 @@ for (const [file, type] of Object.entries({
   "space-grotesk.woff2": "font/woff2",
   "bodoni-moda-italic.woff2": "font/woff2",
   "azure.webp": "image/webp",
-  "vermilion.webp": "image/webp",
+  "gas.webp": "image/webp",
+  "sky.webp": "image/webp",
 })) {
   const data = await readFile(
     (file.endsWith(".webp") ? "horizon/" : "public/press/") + file,

@@ -1,4 +1,4 @@
-@font-face {
+﻿@font-face {
   font-family: Space;
   src: url(space-grotesk.woff2);
   font-display: swap;
@@ -89,19 +89,14 @@ h1 {
   outline-offset: -6px;
 }
 .field {
-  display: block;
   position: absolute;
   top: 50%;
   left: 50%;
   width: min(164vw, 218dvh);
-  aspect-ratio: 10/4.75;
+  aspect-ratio: 10/5.6;
   transform: translate(-50%, -50%) rotate(-13deg);
   pointer-events: none;
 }
-#threads {
-  will-change: transform;
-}
-.field img,
 canvas {
   position: absolute;
   inset: 0;

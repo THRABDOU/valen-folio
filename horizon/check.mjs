@@ -41,11 +41,16 @@ async function inspect([width, height], query = "") {
         }
       }).observe({ type, buffered: true });
     }
-    const clear = CanvasRenderingContext2D.prototype.clearRect;
-    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-      if (this.canvas.id === "threads") stats.frames++;
-      return clear.apply(this, args);
-    };
+    for (const [type, key] of [
+      [CanvasRenderingContext2D, "putImageData"],
+      [WebGL2RenderingContext, "drawArrays"],
+    ]) {
+      const draw = type.prototype[key];
+      type.prototype[key] = function (...args) {
+        stats.frames++;
+        return draw.apply(this, args);
+      };
+    }
   });
   const prefix = output + width + (query || "").replace("?", "-");
   const snap = (name) =>
@@ -54,6 +59,7 @@ async function inspect([width, height], query = "") {
   await p.evaluate(() => document.fonts.ready);
   if (query === "?webgl")
     await p.locator("#plasma").waitFor({ state: "visible" });
+  await p.waitForSelector("canvas:visible");
   await p.waitForTimeout(740);
   const info = await p.evaluate(() => {
     const r = document.querySelector("#hole").getBoundingClientRect();
@@ -101,7 +107,7 @@ async function inspect([width, height], query = "") {
         ...stats,
         frames: stats.frames - f,
         ms: Math.round(performance.now() - start),
-        resolution: document.querySelector("#threads").width,
+        resolution: document.querySelector("canvas:not([hidden])").width,
         webgl: !document.querySelector("#plasma").hidden,
         bytes: performance
           .getEntriesByType("resource")
@@ -145,7 +151,7 @@ async function inspect([width, height], query = "") {
           .getExtension("WEBGL_lose_context");
         loss.loseContext();
       });
-      await p.waitForSelector("#hole img:visible");
+      await p.waitForSelector("#threads:visible");
       await p.waitForTimeout(300);
       await p.evaluate(() => loss.restoreContext());
       await p.waitForSelector("#plasma:visible");

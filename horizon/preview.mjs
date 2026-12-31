@@ -19,7 +19,8 @@ for (const name of [
   "gl.js",
   "orbits.js",
   "azure.webp",
-  "vermilion.webp",
+  "gas.webp",
+  "sky.webp",
 ])
   files.set("/" + name, new URL(name, import.meta.url));
 for (const name of [
