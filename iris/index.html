@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#020305" />
+    <title>Iris — IKE</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="study.css" />
+  </head>
+  <body>
+    <main>
+      <div class="signature">
+        <img src="ike.svg" alt="IKE" />
+        <h1>Iris</h1>
+      </div>
+      <button id="motion" type="button" aria-label="Pause motion">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M5 2v12m6-12v12" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span>Pause</span>
+      </button>
+      <button
+        id="eye"
+        type="button"
+        aria-label="Pulse the iris"
+        aria-describedby="hint"
+      >
+        <img src="azure.webp" alt="" fetchpriority="high" />
+        <img id="red" alt="" hidden />
+        <canvas id="tissue" hidden></canvas>
+        <canvas id="threads"></canvas>
+      </button>
+      <p id="hint"><span>Click</span> to pulse</p>
+      <button
+        id="ink"
+        type="button"
+        aria-label="Shift ink"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 42 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#00c8ff" />
+          <circle cx="30" cy="12" r="10" fill="#ff3921" />
+          <circle class="hole" cx="12" cy="12" r="5" fill="#020305" />
+        </svg>
+        Shift ink
+      </button>
+    </main>
+    <script type="module" src="study.js"></script>
+  </body>
+</html>
