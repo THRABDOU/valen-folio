@@ -38,6 +38,11 @@ async function check(path) {
   assert.equal(digest(bytes), expected, "Content mismatch at " + path);
   const policy = response.headers.get("cache-control") || "";
   if (path === "/") {
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.match(
+      response.headers.get("content-security-policy") || "",
+      /frame-ancestors 'none'/,
+    );
     assert.doesNotMatch(policy, /immutable/i);
     assert.match(policy, /max-age=0\b|no-cache|no-store/i);
     console.log("Home page matched.", policy);
@@ -65,6 +70,10 @@ assert(
   "Missing built script",
 );
 await checkGroup("Versioned assets", assets);
+await checkGroup(
+  "Artwork pages",
+  data.artworks.map((a) => "/work/" + a.id + ".html"),
+);
 await checkGroup("Site files", [
   "/press/iris.svg",
   "/press/stock.png",

@@ -96,7 +96,9 @@ article[data-seen="true"]:after {
   inset: 0;
   display: grid;
   place-items: center;
-  background: #111;
+  background: #090a0d center / contain no-repeat;
+  isolation: isolate;
+  font-size: 14px;
   color: white;
   text-align: center;
 }
@@ -436,6 +438,7 @@ article h2 em {
   pointer-events: auto;
 }
 .weather {
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -507,6 +510,16 @@ article[data-frame="wide"] .art {
 article.in h2 {
   animation: cutTitle 0.86s var(--ease);
 }
+article.in .legend,
+article.in .actions {
+  animation: revealDetails 0.46s 0.09s var(--ease) backwards;
+}
+@keyframes revealDetails {
+  from {
+    opacity: 0.3;
+    translate: 0 6px;
+  }
+}
 @keyframes cutTitle {
   from {
     opacity: 0.4;
@@ -518,6 +531,9 @@ article.in h2 {
 @media (max-aspect-ratio: 1.0599/1) {
   [data-scene="rain"] h2 {
     font-size: 12vw;
+  }
+  [data-scene="optical"] .weather {
+    mask-image: linear-gradient(transparent, black 12% 46%, transparent 66%);
   }
   [data-scene="paper"] h2 {
     font-size: 14vw;
@@ -558,7 +574,28 @@ article.in h2 {
     top: 36%;
   }
 }
-.pair .original {
+.loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(2 3 5 / 65%);
+}
+.loading > :is(span, button) {
+  background: #020305e8;
+  padding: 12px 18px;
+  border: 1px solid #ffffff40;
+}
+.loading span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  background: #54e4ff;
+  border-radius: 50%;
+}
+.pair .original[data-ready="true"] {
   animation: settle 0.38s var(--ease);
 }
 @keyframes settle {

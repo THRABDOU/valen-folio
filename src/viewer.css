@@ -184,7 +184,22 @@ dialog {
   transition: opacity 0.45s;
 }
 .quiet :is(.vhead, .vfoot, .lensTools):not(:hover, :has(:focus-visible)) {
-  opacity: 0.48;
+  opacity: 0.74;
+}
+.copy-feedback:not(:empty) {
+  position: absolute;
+  z-index: 2;
+  right: var(--edge);
+  top: max(65px, calc(env(safe-area-inset-top) + 50px));
+  background: #14222b;
+  padding: 10px 14px;
+  color: #a3edff;
+  max-width: 85vw;
+}
+.lens:focus-visible,
+.notes:focus-visible {
+  outline-offset: -3px;
+  outline-color: #54e4ff;
 }
 .vhead strong {
   font: 500 clamp(15px, 1.7vw, 30px) Space;

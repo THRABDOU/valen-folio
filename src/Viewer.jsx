@@ -11,7 +11,8 @@ import {
 import { Original, versions, pad, thumb } from "./Prints";
 import { palette } from "./Archive";
 import "./viewer.css";
-function Lens({ origin, url, title, step, setMagnified }) {
+import { workHref } from "./routes";
+function Lens({ origin, url, title, step, setMagnified, preview }) {
   const frame = useRef(),
     [dims, size] = useState(),
     [scale, zoom] = useState(0),
@@ -145,7 +146,16 @@ function Lens({ origin, url, title, step, setMagnified }) {
         ref={frame}
         style={scale ? { "--w": dims.width * scale + "px" } : {}}
         tabIndex={0}
-        aria-label="Artwork, drag to pan when zoomed"
+        role="region"
+        aria-label="Artwork. Use plus or minus to zoom, arrow keys to pan and zero to fit."
+        onKeyDown={(e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key === "0") zoom(0);
+          else if (["+", "="].includes(e.key)) magnify((scale || fit()) * 1.4);
+          else if (e.key === "-") magnify(scale / 1.4);
+          else return;
+          e.preventDefault();
+        }}
         onPointerDown={(e) => {
           if (!e.target.closest("button")) start(e);
         }}
@@ -155,6 +165,7 @@ function Lens({ origin, url, title, step, setMagnified }) {
       >
         <Original
           url={url}
+          preview={preview}
           alt={title}
           ready={(img) => {
             size({ width: img.naturalWidth, height: img.naturalHeight });
@@ -239,12 +250,28 @@ export default function Viewer({
       el.close();
       previous?.focus({ preventScroll: true });
       scrollTo({ top: y, behavior: "instant" });
+      // A history traversal can refocus the fragment after the dialog closes.
+      requestAnimationFrame(() => {
+        if (
+          previous?.isConnected &&
+          previous.matches(".row, .see") &&
+          document.activeElement?.matches("body, #archive, #prints")
+        ) {
+          previous.focus({ preventScroll: true });
+          scrollTo({ top: y, behavior: "instant" });
+        }
+      });
     };
   }, []);
   useEffect(() => {
     copy("");
     toggle(false);
   }, [url]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => copy(""), 3000);
+    return () => clearTimeout(timer);
+  }, [copied]);
   return (
     <dialog
       ref={ref}
@@ -270,7 +297,13 @@ export default function Viewer({
     >
       <div className="viewer">
         <div className="vhead">
-          <strong>{a.title}</strong>
+          <strong aria-live="polite" aria-atomic="true">
+            {a.title}
+            <span className="sr-only">
+              , piece {index + 1} of {scope.length}, version{" "}
+              {urls.indexOf(url) + 1} of {urls.length}
+            </span>
+          </strong>
           <button
             aria-label="Details"
             aria-expanded={details}
@@ -283,22 +316,33 @@ export default function Viewer({
               aria-label="Copy link"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(location.href);
+                  await navigator.clipboard.writeText(
+                    new URL(workHref(a.id, urls.indexOf(url)), location.href)
+                      .href,
+                  );
                   copy("Copied");
                 } catch {
                   copy("Select your address bar to copy");
                 }
               }}
             >
-              {copied || <Link2 />}
+              <Link2 />
             </button>
           )}
           <button aria-label="Close" onClick={close}>
             <X />
           </button>
+          <span className="copy-feedback" role="status">
+            {copied}
+          </span>
         </div>
         {details && (
-          <div className="notes">
+          <div
+            className="notes"
+            tabIndex={0}
+            role="region"
+            aria-label="Artwork details"
+          >
             <p>{[a.format, a.year, a.medium].filter(Boolean).join(" · ")}</p>
             <p>{a.description}</p>
             <p>{a.tags.join(" / ")}</p>
@@ -318,6 +362,7 @@ export default function Viewer({
           key={url}
           {...{
             url: data.media?.[url]?.url || url,
+            preview: thumb(data.media || {}, url),
             title: a.title,
             step,
             setMagnified,
