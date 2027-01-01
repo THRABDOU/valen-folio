@@ -1,110 +1,84 @@
-﻿import { useRef, useState, useEffect } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { mount } from "../horizon/study";
+import gas from "../horizon/gas.webp";
+import sky from "../horizon/sky.webp";
+import plate from "../horizon/azure.webp";
+import lettering from "./ike.svg?inline";
+import DiskWorker from "./disk.worker.js?worker&inline";
 import "./cover.css";
-
-function Plate({ ink }) {
-  return (
-    <div aria-hidden className={"plate " + ink}>
-      <img
-        className="bird"
-        alt=""
-        fetchPriority={ink === "blue" ? "high" : "low"}
-        src={"/press/" + ink + ".webp"}
-      />
-      {["pinion", "tip", "streak"].map((k) => (
-        <img key={k} className={k} alt="" src={"/press/" + ink + k + ".webp"} />
-      ))}
-    </div>
-  );
-}
-export default function Cover({ meta: m, count, selected }) {
+export default function Cover({
+  cover,
+  meta: m,
+  count,
+  selected,
+  moving,
+  onMotion,
+  viewing,
+}) {
   const ref = useRef(),
-    flight = useRef(),
-    timer = useRef(),
-    [red, set] = useState(false);
+    [red, shift] = useState(m.startInk === "red");
   useEffect(() => {
     const el = ref.current;
-    let visible = false;
-    function update() {
-      el.classList.toggle("rest", !visible || document.hidden);
+    shift(m.startInk === "red");
+    if (m.cover) {
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const sync = () => onMotion(m.motion !== "pause" && !reduced.matches);
+      sync();
+      reduced.addEventListener("change", sync);
+      return () => reduced.removeEventListener("change", sync);
     }
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      update();
+    return mount(el, {
+      DiskWorker,
+      gas,
+      sky,
+      paused: m.motion === "pause",
+      speed: m.speed ?? 1,
+      red: m.startInk === "red",
+      onMotion,
+      onInk: (v) => shift(!!v),
     });
-    io.observe(el);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", update);
-      clearTimeout(timer.current);
-    };
-  }, []);
-  function clear() {
-    flight.current?.classList.remove("peek");
-    flight.current?.style.setProperty("--depth", "0px");
-  }
-  function reveal(e) {
-    if (
-      !flight.current ||
-      red ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      e.target.closest("a,button")
-    )
-      return clear();
-    clearTimeout(timer.current);
-    const f = flight.current,
-      r = f.getBoundingClientRect();
-    f.style.setProperty("--x", e.clientX - r.left + "px");
-    f.style.setProperty("--y", e.clientY - r.top + "px");
-    f.style.setProperty("--depth", (e.clientX / innerWidth - 0.5) * 5 + "px");
-    f.classList.add("peek");
-  }
+  }, [m.cover, m.startInk, m.motion, m.speed, onMotion]);
+  useEffect(() => {
+    ref.current.dispatchEvent(new CustomEvent("suspend", { detail: viewing }));
+  }, [viewing, m.cover, m.startInk, m.motion, m.speed]);
+  const name = m.name.toUpperCase(),
+    note =
+      m.heroNote === "Graphic designer"
+        ? "Graphic Designer"
+        : m.heroNote || "Graphic Designer";
   return (
     <section
-      id="cover"
       ref={ref}
-      className={red ? "shifted" : ""}
-      onPointerMove={reveal}
-      onPointerDown={reveal}
-      onPointerCancel={clear}
-      onPointerLeave={clear}
-      onPointerUp={(e) => {
-        if (e.pointerType !== "mouse") timer.current = setTimeout(clear, 380);
+      id="cover"
+      style={{
+        "--accent": red ? "#ff8050" : "#54e4ff",
+        "--filter": (red ? m.redHue : m.blueHue)
+          ? `hue-rotate(${red ? m.redHue : m.blueHue}deg)`
+          : "none",
+        "--size": (m.heroScale || 100) / 100,
       }}
     >
       {m.cover ? (
         <img
           className="personal"
+          src={cover}
           alt=""
-          src={m.cover}
           style={{
             "--wide": (m.desktopX ?? 50) + "% " + (m.desktopY ?? 50) + "%",
             "--tall": (m.phoneX ?? 50) + "% " + (m.phoneY ?? 50) + "%",
           }}
         />
       ) : (
-        <div className="crop">
-          <div className="flight" ref={flight}>
-            <Plate ink="blue" />
-            <Plate ink="crimson" />
-            <i className="glint" />
-            <i className="gleam" />
-          </div>
-        </div>
+        <button id="hole" aria-label="Trigger a flare in the accretion disk">
+          <img className="field" src={plate} alt="" fetchPriority="high" />
+          <canvas id="plasma" hidden />
+          <canvas id="threads" hidden />
+        </button>
       )}
       <header>
-        <a
-          className="brand"
-          href="#cover"
-          aria-label={m.name + " — " + m.heroNote}
-        >
-          <img src="/press/wing.svg" alt="" />
-          <span>
-            {m.name.toUpperCase()}
-            <br />
-            {m.heroNote}
-          </span>
+        <a className="brand" href="#cover" aria-label={name + " — " + note}>
+          <img src="/press/iris.svg" width="48" height="48" alt="" />
         </a>
         <nav>
           {selected && <a href="#prints">Work</a>}
@@ -113,36 +87,45 @@ export default function Cover({ meta: m, count, selected }) {
           </a>
           {m.instagramUrl && (
             <a href={m.instagramUrl} target="_blank" rel="noreferrer">
-              Instagram <ArrowUpRight size={17} />
+              Instagram <ArrowUpRight size={16} />
             </a>
           )}
         </nav>
       </header>
-      <h1 aria-label={m.name + " — Afterimage"}>
-        <img src="/press/ike.svg" alt="IKE" />
-        <em>Afterimage</em>
+      <h1>
+        {name === "IKE" ? (
+          <img src={lettering} width="490" height="264" alt="IKE" />
+        ) : (
+          name
+        )}
+        <em>{note}</em>
       </h1>
       <div className="base">
-        {!m.cover && (
+        <div>
+          {!m.cover && (
+            <button id="ink" aria-pressed={red}>
+              <i />
+              Shift ink
+            </button>
+          )}
           <button
-            aria-label="Shift ink"
-            aria-pressed={red}
-            onClick={() => {
-              clear();
-              set(!red);
-            }}
+            id="motion"
+            aria-label={moving ? "Pause motion" : "Play motion"}
+            onClick={m.cover ? () => onMotion((v) => !v) : undefined}
           >
-            <span className="inks" aria-hidden>
-              <i />
-              <i />
-              <i />
-            </span>
-            {red ? "Blue ink" : "Shift ink"}
+            <svg width="16" height="16" aria-hidden>
+              <path
+                stroke="currentColor"
+                strokeWidth="2"
+                d={moving ? "M5 2v12m6-12v12" : "M4 2.5L13 8 4 13.5Z"}
+              />
+            </svg>
+            <span>{moving ? "Pause" : "Play"}</span>
           </button>
-        )}
+        </div>
         <a href={selected ? "#prints" : "#archive"}>
-          {selected ? "Selected work" : "Index"}{" "}
-          <ArrowDown size={25} strokeWidth={1.5} />
+          {selected ? "Selected work" : "Index"}
+          <ArrowDown strokeWidth={1.4} />
         </a>
       </div>
     </section>

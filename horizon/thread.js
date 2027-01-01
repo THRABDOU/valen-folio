@@ -104,7 +104,7 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
       }
     }
   }
-  function draw(s) {
+  function draw(s, target = rgba) {
     phases(s);
     if (
       Math.abs(last - s.ink) > 0.005 ||
@@ -113,7 +113,7 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
       last = s.ink;
       lut = ramp(last);
     }
-    rgba.set(background);
+    target.set(background);
     const hand = s.reach > 0.01;
     const px = w / 2 + s.px * scale,
       py = h / 2 + s.py * scale;
@@ -148,15 +148,18 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
         const r = 1 + (dx * dx + dy * dy) * inv;
         value *= 1 + (1.5 * s.reach) / (r * r);
       }
-      rgba[dest] = lut[min(8191, value | 0)];
+      target[dest] = lut[min(8191, value | 0)];
     }
   }
   return { integrate, draw };
 }
 export function unpack(img) {
-  const c = document.createElement("canvas");
-  c.width = img.naturalWidth;
-  c.height = img.naturalHeight;
+  const c =
+    typeof document === "undefined"
+      ? new OffscreenCanvas(img.width, img.height)
+      : document.createElement("canvas");
+  c.width = img.naturalWidth || img.width;
+  c.height = img.naturalHeight || img.height;
   const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const bytes = ctx.getImageData(0, 0, c.width, c.height).data;

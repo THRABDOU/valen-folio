@@ -1,4 +1,6 @@
-﻿import { useState } from "react";
+﻿import Atmosphere from "./Atmosphere";
+import { useState } from "react";
+import lettering from "./ike.svg?inline";
 import { ArrowUpRight, ArrowUp, Plus, Minus } from "lucide-react";
 import { thumb, pad } from "./Prints";
 import "./archive.css";
@@ -11,7 +13,7 @@ export function palette(meta, id) {
   );
 }
 const unique = (values) => [...new Set(values)];
-export default function Archive({ data, open }) {
+export default function Archive({ moving, data, open }) {
   const { artworks, meta, media = {} } = data;
   const [format, kind] = useState(""),
     [tag, label] = useState(""),
@@ -129,12 +131,36 @@ export default function Archive({ data, open }) {
             </span>
             <button onClick={reset}>Reset filters</button>
           </div>
-          {!result.length && <p>No work matches these filters.</p>}
+          {!result.length && (
+            <p className="empty" role="status">
+              No work matches these filters.
+            </p>
+          )}
           {result.map((a) => (
-            <div className="entry" key={a.id}>
+            <div
+              className="entry"
+              key={a.id}
+              onPointerMove={(e) => {
+                if (e.pointerType === "mouse")
+                  e.currentTarget.style.setProperty(
+                    "--slide",
+                    (e.clientX / innerWidth - 0.5) * 16 + "vw",
+                  );
+              }}
+            >
               <button
                 className="row"
-                onClick={() => open(result, a, 0)}
+                onClick={(e) =>
+                  open(
+                    result,
+                    a,
+                    0,
+                    e.currentTarget
+                      .closest(".entry")
+                      .querySelector(".preview") ||
+                      e.currentTarget.querySelector("img"),
+                  )
+                }
                 onMouseEnter={() => {
                   if (matchMedia("(hover:hover)").matches) show(a);
                 }}
@@ -163,6 +189,7 @@ export default function Archive({ data, open }) {
               {peek === a && (
                 <img
                   className="preview"
+                  decoding="async"
                   alt={a.title}
                   src={thumb(media, a.imageUrl, 480)}
                 />
@@ -172,15 +199,26 @@ export default function Archive({ data, open }) {
         </>
       )}
       <footer>
-        <img src="/press/wing.svg" alt="" />
-        <p>
-          {meta.name} — {meta.tagline}
-          <br />
-          {meta.footerQuote}
-        </p>
-        <a href="#cover">
-          Back to top <ArrowUp />
+        <Atmosphere kind="return" moving={moving} speed={meta.speed} />
+        <p>{meta.footerQuote}</p>
+        <a
+          className="closing"
+          href="#cover"
+          aria-label="Return to the beginning"
+        >
+          <img src={lettering} width="490" height="264" alt="IKE" />
         </a>
+        <div>
+          <span>{meta.tagline}</span>
+          {meta.instagramUrl && (
+            <a href={meta.instagramUrl} target="_blank" rel="noreferrer">
+              Instagram <ArrowUpRight size={18} />
+            </a>
+          )}
+          <a href="#cover">
+            Back to top <ArrowUp size={20} />
+          </a>
+        </div>
       </footer>
     </section>
   );

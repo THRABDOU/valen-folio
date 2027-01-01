@@ -2,15 +2,15 @@
 import { plane, unpack } from "./thread.js";
 import { geodesics } from "./orbits.js";
 
-function mount() {
-  const hole = document.querySelector("#hole"),
-    plasma = document.querySelector("#plasma"),
-    film = document.querySelector("#threads");
+export function mount(root = document, settings = {}) {
+  const hole = root.querySelector("#hole"),
+    plasma = root.querySelector("#plasma"),
+    film = root.querySelector("#threads");
   const field = hole.querySelector(".field");
   let tilt = -0.225,
     radius = 0.208;
-  const toggle = document.querySelector("#motion"),
-    ink = document.querySelector("#ink");
+  const toggle = root.querySelector("#motion"),
+    ink = root.querySelector("#ink");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const s = { t: 0, age: 5, boost: 0, px: 0, py: 0, reach: 0, ink: 0 };
   const goal = { px: 0, py: 0, reach: 0, ink: 0 };
@@ -19,8 +19,11 @@ function mount() {
     el.addEventListener(event, fn, { signal: controller.signal });
   const ctx = film.getContext("2d", { alpha: false });
   let live = null,
-    running = !reduced.matches,
+    running = !settings.paused && !reduced.matches,
     visible = false,
+    suspended = false,
+    loading = false,
+    needsSize = true,
     frame = 0,
     last = 0,
     disposed = false;
@@ -57,13 +60,22 @@ function mount() {
     generation = 0,
     ready = false,
     build = 0;
+  let worker,
+    geometry,
+    buffer,
+    queued,
+    busy = false;
   let baseAngle = -0.225;
-  if (!useGL) level = software ? 0 : 1;
+  if (!useGL) level = settings.DiskWorker || software ? 0 : 1;
+  function active() {
+    return visible && !suspended && !document.hidden && !disposed;
+  }
   function resize() {
-    if (!ready || disposed) return;
+    needsSize = true;
+    if ((!table && !worker) || !active()) return;
     const aspect = hole.clientWidth / hole.clientHeight;
     const dpr = Math.min(devicePixelRatio, 2);
-    const cap = (live ? [900000, 1650000, 3200000] : [480000, 750000, 1400000])[
+    const cap = (live ? [900000, 1650000, 3200000] : [360000, 540000, 750000])[
       level
     ];
     const w = Math.round(
@@ -71,6 +83,7 @@ function mount() {
     );
     const h = Math.round(w / aspect);
     if (!(w && h)) return;
+    needsSize = false;
     radius = field.clientWidth / hole.clientWidth / 10;
     baseAngle = -0.225 - 0.42 * Math.max(0, Math.min(1, (1.15 - aspect) * 1.7));
     tilt = baseAngle;
@@ -80,6 +93,11 @@ function mount() {
     cancelAnimationFrame(build);
     if (live) {
       live.resize(w, h);
+      schedule();
+      return;
+    }
+    if (worker) {
+      geometry = { w, h, radius, tilt, ticket };
       schedule();
       return;
     }
@@ -102,6 +120,7 @@ function mount() {
     // Bound lens construction. Leave the previous frame on screen until
     // the last row is ready, including while switching to software.
     function batch() {
+      build = 0;
       if (disposed || generation !== ticket) return;
       const stop = performance.now() + 10;
       do {
@@ -122,7 +141,8 @@ function mount() {
     batch();
   }
   function init() {
-    if (disposed || !ready) return;
+    if (!ready || !active()) return;
+    if (!worker) table ??= geodesics();
     if (useGL && !gl.isContextLost()) {
       try {
         live = surface(gl, gas, sky, table);
@@ -139,17 +159,90 @@ function mount() {
     field.style.visibility = "visible";
     resize();
   });
-  on(plasma, "webglcontextrestored", init);
-  gas.src = "gas.webp";
-  sky.src = "sky.webp";
-  Promise.all([gas.decode(), sky.decode()])
-    .then(() => {
-      if (disposed) return;
-      table = geodesics();
-      ready = true;
-      init();
-    })
-    .catch(console.error);
+  on(plasma, "webglcontextrestored", () => {
+    needsSize = true;
+    init();
+  });
+  // Transfer one reusable pixel buffer. When the CPU falls behind, only
+  // retain the newest input, never a backlog of old frames.
+  function submit(state) {
+    if (busy) {
+      queued = { ...state };
+      return;
+    }
+    busy = true;
+    worker.postMessage({ ...geometry, state, buffer }, buffer ? [buffer] : []);
+  }
+  function present({ data: result }) {
+    if (disposed || !worker) return;
+    busy = false;
+    buffer = result.buffer;
+    if (!active()) return;
+    const { ticket, w, h } = result;
+    if (ticket === generation) {
+      if (film.width !== w || film.height !== h) {
+        film.width = w;
+        film.height = h;
+      }
+      ctx.putImageData(
+        new ImageData(new Uint8ClampedArray(buffer), w, h),
+        0,
+        0,
+      );
+      film.hidden = false;
+      field.style.visibility = "hidden";
+      if (running) adjustQuality(performance.now());
+    }
+    if (queued) {
+      const next = queued;
+      queued = null;
+      submit(next);
+    }
+  }
+  function fallback() {
+    worker?.terminate();
+    worker = geometry = queued = buffer = null;
+    needsSize = true;
+    if (ready) init();
+  }
+  async function prepareWorker() {
+    if (
+      useGL ||
+      !settings.DiskWorker ||
+      !window.OffscreenCanvas ||
+      !window.createImageBitmap
+    )
+      return;
+    try {
+      const [g, background] = await Promise.all([
+        createImageBitmap(gas),
+        createImageBitmap(sky),
+      ]);
+      if (disposed) {
+        g.close();
+        background.close();
+        return;
+      }
+      worker = new settings.DiskWorker();
+      worker.onmessage = present;
+      worker.onerror = fallback;
+      worker.postMessage({ gas: g, sky: background }, [g, background]);
+    } catch {
+      fallback();
+    }
+  }
+  function load() {
+    loading = true;
+    gas.src = settings.gas || "gas.webp";
+    sky.src = settings.sky || "sky.webp";
+    Promise.all([gas.decode(), sky.decode()])
+      .then(prepareWorker)
+      .then(() => {
+        ready = true;
+        init();
+      })
+      .catch(console.error);
+  }
   function render() {
     s.burst = (1 - Math.exp(-16 * s.age)) * Math.exp(-2.2 * s.age);
     s.x = s.px * Math.cos(baseAngle) + s.py * Math.sin(baseAngle);
@@ -160,6 +253,8 @@ function mount() {
       plasma.hidden = false;
       film.hidden = true;
       field.style.visibility = "hidden";
+    } else if (worker && geometry) {
+      submit(s);
     } else if (cpu) {
       cpu.draw(s);
       ctx.putImageData(pixels, 0, 0);
@@ -168,12 +263,29 @@ function mount() {
     }
   }
   function schedule() {
-    if ((cpu || live) && !frame && visible && !document.hidden && !disposed)
+    if ((cpu || live || geometry) && !frame && active())
       frame = requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(frame);
     frame = last = n = 0;
+    if (!active()) {
+      queued = null;
+      if (build) {
+        cancelAnimationFrame(build);
+        build = 0;
+        needsSize = true;
+      }
+      return;
+    }
+    if (!loading) return load();
+    if (!ready) return;
+    if (
+      (!table && !worker) ||
+      (needsSize && useGL && !live && !gl.isContextLost())
+    )
+      return init();
+    if (needsSize) return resize();
     schedule();
   }
   function tick(now) {
@@ -189,7 +301,7 @@ function mount() {
     }
     const dt = last ? Math.min(0.095, (now - last) / 1000) : 0;
     last = now;
-    s.t += dt;
+    s.t += dt * (settings.speed ?? 1);
     s.boost += 0.38 * (Math.exp(-3 * s.age) - Math.exp(-3 * (s.age + dt)));
     s.age += dt;
     for (const k of ["px", "py", "reach", "ink"]) {
@@ -198,6 +310,10 @@ function mount() {
       if (Math.abs(goal[k] - s[k]) < 0.0002) s[k] = goal[k];
     }
     render();
+    if (!worker) adjustQuality(now);
+    schedule();
+  }
+  function adjustQuality(now) {
     // Ignore warm-up and isolated dropped frames. Back off geometry first,
     // then cap slow systems at 30 Hz without changing animation speed.
     if (now > hold) {
@@ -217,10 +333,11 @@ function mount() {
         }
       }
     }
-    schedule();
   }
   function motion(active) {
     running = active;
+    root.dataset && (root.dataset.paused = String(!active));
+    settings.onMotion?.(active);
     toggle.querySelector("span").textContent = running ? "Pause" : "Play";
     toggle.setAttribute("aria-label", running ? "Pause motion" : "Play motion");
     toggle
@@ -268,26 +385,41 @@ function mount() {
   });
   on(ink, "click", () => {
     goal.ink = 1 - goal.ink;
+    settings.onInk?.(goal.ink);
     ink.setAttribute("aria-pressed", String(Boolean(goal.ink)));
 
     schedule();
   });
   on(toggle, "click", () => motion(!running));
-  on(reduced, "change", () => motion(!reduced.matches));
+  on(reduced, "change", () => motion(!settings.paused && !reduced.matches));
   on(document, "visibilitychange", sync);
-  const io = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  });
+  // Edge contact counts as intersecting even with no visible pixels.
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.001;
+      if (root.dataset) root.dataset.offscreen = String(!visible);
+      sync();
+    },
+    { threshold: 0.001 },
+  );
   const ro = new ResizeObserver(resize);
   io.observe(hole);
   ro.observe(hole);
 
-  document.querySelector("#hint span").textContent = matchMedia(
-    "(pointer:coarse)",
-  ).matches
-    ? "Tap"
-    : "Click";
+  if (root.querySelector("#hint span"))
+    root.querySelector("#hint span").textContent = matchMedia(
+      "(pointer:coarse)",
+    ).matches
+      ? "Tap"
+      : "Click";
+  if (settings.red) {
+    s.ink = goal.ink = 1;
+    ink.setAttribute("aria-pressed", "true");
+  }
+  on(root, "suspend", (event) => {
+    suspended = event.detail;
+    sync();
+  });
   motion(running);
   return () => {
     disposed = true;
@@ -299,10 +431,13 @@ function mount() {
     cancelAnimationFrame(frame);
     cancelAnimationFrame(build);
     live?.dispose();
+    worker?.terminate();
     film.width = plasma.width = 0;
   };
 }
-const dispose = mount();
-window.addEventListener("pagehide", (e) => {
-  if (!e.persisted) dispose();
-});
+if (document.querySelector("#hint span")) {
+  const dispose = mount();
+  window.addEventListener("pagehide", (e) => {
+    if (!e.persisted) dispose();
+  });
+}

@@ -6,15 +6,21 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>IKE — Afterimage · Graphic designer</title>
+    <title>IKE — Graphic Designer</title>
     <meta
       name="description"
       content="Graphic design by Ike. Selected posters, alternate prints and the full design index."
     />
     <link rel="canonical" href="https://ike-folio.vercel.app/" />
-    <link rel="icon" href="/press/wing.svg" />
+    <link rel="icon" href="/press/iris.svg" />
+    <link
+      rel="preload"
+      as="font"
+      href="/press/space-grotesk.woff2"
+      crossorigin
+    />
     <meta name="theme-color" content="#020305" />
-    <meta property="og:title" content="IKE — Afterimage" />
+    <meta property="og:title" content="IKE — Graphic Designer" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ike-folio.vercel.app/" />
     <meta
@@ -28,54 +34,13 @@
       href="/press/bodoni-moda-italic.woff2"
       crossorigin
     />
-    <link rel="preload" as="image" href="/press/blue.webp" />
-    <style>
-      body {
-        margin: 0;
-      }
-      @media (max-aspect-ratio: 1/1) {
-        .first {
-          width: 149svh !important;
-          top: 0 !important;
-          transform: translateX(-51%) !important;
-          left: 51% !important;
-          mask-image: linear-gradient(black 68%, transparent);
-        }
-        .first + img {
-          top: 60% !important;
-          width: 68% !important;
-        }
-      }
-    </style>
+    <meta
+      property="og:image:alt"
+      content="IKE — Graphic Designer. A luminous disk arcs around a black hole."
+    />
   </head>
-  <body>
-    <div id="root">
-      <div
-        style="
-          background: #020305;
-          height: 100svh;
-          overflow: hidden;
-          position: relative;
-        "
-      >
-        <img
-          class="first"
-          style="
-            position: absolute;
-            width: max(100%, 200svh);
-            top: 50%;
-            left: 39%;
-            transform: translate(-39%, -50%);
-          "
-          alt=""
-          src="/press/blue.webp"
-        /><img
-          style="position: absolute; top: 40%; left: 4%; width: 33%"
-          src="/press/ike.svg"
-          alt="Ike"
-        />
-      </div>
-    </div>
+  <body style="margin: 0; background: #020305">
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

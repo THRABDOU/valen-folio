@@ -1,4 +1,5 @@
-﻿import { useState, useRef, useEffect } from "react";
+﻿import Atmosphere from "./Atmosphere";
+import { useState, useRef, useEffect } from "react";
 import { ArrowUpRight, MoveHorizontal } from "lucide-react";
 import "./prints.css";
 export const pad = (n) => String(n).padStart(2, "0");
@@ -58,7 +59,7 @@ function contrast(hex) {
     .map((s) => Math.pow((parseInt(s, 16) / 255 + 0.055) / 1.055, 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.19 ? "#101012" : "#f8f3dd";
 }
-export function Print({ show, work: a, media, i, total, open }) {
+export function Print({ moving, speed, show, work: a, media, i, total, open }) {
   const ref = useRef(),
     urls = versions(a);
   const [first, second] = show.pair,
@@ -79,10 +80,15 @@ export function Print({ show, work: a, media, i, total, open }) {
   const aspect = ratio(front),
     compare = back && !show.toggle && Math.abs(aspect - ratio(back)) < 0.002;
   useEffect(() => {
+    let entered = false;
     const io = new IntersectionObserver(
       ([entry]) => {
         load(entry.isIntersecting);
-        if (entry.isIntersecting) ref.current.classList.add("in");
+        if (!entry.isIntersecting) entry.target.classList.remove("in");
+        else if (!entered) {
+          entry.target.classList.add("in");
+          entered = true;
+        }
       },
       { rootMargin: "-1px" },
     );
@@ -116,8 +122,13 @@ export function Print({ show, work: a, media, i, total, open }) {
     shelter = /^a shelter for two$/i.test(title),
     ash = /^a taste of ash$/i.test(title),
     awake = /^awaken$/i.test(title);
+  const kind =
+    show.atmosphere ||
+    (awake ? "optical" : shelter ? "rain" : ash ? "fire" : "paper");
   return (
     <article
+      data-scene={kind}
+      data-frame={show.frame || "layered"}
       ref={ref}
       style={{
         "--paper": show.paper,
@@ -136,22 +147,9 @@ export function Print({ show, work: a, media, i, total, open }) {
                 : ""
       }
     >
-      {awake && (
-        <svg className="ripple" viewBox="0 0 600 600" aria-hidden>
-          {Array.from({ length: 58 }, (_, i) => (
-            <ellipse
-              key={i}
-              cx="300"
-              cy="300"
-              rx={210 + i * 1.47}
-              ry={210 + i * 1.47}
-              strokeWidth={0.42 + i * 0.029}
-            />
-          ))}
-        </svg>
-      )}
+      <Atmosphere kind={kind} moving={moving} speed={speed} />
       <div className="art" style={{ aspectRatio: aspect }}>
-        {sheet && (
+        {sheet && show.frame !== "single" && (
           <img
             className="sheet"
             src={thumb(media, sheet, 480)}
@@ -165,14 +163,14 @@ export function Print({ show, work: a, media, i, total, open }) {
               {compare && (
                 <Original
                   key={back}
-                  url={back}
+                  url={media[back]?.url || back}
                   alt={a.title + " version " + (other + 1)}
                 />
               )}
               <div className={compare ? "cut" : "whole"}>
                 <Original
                   key={front}
-                  url={front}
+                  url={media[front]?.url || front}
                   alt={a.title + " version " + (current + 1)}
                 />
               </div>
@@ -276,7 +274,13 @@ export function Print({ show, work: a, media, i, total, open }) {
         )}
         <button
           className="see"
-          onClick={() => open(a, compare && split === 0 ? other : current)}
+          onClick={() =>
+            open(
+              a,
+              compare && split === 0 ? other : current,
+              ref.current.querySelector(".pair"),
+            )
+          }
         >
           View full piece <ArrowUpRight />
         </button>

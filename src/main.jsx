@@ -11,6 +11,17 @@ if (import.meta.env.DEV && location.hash.startsWith("#admin")) {
     root.render(<Studio token={token} />),
   );
 } else {
+  if (import.meta.env.MODE === "portable") {
+    // Keep the normal path keys for variant comparisons and media lookups.
+    const files = JSON.parse(
+      document.getElementById("embedded-images").textContent,
+    );
+    for (const [path, entry] of Object.entries(data.media)) {
+      entry.url = files[path];
+      for (const size of [96, 480])
+        entry.thumbs[size] = files[entry.thumbs[size]];
+    }
+  }
   root.render(<App data={data} />);
   if (import.meta.env.DEV && window.parent !== window)
     window.addEventListener("message", (e) => {
