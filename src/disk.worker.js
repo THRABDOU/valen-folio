@@ -1,9 +1,10 @@
 import { geodesics } from "../horizon/orbits";
 import { plane, unpack } from "../horizon/thread";
 
-let gas, sky, sw, sh, table, model, generation;
+let gas, gasWidth, sky, sw, sh, table, model, generation;
 self.onmessage = ({ data }) => {
   if (data.gas) {
+    gasWidth = data.gas.width;
     sw = data.sky.width;
     sh = data.sky.height;
     gas = unpack(data.gas);
@@ -15,7 +16,19 @@ self.onmessage = ({ data }) => {
   }
   const { w, h, radius, tilt, ticket, state } = data;
   if (generation !== ticket) {
-    model = plane(w, h, w * radius, tilt, gas, sky, sw, sh, table);
+    model = plane(
+      w,
+      h,
+      w * radius,
+      tilt,
+      gas,
+      sky,
+      sw,
+      sh,
+      table,
+      undefined,
+      gasWidth,
+    );
     model.integrate(0, h);
     generation = ticket;
   }

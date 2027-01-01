@@ -93,6 +93,9 @@ const smooth = await sharp(planes.subarray(W * H, 2 * W * H), {
   .raw()
   .toBuffer();
 smooth.copy(planes, W * H);
-await sharp(planes, { raw: { width: W, height: H * 3, channels: 1 } })
-  .webp({ quality: 85 })
-  .toFile(here + "gas.webp");
+const mobile = process.argv.includes("--mobile");
+const atlas = sharp(planes, { raw: { width: W, height: H * 3, channels: 1 } });
+if (mobile) atlas.resize(W / 2);
+await atlas
+  .webp({ quality: mobile ? 78 : 85 })
+  .toFile(here + (mobile ? "gas-mobile.webp" : "gas.webp"));
