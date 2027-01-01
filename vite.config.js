@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 // Studio retains removed and cancelled uploads. Ship only files referenced
 // by the same data snapshot that the visitor will see.
 function portfolioMedia() {
-  let files;
+  let files, useDisk;
   return {
     name: "portfolio-media",
     apply: "build",
@@ -14,6 +14,7 @@ function portfolioMedia() {
     transform(source, id) {
       if (id !== normalizePath(resolve("src/data.json"))) return;
       const data = JSON.parse(source);
+      useDisk = !data.meta.cover;
       const active = new Set(
         [
           data.meta.cover,
@@ -37,6 +38,24 @@ function portfolioMedia() {
         [...active].map((url) => [url, data.media[url]]),
       );
       return { code: JSON.stringify(data), map: null };
+    },
+    transformIndexHtml(_, { bundle }) {
+      if (!useDisk || !bundle) return;
+      const plate = Object.values(bundle).find(
+        (file) => file.type === "asset" && file.names.includes("azure.webp"),
+      );
+      if (plate)
+        return [
+          {
+            tag: "link",
+            attrs: {
+              rel: "preload",
+              as: "image",
+              href: "/" + plate.fileName,
+              fetchpriority: "high",
+            },
+          },
+        ];
     },
     writeBundle({ dir }) {
       if (!files) this.error("Portfolio data was not loaded");

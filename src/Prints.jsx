@@ -65,7 +65,8 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
   const [first, second] = show.pair,
     [picked, choose] = useState(first),
     [split, set] = useState(68),
-    [near, load] = useState(false);
+    [visibility, setVisibility] = useState("unseen");
+  const seen = visibility !== "unseen";
   const current = urls[picked] ? picked : 0,
     other = current === first ? second : first;
   const front = urls[current],
@@ -83,7 +84,9 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
     let entered = false;
     const io = new IntersectionObserver(
       ([entry]) => {
-        load(entry.isIntersecting);
+        setVisibility(
+          entry.isIntersecting ? "visible" : entered ? "away" : "unseen",
+        );
         if (!entry.isIntersecting) entry.target.classList.remove("in");
         else if (!entered) {
           entry.target.classList.add("in");
@@ -127,6 +130,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
     (awake ? "optical" : shelter ? "rain" : ash ? "fire" : "paper");
   return (
     <article
+      data-seen={seen}
       data-scene={kind}
       data-frame={show.frame || "layered"}
       ref={ref}
@@ -149,7 +153,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
     >
       <Atmosphere kind={kind} moving={moving} speed={speed} />
       <div className="art" style={{ aspectRatio: aspect }}>
-        {sheet && show.frame !== "single" && (
+        {seen && sheet && show.frame !== "single" && (
           <img
             className="sheet"
             src={thumb(media, sheet, 480)}
@@ -158,7 +162,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
           />
         )}
         <div className="pair" style={{ "--split": split + "%" }}>
-          {near && front ? (
+          {visibility === "visible" && front ? (
             <>
               {compare && (
                 <Original
@@ -175,9 +179,9 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
                 />
               </div>
             </>
-          ) : (
+          ) : seen ? (
             <img loading="lazy" src={thumb(media, front, 480)} alt="" />
-          )}
+          ) : null}
           {compare && (
             <>
               <div
@@ -267,7 +271,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
                   set(68);
                 }}
               >
-                <img loading="lazy" src={thumb(media, url)} alt="" />
+                {seen && <img loading="lazy" src={thumb(media, url)} alt="" />}
               </button>
             ))}
           </div>

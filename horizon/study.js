@@ -115,6 +115,7 @@ export function mount(root = document, settings = {}) {
       sky.naturalHeight,
       table,
       new Uint32Array(next.data.buffer),
+      gas.naturalWidth,
     );
     let row = 0;
     // Bound lens construction. Leave the previous frame on screen until

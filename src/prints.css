@@ -12,7 +12,7 @@
   padding: 8svh 6vw;
   align-items: center;
 }
-article:after {
+article[data-seen="true"]:after {
   content: "";
   position: absolute;
   inset: 0;

@@ -1,4 +1,4 @@
-// Run after npm run build. Use the saved portfolio and an isolated loopback port.
+// Run after npm run build. Stay on loopback unless --live is explicitly set.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
@@ -121,6 +121,37 @@ async function check(browser, url, mobile) {
   await page.goto(url + "&home");
   await page.locator("#threads").waitFor();
   await sample("cover", "threads");
+  const resources = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((entry) => ({
+      path: new URL(entry.name).pathname,
+      bytes: entry.encodedBodySize,
+      initiator: entry.initiatorType,
+    })),
+  );
+  const textures = resources.filter(({ path }) =>
+    /^\/assets\/(gas|sky)-/.test(path),
+  );
+  assert.equal(textures.length, 2, "Expected one pair of disk textures");
+  for (const { path } of textures)
+    assert.equal(path.includes("-mobile-"), mobile, path);
+  if (mobile)
+    assert(
+      textures.reduce((sum, file) => sum + file.bytes, 0) < 180000,
+      "Mobile textures exceeded 180 KB",
+    );
+  assert.deepEqual(
+    resources
+      .filter(({ path }) => path.startsWith("/assets/azure-"))
+      .map((file) => file.initiator),
+    ["link"],
+    "Expected a single preloaded cover image",
+  );
+  assert(
+    !resources.some(({ path }) =>
+      /^\/artworks\/|^\/thumbs\/.*-480\.webp$/.test(path),
+    ),
+    "Original or large preview loaded on cover",
+  );
   assert.equal(page.workers().length, 1, "Expected background Canvas renderer");
   const title = page.locator("#cover h1");
   const box = await title.boundingBox();
@@ -130,20 +161,17 @@ async function check(browser, url, mobile) {
       await title.locator("img").getAttribute("src"),
       /^data:image\/svg/,
     );
-  assert(
-    !(await page.evaluate(() =>
-      performance
-        .getEntriesByType("resource")
-        .some((entry) => entry.name.includes("/artworks/")),
-    )),
-    "Original loaded on cover",
-  );
   await page.locator("#motion").click();
   await sample("manual pause");
   await page.locator("#motion").click();
   await jump("article");
   const kind = await page.locator("article").first().getAttribute("data-scene");
   await sample("selected work", kind);
+  await page
+    .locator("article")
+    .first()
+    .locator(".sheet, .plates img")
+    .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
   if (mobile) await gestures(page);
   else await page.locator(".see").first().click();
   await page.locator("dialog").waitFor();
@@ -162,27 +190,29 @@ async function check(browser, url, mobile) {
   await sample("still cover");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await sample("resume cover", "threads");
-  if (!mobile) {
-    await page.addInitScript(() => {
-      window.OffscreenCanvas = undefined;
-    });
-    await page.reload();
-    await page.locator("#threads").waitFor();
-    assert.equal(page.workers().length, 0);
-    await sample("without OffscreenCanvas", "threads");
-  }
+  await page.addInitScript(() => {
+    window.OffscreenCanvas = undefined;
+  });
+  await page.reload();
+  await page.locator("#threads").waitFor();
+  assert.equal(page.workers().length, 0);
+  await sample("without OffscreenCanvas", "threads");
   assert.deepEqual(errors, []);
   await page.close();
 }
 
-const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const live = process.argv.includes("--live");
+const server = live
+  ? null
+  : await preview({ preview: { host: "127.0.0.1", port: 0 } });
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.IKE_BROWSER });
-  const url =
-    "http://127.0.0.1:" + server.httpServer.address().port + "/?canvas";
+  const url = live
+    ? "https://ike-folio.vercel.app/?canvas"
+    : "http://127.0.0.1:" + server.httpServer.address().port + "/?canvas";
   for (const mobile of [true, false]) await check(browser, url, mobile);
 } finally {
   await browser?.close();
-  server.httpServer.close();
+  server?.httpServer.close();
 }

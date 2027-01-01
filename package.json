@@ -12,6 +12,7 @@
     "test:portable": "node tests/portable.mjs",
     "test": "node --test tests/*.test.js",
     "test:preview": "node tests/preview.mjs",
+    "test:live": "node tests/live.mjs .release",
     "postbuild": "node verify-media.js .release"
   },
   "dependencies": {

@@ -2,34 +2,31 @@ import { W, H, ray, gauss, tone, color } from "./orbits.js";
 const { cos, sin, exp, min, max, abs, log } = Math;
 export const extent = 10,
   height = 5.6;
-const total = W * H;
 // Compress a turbulent density range into the exposure table.
 const heat = Float32Array.from(
   { length: 1536 },
   (_, i) => 1.46 * exp((i / 1024 - 1.005) * 3.3),
 );
 const clampLocal = (x) => min(1, max(0, x));
-const mask = W - 1;
-const offsets = new Float32Array(H * 6);
-function phases(s) {
+function phases(s, offsets, width, rows) {
   const t = s.t + s.boost + 0.47;
   // Two overlapping flow windows. Each unwinds while its weight is zero.
   // This keeps differential rotation from winding the disk into stripes.
   const half = t / 2.8,
     k = Math.floor(half),
     alpha = half - k;
-  for (let j = 0; j < H; j++) {
-    const v = j / H,
+  for (let j = 0; j < rows; j++) {
+    const v = j / rows,
       r = 2 * exp(v * 2.15);
     const vel = 0.139 * (3 / r) ** 1.5;
     const spin = 0.106 * t;
     const i = j * 6;
-    offsets[i] = W * (spin + (vel - 0.106) * 2.8 * alpha);
-    offsets[i + 1] = W * (spin + (vel - 0.106) * 2.8 * (alpha - 1));
+    offsets[i] = width * (spin + (vel - 0.106) * 2.8 * alpha);
+    offsets[i + 1] = width * (spin + (vel - 0.106) * 2.8 * (alpha - 1));
     offsets[i + 2] =
-      W * (0.081 * t + 0.112 * v + 0.034 * sin(v * 8 + 0.61 * t));
+      width * (0.081 * t + 0.112 * v + 0.034 * sin(v * 8 + 0.61 * t));
     offsets[i + 3] =
-      W * (0.137 * t - 0.37 * v + 0.022 * cos(v * 17 - 0.85 * t));
+      width * (0.137 * t - 0.37 * v + 0.022 * cos(v * 17 - 0.85 * t));
     const wave = gauss((r - 2.4 - s.age * 3.4) / 0.93);
     offsets[i + 4] = 1 + wave * 2.4 * (1 - exp(-s.age * 12)) + s.burst * 0.55;
     offsets[i + 5] = alpha * alpha * (3 - 2 * alpha);
@@ -51,7 +48,25 @@ function ramp(ink) {
 }
 // Cache the per-pixel lens transform once. The CPU then only visits
 // illuminated pixels and samples the three moving planes each frame.
-export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
+export function plane(
+  w,
+  h,
+  scale,
+  angle,
+  gas,
+  sky,
+  sw,
+  sh,
+  table,
+  rgba,
+  width = W,
+) {
+  // Both atlases stack three density fields with power-of-two row widths.
+  const total = gas.length / 3,
+    rows = total / width,
+    mask = width - 1,
+    warp = (0.1 * rows) / H,
+    offsets = new Float32Array(rows * 6);
   const c = cos(angle) / scale,
     d = sin(angle) / scale;
   const n = w * h,
@@ -91,8 +106,11 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
         index[count] = at;
         light[count] = base * 1024;
         if (p.i > 0.0009) {
-          row[count] = min(H - 1, Math.floor((log(p.r * 0.5) * H) / 2.15));
-          u[count] = p.u * W;
+          row[count] = min(
+            rows - 1,
+            Math.floor((log(p.r * 0.5) * rows) / 2.15),
+          );
+          u[count] = p.u * width;
           const edge =
             clampLocal((extent / 2 - abs(x)) * 1.35) *
             clampLocal((height / 2 - abs(y)) * 2.2);
@@ -105,7 +123,7 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
     }
   }
   function draw(s, target = rgba) {
-    phases(s);
+    phases(s, offsets, width, rows);
     if (
       Math.abs(last - s.ink) > 0.005 ||
       (last !== s.ink && (s.ink === 0 || s.ink === 1))
@@ -129,9 +147,10 @@ export function plane(w, h, scale, angle, gas, sky, sw, sh, table, rgba) {
           b = x + offsets[o + 1],
           m = x + offsets[o + 2],
           f = x + offsets[o + 3];
-        const gutter = total + j * W;
+        const gutter = total + j * width;
         const cloud = gas[gutter + ((m | 0) & mask)];
-        const base = min(H - 1, max(0, j + (((cloud - 128) * 0.1) | 0))) << 11;
+        const base =
+          min(rows - 1, max(0, j + (((cloud - 128) * warp) | 0))) * width;
         const first = gas[base + ((a | 0) & mask)],
           second = gas[base + ((b | 0) & mask)];
         const ribbon = gas[total + gutter + ((f | 0) & mask)];

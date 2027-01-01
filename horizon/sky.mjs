@@ -101,20 +101,26 @@ for (let k = 0; k < n; k++) {
       ),
     );
 }
-await sharp(cache, { raw: { width: w, height: h, channels: 1 } })
-  .webp({ quality: 95 })
-  .toFile(here + "sky.webp");
-const gas = await sharp(here + "gas.webp")
-  .greyscale()
-  .raw()
-  .toBuffer();
-const pixels = new Uint32Array(n);
-const display = plane(w, h, scale, 0, gas, cache, w, h, map, pixels);
-display.integrate(0, h);
-display.draw({ t: 0, boost: 0, age: 9, burst: 0, ink: 0, reach: 0 });
-await sharp(Buffer.from(pixels.buffer), {
-  raw: { width: w, height: h, channels: 4 },
-})
-  .resize(1440)
-  .webp({ quality: 90 })
-  .toFile(here + "azure.webp");
+const sky = sharp(cache, { raw: { width: w, height: h, channels: 1 } });
+if (process.argv.includes("--mobile")) {
+  await sky
+    .resize(1440)
+    .webp({ quality: 88 })
+    .toFile(here + "sky-mobile.webp");
+} else {
+  await sky.webp({ quality: 95 }).toFile(here + "sky.webp");
+  const gas = await sharp(here + "gas.webp")
+    .greyscale()
+    .raw()
+    .toBuffer();
+  const pixels = new Uint32Array(n);
+  const display = plane(w, h, scale, 0, gas, cache, w, h, map, pixels);
+  display.integrate(0, h);
+  display.draw({ t: 0, boost: 0, age: 9, burst: 0, ink: 0, reach: 0 });
+  await sharp(Buffer.from(pixels.buffer), {
+    raw: { width: w, height: h, channels: 4 },
+  })
+    .resize(1440)
+    .webp({ quality: 90 })
+    .toFile(here + "azure.webp");
+}

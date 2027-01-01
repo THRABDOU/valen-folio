@@ -67,3 +67,25 @@ Replaced the portfolio IKE lettering with a custom inline serif SVG. The footer,
 The integrated Canvas path runs the disk calculations in a worker when supported. It transfers a reusable frame buffer and keeps only the latest input while busy. The lowest Canvas resolution budget changed from 480k to 360k pixels, with dynamic scaling. Hardware WebGL retains its original resolution budgets. Verified worker and no-OffscreenCanvas operation, WebGL recovery, motion, touch, Studio, offline navigation and all 43 active media files. The new .review/IKE-Portfolio.html is 10,778,351 bytes.
 
 Local headless Chromium, forced Canvas, simulated 5 Mbps down and 80 ms latency, six seconds after the first disk frame. Desktop 1440 x 900 and emulated phone 390 x 844 DPR 2. Before to final draw submissions per second were 23 to 36 and 28 to 42 respectively. The 95th percentile frame interval went from 67 to 39 ms and 54 to 29 ms. Final LCP was 968 and 1,016 ms, CLS zero on both. First live draw at 2,727 and 2,793 ms with a static plate during startup. One long task per run remained (130 and 122 ms). These figures are local observations, not guaranteed presentation rates. Zero initial master requests. Vercel cache rule scoped to versioned assets. No deployment or physical phone measurement.
+
+### Production verification after pull request 2
+
+GitHub main at 9cbdb0b is the merge of feature/ike-iris. The tree matches bc7d091 and GitHub reported a successful Vercel deployment. Verified the existing https://ike-folio.vercel.app/ release without publishing changes.
+
+- A fresh build and npm run test:live passed. Home page, 5 versioned assets, 8 site files, 43 original images and 86 thumbnails matched. The local robots.txt and sitemap.xml end in CRLF while Git and the server have LF. All other checks used exact bytes. The home page revalidates and versioned assets have a one-year immutable cache policy.
+- Live Chromium desktop and emulated phone tests passed. Checked the updated logo, responsive cover, Shift ink, viewer, filter persistence and exact Back scroll restoration. The opt-in live Canvas suite also passed touch comparison, vertical scrolling, pinch to pan, swipe, reduced motion, offscreen suspension, worker and no-OffscreenCanvas rendering.
+- Four fresh browser contexts per viewport. LCP at 1440 x 900 was 3184, 860, 944 and 996 ms. At 390 x 844 DPR 2 it was 832, 868, 820 and 2028 ms. Initial artwork requests were zero in every run. In the slowest mobile sample the static plate painted at 2028 ms while the gas texture finished at 9443 ms. Investigate that variation under real mobile network conditions. These are lab samples, not field performance or physical device results.
+- Live checks are documented in doc/deployment-guide.md. No changes to the production site or saved artwork data in this pass.
+
+### Mobile cover loading
+
+The local build preloads the static cover, selects one texture pair per mount and waits for each selected work to enter the viewport before requesting its previews. Phone textures total 155,738 bytes, down from 631,074. Desktop and portable retain the full maps. All 43 active originals passed verification.
+
+Local Chromium at 390 x 844, DPR 2, forced Canvas, 100 ms latency. Each result averages two cold contexts per connection speed. Motion timing records the first Canvas frame submission. Resource transfer excludes the HTML document.
+
+| Download | LCP before / after | First frame before / after |
+| --- | --- | --- |
+| 1.6 Mbps | 2.66 s / 1.52 s | 6.69 s / 2.83 s |
+| 5 Mbps | 1.01 s / 0.82 s | 2.90 s / 1.54 s |
+
+Initial transfer fell from 1,102,154 to 378,576 bytes. All measured loads had zero layout shift and zero original artwork requests. Checked ten viewport sizes, WebGL recovery across rotation, both Canvas paths, touch gestures, reduced motion, Studio and offline export. Build, test, test:preview, portable and test:portable passed. This change remains local. Recheck on Vercel and a physical phone after release.

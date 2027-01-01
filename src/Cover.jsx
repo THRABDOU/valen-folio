@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { mount } from "../horizon/study";
 import gas from "../horizon/gas.webp";
 import sky from "../horizon/sky.webp";
+import mobileGas from "../horizon/gas-mobile.webp";
+import mobileSky from "../horizon/sky-mobile.webp";
 import plate from "../horizon/azure.webp";
 import lettering from "./ike.svg?inline";
 import DiskWorker from "./disk.worker.js?worker&inline";
@@ -28,10 +30,17 @@ export default function Cover({
       reduced.addEventListener("change", sync);
       return () => reduced.removeEventListener("change", sync);
     }
+    // Pick one pair per mount so rotating a phone never downloads a second set.
+    const compact =
+      import.meta.env.MODE !== "portable" &&
+      (matchMedia(
+        "(max-width: 700px), (pointer: coarse) and (max-height: 600px)",
+      ).matches ||
+        navigator.connection?.saveData);
     return mount(el, {
       DiskWorker,
-      gas,
-      sky,
+      gas: compact ? mobileGas : gas,
+      sky: compact ? mobileSky : sky,
       paused: m.motion === "pause",
       speed: m.speed ?? 1,
       red: m.startInk === "red",
