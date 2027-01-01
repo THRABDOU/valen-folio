@@ -422,7 +422,7 @@ export default function Studio({ token }) {
                     k,
                     [
                       "Name",
-                      "Descriptor",
+                      "Hero subtitle",
                       "Tagline",
                       "Closing quote",
                       "Instagram URL",
@@ -453,10 +453,49 @@ export default function Studio({ token }) {
                     </div>
                   ))}
                   <button onClick={() => edit(() => delete m.cover)}>
-                    Restore raven
+                    Restore black hole
                   </button>
                 </>
               )}
+              <h2>Black hole & motion</h2>
+              <label>
+                Opening ink
+                <select
+                  value={m.startInk || "blue"}
+                  onChange={(e) => edit(() => (m.startInk = e.target.value))}
+                >
+                  <option value="blue">Azure</option>
+                  <option value="red">Vermilion</option>
+                </select>
+              </label>
+              {[
+                ["blueHue", "Azure hue shift", -90, 90, 0],
+                ["redHue", "Vermilion hue shift", -90, 90, 0],
+                ["heroScale", "Disk scale (%)", 75, 125, 100],
+                ["speed", "Motion speed", 0.25, 1.5, 1],
+              ].map(([key, name, min, max, v]) => (
+                <label key={key}>
+                  {name} · {m[key] ?? v}
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={key === "speed" ? 0.05 : 1}
+                    value={m[key] ?? v}
+                    onChange={(e) => edit(() => (m[key] = +e.target.value))}
+                  />
+                </label>
+              ))}
+              <label>
+                Motion
+                <select
+                  value={m.motion || "system"}
+                  onChange={(e) => edit(() => (m.motion = e.target.value))}
+                >
+                  <option value="system">Follow device</option>
+                  <option value="pause">Start paused</option>
+                </select>
+              </label>
               <h2>Selected work</h2>
               {shows.map((s, i) => {
                 const work = works.find((w) => w.id === s.id),
@@ -469,6 +508,32 @@ export default function Studio({ token }) {
                     <button onClick={() => edit(() => shows.splice(i, 1))}>
                       Remove from selection
                     </button>
+                    <label>
+                      Atmosphere
+                      <select
+                        value={s.atmosphere || ""}
+                        onChange={(e) =>
+                          edit(() => (s.atmosphere = e.target.value))
+                        }
+                      >
+                        <option value="">Automatic</option>
+                        <option value="optical">Optical rings</option>
+                        <option value="rain">Emerald rain</option>
+                        <option value="fire">Embers</option>
+                        <option value="paper">Paper</option>
+                      </select>
+                    </label>
+                    <label>
+                      Presentation
+                      <select
+                        value={s.frame || "layered"}
+                        onChange={(e) => edit(() => (s.frame = e.target.value))}
+                      >
+                        <option value="layered">Layered prints</option>
+                        <option value="single">Single print</option>
+                        <option value="wide">Large print</option>
+                      </select>
+                    </label>
                     {field(s, "paper", "Paper", "color")}
                     {versions.length > 1 && (
                       <>

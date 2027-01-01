@@ -14,6 +14,7 @@ test("local-only studio, edits and exact static delivery", async (t) => {
   for (const name of [
     "package.json",
     "src",
+    "horizon",
     "public",
     "index.html",
     "vite.config.js",
@@ -156,7 +157,25 @@ test("local-only studio, edits and exact static delivery", async (t) => {
   stop = await start();
   await login();
   assert.deepEqual((await (await post("data")).json()).data, data);
+  // A removed work may still have a registry entry and files in Studio.
+  const removed = await (
+    await post("upload", await sharp(alpha).resize(50).png().toBuffer())
+  ).json();
+  data.media[removed.url] = removed;
+  await save();
   await build({ logLevel: "error" });
+  for (const file of [removed.url, ...Object.values(removed.thumbs)]) {
+    assert(fs.existsSync("public" + file));
+    assert(!fs.existsSync(".release" + file));
+  }
+  for (const file of fs
+    .readdirSync(".release/assets")
+    .filter((f) => f.endsWith(".js")))
+    assert(
+      !fs
+        .readFileSync(".release/assets/" + file, "utf8")
+        .includes(removed.sha256),
+    );
   for (const entry of media) {
     assert.equal(digest(fs.readFileSync(".release" + entry.url)), entry.sha256);
     assert.equal(
@@ -214,25 +233,54 @@ test("local-only studio, edits and exact static delivery", async (t) => {
       const admin = await browser.newPage();
       admin.setDefaultTimeout(6000);
       await admin.goto(origin + "/#admin/" + ticket());
+      await admin.getByLabel("Opening ink").selectOption("red");
+      await admin.getByLabel("Atmosphere").first().selectOption("rain");
+      await admin.getByLabel("Presentation").first().selectOption("single");
+      await admin.getByText("Save locally", { exact: true }).click();
+      await admin.getByText("Saved locally.").waitFor();
+      await admin.reload();
+      await admin.getByLabel("Opening ink").waitFor();
+      assert.equal(await admin.getByLabel("Opening ink").inputValue(), "red");
+      assert.equal(
+        await admin.getByLabel("Atmosphere").first().inputValue(),
+        "rain",
+      );
       await admin.getByText("Phone preview").click();
-      await admin.frameLocator("iframe").locator("#cover").waitFor();
-      await admin
-        .locator("iframe")
-        .evaluate((frame) =>
-          frame.contentWindow.postMessage(
-            {
-              draft: {
-                meta: { name: "IKE", themes: [], exhibitions: [] },
-                artworks: [],
+      const preview = admin.frameLocator("iframe");
+      await preview.locator('#ink[aria-pressed="true"]').waitFor();
+      await preview
+        .locator('article[data-scene="rain"][data-frame="single"]')
+        .first()
+        .waitFor();
+      await admin.locator("iframe").evaluate((frame) =>
+        frame.contentWindow.postMessage(
+          {
+            draft: {
+              meta: {
+                name: "IKE",
+                themes: [],
+                exhibitions: [],
+                startInk: "blue",
+                motion: "pause",
               },
+              artworks: [],
             },
-            location.origin,
-          ),
-        );
+          },
+          location.origin,
+        ),
+      );
       await admin
         .frameLocator("iframe")
         .getByText("No published work yet.")
         .waitFor();
+      await preview.locator('#ink[aria-pressed="false"]').waitFor();
+      await preview.getByRole("button", { name: "Play motion" }).waitFor();
+      assert.equal(
+        await preview
+          .locator("#cover")
+          .evaluate((el) => el.style.getPropertyValue("--accent")),
+        "#54e4ff",
+      );
       await admin.getByText("Close preview").click();
       await admin.getByText("+ Add artwork").click();
       await admin.getByLabel("Title", { exact: true }).fill("UI proof");

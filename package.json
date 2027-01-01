@@ -8,7 +8,10 @@
     "admin": "node admin-server.js",
     "build": "vite build",
     "preview": "vite preview",
+    "portable": "node portable.mjs",
+    "test:portable": "node tests/portable.mjs",
     "test": "node --test tests/*.test.js",
+    "test:preview": "node tests/preview.mjs",
     "postbuild": "node verify-media.js .release"
   },
   "dependencies": {

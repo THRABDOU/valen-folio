@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#f7f6ee">
+  <style>@media (prefers-color-scheme: light) { svg { fill: #101115 } }</style>
+  <g transform="rotate(-19 24 24)">
+    <path d="M9 23.7C9 4 37 3 39 21.7C34 9 16 12 15 23Z"/>
+    <path d="M7 19C-12 30 58 23 40 17.5C68 22 10 32.5 1.5 26.6C-2 24.2 2.2 20.6 7 19Z"/>
+    <path d="M12 31.5C20 36 32 34 38 27.6C35.5 40.8 19 44 12 31.5Z"/>
+  </g>
+</svg>

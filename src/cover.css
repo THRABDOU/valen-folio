@@ -1,403 +1,215 @@
 ﻿#cover {
-  height: 100svh;
-  min-height: 330px;
+  min-height: 100svh;
+  height: 100dvh;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  touch-action: pan-y pinch-zoom;
   background: #020305;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(3.7svh, env(safe-area-inset-top)) var(--edge)
+    max(4svh, env(safe-area-inset-bottom));
 }
-.crop,
-.plate,
-.personal,
-#cover:after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+#cover header,
+.base,
+#cover nav,
+.base > div,
+#cover a,
+#cover button:not(#hole) {
+  display: flex;
+  align-items: center;
 }
-.crop,
-.personal {
-  z-index: -2;
+#cover header,
+.base {
+  justify-content: space-between;
+  position: relative;
 }
-.personal {
+.brand {
+  width: 48px;
+}
+.brand img {
   width: 100%;
+  height: auto;
+  color-scheme: dark;
+}
+#cover nav {
+  gap: clamp(14px, 3.2vw, 68px);
+}
+#cover a,
+#cover button:not(#hole) {
+  min-width: 44px;
+  gap: 6px;
+  transition: color 0.3s;
+}
+#cover a:hover,
+#cover button:not(#hole):hover {
+  color: var(--accent);
+}
+#cover sup {
+  margin-top: -0.85em;
+  font-size: 0.71em;
+  color: var(--accent);
+}
+#hole,
+.personal {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 66%;
   height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 23%);
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+}
+.personal {
   object-fit: cover;
   object-position: var(--wide);
 }
-#cover:after {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(#000a, transparent 19%, transparent 80%, #0009);
+#hole {
+  filter: var(--filter, none);
+  transition: filter 0.8s;
+  animation: ignite 1.35s var(--ease);
 }
-.flight {
+#hole:focus-visible {
+  outline-offset: -6px;
+}
+#cover[data-offscreen="true"] :is(#hole, h1, h1 em),
+main:has(dialog[open]) :is(#cover, #prints) * {
+  animation-play-state: paused;
+}
+#hole canvas {
   position: absolute;
-  width: max(100%, 200svh);
-  aspect-ratio: 2;
-  left: 39%;
-  top: 50%;
-  transform: translate(-39%, -50%);
-  --x: 9%;
-  --y: 92%;
-}
-.plate img {
-  position: absolute;
-}
-.bird {
+  inset: 0;
   width: 100%;
   height: 100%;
 }
-.crimson {
-  clip-path: circle(0px at var(--x) var(--y));
-  transition: clip-path 0.48s cubic-bezier(0.2, 0.65, 0.22, 1);
-}
-.peek .crimson {
-  clip-path: circle(clamp(96px, 14vw, 230px) at var(--x) var(--y));
-  transition: none;
-}
-.shifted .crimson {
-  clip-path: circle(180vmax at var(--x) var(--y));
-  transition-duration: 0.8s;
-}
-.pinion {
-  left: 22.21%;
-  top: 4.06%;
-  width: 18.38%;
-  clip-path: polygon(0 0, 32% 30%, 92% 78%, 100% 100%, 46% 85%, 8% 31%);
-  transform-origin: 95% 90%;
-  animation: lift 11s infinite ease-in-out;
-}
-.tip {
-  left: 26.27%;
-  top: 21.65%;
-  width: 15%;
-  clip-path: polygon(0 0, 49% 46%, 95% 91%, 38% 90%);
-  transform-origin: 90% 86%;
-  animation: lift 7.7s infinite reverse ease-in-out;
-}
-.streak {
-  left: 77.23%;
-  top: 24.35%;
-  width: 22.77%;
-  animation: slip 19s infinite steps(1);
-  translate: var(--depth, 0) 0;
-  transition: translate 0.45s;
-}
-.glint,
-.gleam {
+#hole .field {
   position: absolute;
-  pointer-events: none;
-  opacity: 0;
-}
-.glint {
-  left: 50.91%;
-  top: 51.18%;
-  width: 0.65%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: white;
-  clip-path: polygon(
-    50% 0,
-    60% 40%,
-    100% 50%,
-    60% 60%,
-    50% 100%,
-    40% 60%,
-    0 50%,
-    40% 40%
-  );
-  animation: eye 12.7s infinite;
-}
-.gleam {
-  left: 35%;
-  width: 40%;
-  height: 22%;
-  top: 22%;
-  background: linear-gradient(
-    115deg,
-    transparent 40%,
-    #ddf9ff,
-    transparent 61%
-  );
-  mix-blend-mode: overlay;
-  clip-path: polygon(0 20%, 54% 4%, 85% 0, 50% 48%, 27% 99%, 38% 44%);
-  animation: sweep 16s infinite;
-}
-@keyframes lift {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
-  19% {
-    transform: rotate(0.62deg);
-  }
-  83% {
-    transform: rotate(-0.36deg);
-  }
-}
-@keyframes slip {
-  0%,
-  86% {
-    transform: none;
-  }
-  85% {
-    transform: translateX(4px);
-  }
-  85.6% {
-    transform: translateX(-2px);
-  }
-}
-@keyframes eye {
-  0%,
-  27%,
-  34%,
-  100% {
-    opacity: 0;
-    scale: 0.25;
-  }
-  30% {
-    opacity: 0.92;
-    scale: 1;
-  }
-}
-@keyframes sweep {
-  0%,
-  52%,
-  65%,
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-  57% {
-    opacity: 0.52;
-  }
-  65% {
-    transform: translate(47%, -56%);
-  }
-}
-.rest * {
-  animation-play-state: paused !important;
-}
-#cover header,
-.base {
-  position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 600;
-  text-shadow: 0 1px 5px black;
-}
-#cover header {
-  top: max(4svh, env(safe-area-inset-top));
-}
-#cover :is(a, button, nav) {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-.brand {
-  gap: 13px;
-  font-size: 13px;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
-.brand img {
-  width: 55px;
-}
-nav {
-  gap: 3.3vw;
-}
-nav svg {
-  margin-left: 4px;
-}
-nav sup {
-  align-self: center;
-  translate: 0 -6px;
-  font: 11px monospace;
-  margin-left: 4px;
-}
-#cover :is(nav a, .base a):hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  left: 50%;
+  top: 50%;
+  width: calc(min(170%, 186svh) * var(--size));
+  transform: translate(-50%, -50%) rotate(-13deg);
 }
 #cover h1 {
   position: absolute;
-  left: 4%;
-  width: min(33vw, 70svh);
-  top: 47%;
-  translate: 0 -50%;
   pointer-events: none;
-  animation: enter 0.68s var(--ease);
+  width: 35vw;
+  left: var(--edge);
+  top: 50%;
+  translate: 0 -48%;
+  font: 400 9vw/1 Anton;
+  animation: resolve 1s var(--ease);
 }
-h1 img {
+#cover h1 img {
   width: 100%;
+  height: auto;
+}
+#cover h1 em {
   display: block;
-}
-h1 em {
-  position: absolute;
-  right: 1%;
-  bottom: -23%;
   font:
-    italic min(5.65vw, 12svh)/1 Bodoni,
+    italic 4vw/1.15 Bodoni,
     serif;
-  letter-spacing: -0.083em;
-  rotate: -8deg;
-  color: #fff;
-  text-shadow:
-    0 1px 3px #020305,
-    0 -1px 2px #020305;
-  animation: sign 0.85s var(--ease);
+  letter-spacing: -0.046em;
+  word-spacing: 0.08em;
+  text-align: left;
+  margin: 0.06em 0 0 0.09em;
+  animation: resolve 1.25s var(--ease);
 }
-@keyframes enter {
-  from {
-    transform: translateX(-12px);
-    opacity: 0.6;
-  }
+.base > div {
+  gap: 2.5vw;
 }
-@keyframes sign {
-  from {
-    clip-path: inset(-35% 100% -35% -15%);
-  }
-  to {
-    clip-path: inset(-35% -15% -35% -15%);
-  }
+#ink i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #00c8ff;
+  box-shadow: 12px 0 #ff4226;
+  margin-right: 14px;
+  transition: rotate 0.6s var(--ease);
+  transform-origin: 15px center;
 }
-.base {
-  bottom: max(4svh, env(safe-area-inset-bottom));
+#ink[aria-pressed="true"] i {
+  rotate: 180deg;
 }
-.base a {
-  gap: 14px;
-  margin-left: auto;
+#motion {
+  color: #bdc8d1;
+  font-size: 0.9em;
 }
-.base svg {
-  transition: translate 0.25s;
+.base a svg {
+  margin-left: 10px;
+  transition: translate 0.28s;
 }
 .base a:hover svg {
-  translate: 0 4px;
+  translate: 0 5px;
 }
-.inks {
-  display: flex;
-  margin-right: 14px;
-  padding-left: 5px;
+@keyframes resolve {
+  from {
+    clip-path: inset(0 5% 25% 0);
+    transform: translateY(8%);
+    opacity: 0.65;
+  }
+  to {
+    clip-path: inset(-30%);
+  }
 }
-.inks i {
-  border-radius: 50%;
-  width: 21px;
-  height: 21px;
-  margin-left: -5px;
-  border: 1px solid white;
-  background: #009dff;
-  transition: translate 0.3s;
-}
-.inks i + i {
-  background: #ff3040;
-}
-.inks i:last-child {
-  background: #f7f6ee;
-}
-.base button:is(:hover, [aria-pressed="true"]) i:first-child {
-  translate: -5px;
-}
-.base button:is(:hover, [aria-pressed="true"]) i:last-child {
-  translate: 5px;
+@keyframes ignite {
+  from {
+    opacity: 0.73;
+  }
 }
 @media (max-aspect-ratio: 1/1) {
+  #hole,
   .personal {
+    width: 100%;
+    height: 69%;
+    top: 2%;
+    mask-image: linear-gradient(transparent, #000 14% 80%, transparent);
     object-position: var(--tall);
   }
-  .flight {
-    width: 149svh;
-    left: 51%;
-    top: 0;
-    transform: translateX(-51%);
-  }
-  .crop {
-    mask-image: linear-gradient(black 50%, transparent 75%);
+  #hole .field {
+    width: calc(min(266vw, 170svh) * var(--size));
+    transform: translate(-50%, -50%) rotate(-35deg);
   }
   #cover h1 {
-    width: min(70vw, 51svh);
-    top: 69%;
-    left: 6%;
+    width: min(69vw, 36svh);
+    left: 50%;
+    top: min(73%, calc(100% - 44px - 20svh));
+    translate: -50% -45%;
+    font-size: 17vw;
   }
-  h1 em {
-    font-size: min(12vw, 8.74svh);
+  #cover h1 em {
+    font-size: min(8vw, 4.2svh);
+    text-align: center;
+    margin-left: 0;
   }
-}
-@media (max-width: 680px), (max-height: 550px) {
-  .brand span {
-    display: none;
-  }
-  .brand img {
-    width: 44px;
-  }
-  #cover header {
-    top: max(1.8svh, env(safe-area-inset-top));
-    font-size: 13px;
-  }
-  nav {
-    gap: 4vw;
-  }
-  nav a {
-    min-width: 44px;
-  }
-  .base {
-    bottom: max(2svh, env(safe-area-inset-bottom));
+  #cover {
     font-size: 14px;
   }
-  .inks {
-    margin-right: 9px;
-  }
-  .inks i {
-    width: 18px;
-    height: 18px;
+  .brand {
+    width: 40px;
   }
 }
-@media (max-aspect-ratio: 46/100) {
-  .flight {
-    width: 139svh;
-    left: 50%;
+@media (max-width: 520px) {
+  #motion span {
+    position: absolute;
+    clip-path: inset(100%);
   }
-  #cover h1 {
-    top: 67%;
-    width: 78vw;
+  #motion {
+    justify-content: center;
   }
-  h1 em {
-    font-size: 13.35vw;
+  .base a svg {
+    margin-left: 0;
   }
-}
-@media (min-aspect-ratio: 2/1) {
-  .flight {
-    top: 45%;
-  }
-  #cover h1 {
-    top: 45%;
+  #cover nav {
+    gap: 10px;
   }
 }
-
-#cover:after {
-  background: linear-gradient(#000c, transparent 21%, transparent 79%, #000b);
-}
-#cover header,
-.base {
-  text-shadow:
-    0 1px 4px #000,
-    0 0 9px #000;
-}
-@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1) {
-  #cover h1 {
-    top: 70%;
-    width: 48svh;
+@media (max-height: 500px) {
+  #cover {
+    font-size: 13px;
+    padding-block: 2svh;
   }
-  h1 em {
-    font-size: 8.2svh;
-  }
-}
-@media (min-aspect-ratio: 1.001/1) and (max-aspect-ratio: 1.35/1) {
-  .flight {
-    left: 36%;
-    transform: translate(-36%, -50%);
+  .brand {
+    width: 38px;
   }
 }

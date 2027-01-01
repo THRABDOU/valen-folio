@@ -220,21 +220,7 @@ article h2 em {
   justify-self: end;
   width: 80%;
 }
-.shelter:before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  height: 124%;
-  aspect-ratio: 0.54;
-  right: 8%;
-  rotate: 26deg;
-  border: 1px solid currentColor;
-  border-radius: 100%;
-  box-shadow:
-    0 0 0 12px var(--paper),
-    0 0 0 13px currentColor;
-  opacity: 0.55;
-}
+
 @media (min-aspect-ratio: 1.06/1) {
   .ash {
     grid-template-columns: 25% 44% 25%;
@@ -443,4 +429,143 @@ article h2 em {
     z-index: 3;
   }
 }
-.pair .loading{pointer-events:none}.pair .loading button{pointer-events:auto}
+.pair .loading {
+  pointer-events: none;
+}
+.pair .loading button {
+  pointer-events: auto;
+}
+.weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+article[data-scene]:not([data-scene="paper"]) {
+  color: #f7f6ee;
+}
+[data-scene="optical"] {
+  background: radial-gradient(
+    circle at 25% 42%,
+    #003b86,
+    #020a1b 43%,
+    #020305 72%
+  );
+}
+[data-scene="rain"] {
+  background: linear-gradient(
+    #020305,
+    #03241f 60%,
+    #042f2e 80%,
+    #021813 81%,
+    #020305
+  );
+}
+[data-scene="fire"] {
+  background: radial-gradient(
+    ellipse at 62% 84%,
+    #7a160a,
+    #230704 49%,
+    #020305 85%
+  );
+}
+article:not([data-scene="paper"]) .pair {
+  background: #050608;
+}
+[data-scene="fire"] h2 {
+  color: #ff653d;
+  font-style: italic;
+}
+[data-scene="fire"] em {
+  color: #ffdfcc;
+}
+[data-scene="rain"] h2 {
+  font-family: Bodoni, serif;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: -0.065em;
+  font-size: min(7.5vw, 13svh);
+}
+[data-scene="rain"] em {
+  color: #8ee2c6;
+  margin-left: 0.28em;
+}
+[data-scene="optical"] h2 {
+  color: #dcfaff;
+}
+article[data-frame="wide"] .art {
+  width: min(100%, calc(84svh * var(--aspect)));
+}
+[data-scene="paper"] h2 {
+  font:
+    italic clamp(56px, 8vw, 152px)/0.98 Bodoni,
+    serif;
+  letter-spacing: -0.07em;
+}
+article.in h2 {
+  animation: cutTitle 0.86s var(--ease);
+}
+@keyframes cutTitle {
+  from {
+    opacity: 0.4;
+  }
+}
+[data-still="true"] * {
+  animation: none !important;
+}
+@media (max-aspect-ratio: 1.0599/1) {
+  [data-scene="rain"] h2 {
+    font-size: 12vw;
+  }
+  [data-scene="paper"] h2 {
+    font-size: 14vw;
+  }
+  article[data-frame="wide"] .art {
+    width: min(100%, calc(56svh * var(--aspect)));
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .ash h2 span {
+    top: 40%;
+  }
+  .ash .actions {
+    grid-row: 3;
+    align-self: start;
+  }
+}
+.ash h2 span {
+  white-space: nowrap;
+}
+.ash h2 em {
+  margin-inline: 0.1em;
+}
+@media (min-aspect-ratio: 1.06/1) {
+  .ash h2 span {
+    font-size: 13vw;
+  }
+  .ash h2 {
+    font-size: 9vw;
+  }
+  .ash .legend {
+    margin-bottom: 2vh;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .ash h2 span {
+    font-size: 10vw;
+    top: 36%;
+  }
+}
+.pair .original {
+  animation: settle 0.38s var(--ease);
+}
+@keyframes settle {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}

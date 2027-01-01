@@ -175,3 +175,31 @@ dialog {
   opacity: 0.3;
   cursor: default;
 }
+dialog {
+  background: #020305;
+}
+.vhead,
+.vfoot,
+.lensTools {
+  transition: opacity 0.45s;
+}
+.quiet :is(.vhead, .vfoot, .lensTools):not(:hover, :has(:focus-visible)) {
+  opacity: 0.48;
+}
+.vhead strong {
+  font: 500 clamp(15px, 1.7vw, 30px) Space;
+  letter-spacing: -0.04em;
+}
+.viewer {
+  gap: 1vh;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.lens {
+  touch-action: none;
+}
+@media (max-height: 520px) {
+  .viewer {
+    gap: 0;
+    padding-block: 4px;
+  }
+}

@@ -77,6 +77,18 @@ function valid({ meta: m, artworks: a, media }) {
   const color = (x) => /^#[0-9a-f]{6}$/i.test(x);
   if (
     !m ||
+    ![undefined, "blue", "red"].includes(m.startInk) ||
+    ![undefined, "system", "pause"].includes(m.motion) ||
+    [
+      ["speed", 0.25, 1.5],
+      ["heroScale", 75, 125],
+      ["blueHue", -90, 90],
+      ["redHue", -90, 90],
+    ].some(
+      ([k, lo, hi]) =>
+        m[k] !== undefined &&
+        (!Number.isFinite(m[k]) || m[k] < lo || m[k] > hi),
+    ) ||
     "editPasscode" in m ||
     !Array.isArray(a) ||
     ![m.name, m.heroNote, m.tagline, m.footerQuote, m.instagramUrl].every(
@@ -104,6 +116,10 @@ function valid({ meta: m, artworks: a, media }) {
     m.exhibitions.every(
       (x) =>
         ids.has(x.id) &&
+        [undefined, "", "rain", "paper", "optical", "fire"].includes(
+          x.atmosphere,
+        ) &&
+        [undefined, "single", "wide", "layered"].includes(x.frame) &&
         color(x.paper) &&
         Array.isArray(x.pair) &&
         x.pair.every(Number.isInteger),

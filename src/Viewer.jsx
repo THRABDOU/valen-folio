@@ -11,7 +11,7 @@ import {
 import { Original, versions, pad, thumb } from "./Prints";
 import { palette } from "./Archive";
 import "./viewer.css";
-function Lens({ url, title, step, setMagnified }) {
+function Lens({ origin, url, title, step, setMagnified }) {
   const frame = useRef(),
     [dims, size] = useState(),
     [scale, zoom] = useState(0),
@@ -63,6 +63,7 @@ function Lens({ url, title, step, setMagnified }) {
   });
   function start(e) {
     const f = frame.current;
+    if (gesture.current?.points.size === 2) return;
     if (!gesture.current)
       gesture.current = {
         points: new Map(),
@@ -75,6 +76,7 @@ function Lens({ url, title, step, setMagnified }) {
     f.setPointerCapture(e.pointerId);
     g.points.set(e.pointerId, e);
     if (g.points.size === 2) {
+      g.pinched = true;
       const [a, b] = g.points.values();
       g.distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
       g.initial = scale || fit();
@@ -98,8 +100,19 @@ function Lens({ url, title, step, setMagnified }) {
   }
   function end(e) {
     const g = gesture.current;
+    if (!g?.points.delete(e.pointerId)) return;
+    if (g.points.size) {
+      // Keep the remaining finger anchored to the magnified image.
+      const [point] = g.points.values();
+      g.distance = 0;
+      g.x = point.clientX;
+      g.y = point.clientY;
+      g.left = frame.current.scrollLeft;
+      g.top = frame.current.scrollTop;
+      return;
+    }
     gesture.current = null;
-    if (!g || g.distance) return;
+    if (g.pinched) return;
     const dx = e.clientX - g.x,
       dy = e.clientY - g.y;
     if (!scale && Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.6))
@@ -143,15 +156,41 @@ function Lens({ url, title, step, setMagnified }) {
         <Original
           url={url}
           alt={title}
-          ready={(img) =>
-            size({ width: img.naturalWidth, height: img.naturalHeight })
-          }
+          ready={(img) => {
+            size({ width: img.naturalWidth, height: img.naturalHeight });
+            if (
+              !origin ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches
+            )
+              return;
+            const r = img.getBoundingClientRect(),
+              o = origin.current;
+            origin.current = null;
+            const start =
+              o && r.width
+                ? "translate(" +
+                  (o.x + o.width / 2 - r.x - r.width / 2) +
+                  "px," +
+                  (o.y + o.height / 2 - r.y - r.height / 2) +
+                  "px) scale(" +
+                  Math.min(1, o.width / r.width, o.height / r.height) +
+                  ")"
+                : "scale(.975)";
+            img.animate(
+              [
+                { transform: start, opacity: 0.45 },
+                { transform: "none", opacity: 1 },
+              ],
+              { duration: o ? 460 : 230, easing: "cubic-bezier(.16,.82,.2,1)" },
+            );
+          }}
         />
       </div>
     </>
   );
 }
 export default function Viewer({
+  origin,
   scope,
   art: a,
   variant,
@@ -163,6 +202,28 @@ export default function Viewer({
     [details, toggle] = useState(false),
     [copied, copy] = useState(""),
     [magnified, setMagnified] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    let timer;
+    function wake() {
+      el.classList.remove("quiet");
+      clearTimeout(timer);
+      timer = setTimeout(() => el.classList.add("quiet"), 3000);
+    }
+    const events = [
+      "pointermove",
+      "pointerdown",
+      "keydown",
+      "focusin",
+      "wheel",
+    ];
+    events.forEach((k) => el.addEventListener(k, wake));
+    wake();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((k) => el.removeEventListener(k, wake));
+    };
+  }, [a, variant]);
   const index = scope.indexOf(a),
     urls = versions(a),
     url = urls[variant] || urls[0];
@@ -217,19 +278,21 @@ export default function Viewer({
           >
             <Info />
           </button>
-          <button
-            aria-label="Copy link"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(location.href);
-                copy("Copied");
-              } catch {
-                copy("Select your address bar to copy");
-              }
-            }}
-          >
-            {copied || <Link2 />}
-          </button>
+          {import.meta.env.MODE !== "portable" && (
+            <button
+              aria-label="Copy link"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(location.href);
+                  copy("Copied");
+                } catch {
+                  copy("Select your address bar to copy");
+                }
+              }}
+            >
+              {copied || <Link2 />}
+            </button>
+          )}
           <button aria-label="Close" onClick={close}>
             <X />
           </button>
@@ -250,7 +313,16 @@ export default function Viewer({
             })}
           </div>
         )}
-        <Lens key={url} {...{ url, title: a.title, step, setMagnified }} />
+        <Lens
+          origin={origin}
+          key={url}
+          {...{
+            url: data.media?.[url]?.url || url,
+            title: a.title,
+            step,
+            setMagnified,
+          }}
+        />
         <div className="vfoot">
           <button
             disabled={magnified}

@@ -5,6 +5,11 @@ import Archive from "./Archive";
 import Viewer from "./Viewer";
 export default function App({ data }) {
   const { meta, artworks, media = {} } = data;
+  const [moving, setMoving] = useState(
+    () =>
+      meta.motion !== "pause" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const lineup = meta.exhibitions?.length
     ? meta.exhibitions
     : artworks
@@ -19,7 +24,8 @@ export default function App({ data }) {
     .map((s) => artworks.find((a) => a.id === s.id))
     .filter(Boolean);
   const [hash, update] = useState(location.hash),
-    scope = useRef(artworks);
+    scope = useRef(artworks),
+    origin = useRef(null);
   const [, id, v] = hash.split("/"),
     art = hash.startsWith("#work/") && artworks.find((a) => a.id === id);
   useEffect(() => {
@@ -36,7 +42,8 @@ export default function App({ data }) {
     history.replaceState(history.state, "", "#work/" + a.id + "/" + v);
     update(location.hash);
   }
-  function open(set, a, v) {
+  function open(set, a, v, source) {
+    origin.current = source?.getBoundingClientRect();
     scope.current = set;
     history.pushState({ viewer: true }, "", "#work/" + a.id + "/" + v);
     update(location.hash);
@@ -52,11 +59,15 @@ export default function App({ data }) {
     }
   }
   return (
-    <main>
+    <main data-still={!moving}>
       <a className="skip" href="#archive">
         Skip to index
       </a>
       <Cover
+        cover={media[meta.cover]?.url || meta.cover}
+        onMotion={setMoving}
+        moving={moving}
+        viewing={!!art}
         meta={meta}
         count={artworks.length}
         selected={selected.length > 0}
@@ -64,6 +75,8 @@ export default function App({ data }) {
       <section id="prints" aria-label="Selected work">
         {selected.map((work, i) => (
           <Print
+            moving={moving && !art}
+            speed={meta.speed ?? 1}
             key={work.id + JSON.stringify(lineup[i].pair)}
             {...{
               work,
@@ -71,14 +84,15 @@ export default function App({ data }) {
               media,
               show: lineup.find((s) => s.id === work.id),
               total: selected.length,
-              open: (a, v) => open(selected, a, v),
+              open: (a, v, source) => open(selected, a, v, source),
             }}
           />
         ))}
       </section>
-      <Archive data={data} open={open} />
+      <Archive moving={moving && !art} data={data} open={open} />
       {art && (
         <Viewer
+          origin={moving ? origin : null}
           {...{
             art,
             variant: Number(v) || 0,

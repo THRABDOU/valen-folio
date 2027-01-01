@@ -20,3 +20,50 @@ M7 — Local verification complete with gaps in VERIFICATION.md. No deployment.
 
 Next action is owner review at http://127.0.0.1:4173/. Nothing published.
 Follow-up — Chromium fixture verified empty collection and 48 MiB + 1 upload rejection. Missing-runtime launcher returned 1. Production build passed. All 44 preview GETs verified again.
+
+## IKE — Iris review
+M0 complete on feature/ike-iris at base 52af7a5. Inspected production and local build in Chromium, both illustration references and the local workflow. Baseline and constraints in doc/iris.md. No changes to the portfolio, its data or the studio.
+M1 in progress. Standalone procedural iris only. Stop before integration for visual review.
+M1 complete for visual review. Standalone iris under iris/ with WebGL 2, Canvas fallback, both inks, pointer, touch, keyboard and pause. Run node iris/preview.mjs for http://127.0.0.1:4285/ or node iris/portable.mjs for .review/iris/IKE-Iris.html. All eight browser layouts captured. Offline review and context recovery passed. Software rendering remained below 60 FPS. See doc/iris.md for measured results. Stop here until visual review. No integration or publishing.
+
+### M1 variation — Black hole
+Preserve the iris for comparison. Explore light bending, a moving inclined disk and an interactive flare in a second standalone study. Same branch and isolation from the portfolio.
+Black hole review ready at http://127.0.0.1:4286/ with offline HTML in .review/horizon. Both inks and all eight sizes checked. See doc/black-hole.md for workflow, measured rates and limitations. Original iris still available at port 4285. Stopped before integration.
+
+M1 realism pass in progress. Replace the fixed long exposure and thin overlaid trails with ray-bent moving plasma, then verify visible flow in both modes.
+M1 realism pass ready for review at http://127.0.0.1:4286/. Both renderers now animate gas along bent light paths, with differential orbital flow, occlusion, asymmetric brightness and flares. Confirmed all eight sizes, inspected successive frames, retested the landscape crop, and verified offline playback in both modes. See doc/black-hole.md for measurements and limitations. Offline HTML and the five-second Orbit.webp are in .review/horizon. No portfolio integration or publishing.
+M2 — Integrated approved black hole and new signature at 1440 and 390. Verified Shift ink, flare and zero initial master requests. Dormant raven files retained.
+M3 — Native scroll, masked typography, pointer light, ink and global pause. Motion stops for modal viewing. Verified reduced-motion hero and keyboard-operable buttons.
+
+### Integrated portfolio verification | 2026-12-31
+
+Local checkpoint on feature/ike-iris. The isolated M1 review notes above are historical. The integrated version uses the black hole, section atmospheres, index previews and full viewer. The saved 25 works and the selection of AWAKEN, A TASTE OF ASH and LAST BLOOM are unchanged. A SHELTER FOR TWO remains available in Studio.
+
+- Production build passed. The build filters the media registry, originals and thumbnails to the active portfolio. All 43 originals (5,117,580 bytes) matched SHA-256 on disk and over loopback HTTP. The build contains 86 thumbnails. Four unused originals were left on disk outside the release, including two untracked uploads. Keep these and their unused thumbnails out of staging.
+- npm test passed with IKE_BROWSER set to Chromium. The fixture checks recovery files, exclusion of removed media from the bundle, Studio save and reload, and draft preview ink and motion changes. See doc/customization-guide.md and doc/deployment-guide.md.
+- Local .review/release.mjs passed against Vite preview at 1440 x 900 and touch-emulated 390 x 844. Checked ink, flare, pause, comparison, version selection, Fit, 100%, keyboard navigation, filters, previews and Back. Both restored scroll exactly, with zero initial original requests and no page errors. Local LCP was 536 and 464 ms respectively. Canvas draws were below 60 per second in headless Chromium. These measurements overlap the Studio tests.
+- Next review the integrated site on physical phone and desktop hardware, including sustained animation, touch and reduced motion. Run npm run preview for http://127.0.0.1:4173/ after a build. No deployment or live verification. Changes remain uncommitted.
+
+### Integrated motion and touch review
+
+- Profiled the local production page at 1440 x 900 and touch-emulated 390 x 844 using the Canvas renderer. At the first print, desktop Chromium counted 25 hidden disk draws in 1,259 ms before the fix and zero in 1,209 ms after it. The visible rings continued to draw. The footer resumed its own animation. Both sizes recorded zero continuous canvas draws in the index, behind the viewer and while paused.
+- Direct artwork links now skip gas and sky downloads and lens construction until the cover is visible. Pausing an exhibition preserves its animation phase. Fixed one-finger panning after a pinch and checked comparison dragging, native vertical scrolling, Fit and swipe navigation.
+- A 10-second visible cover sample counted 309 Canvas draws over 10,062 ms desktop and 303 over 10,081 ms mobile. These are headless software rendering observations. Chromium also passed a separate forced WebGL loss, Canvas fallback, offscreen recovery, orientation change and resume check.
+- npm run build, 43 active media checks, npm test with IKE_BROWSER, npm run test:preview and git diff --check passed. See doc/README.md for reproduction. The saved collection is unchanged. No commit or deployment.
+- Still open for physical devices are sustained GPU performance, thermal behavior and native touch on iOS and Android.
+
+### Portable portfolio review
+
+Generated .review/IKE-Portfolio.html (10,771,619 bytes) with npm run portable. This private local review file includes the 25 saved works, active galleries, thumbnails, disk textures, fonts and font licenses. Studio, inactive originals and their thumbnails are excluded. The file omits Copy link to avoid sharing a local path. The regular website retains Copy link.
+
+npm run test:portable verified exact bytes for 43 original images and 86 thumbnails. Chromium offline mode exercised all original routes at a 390 x 844 touch viewport, desktop navigation at 1440 x 900, ink and flare controls, and live draws on Canvas and WebGL. The regular production build, Studio tests with IKE_BROWSER, npm run test:preview and git diff --check passed. The collection is unchanged. No external transfer, commit or deployment.
+
+See doc/README.md for regeneration and the remaining physical phone checks. Mobile file previewers may restrict local JavaScript. Offline load times are not representative of the hosted site.
+
+### Title and animation performance
+
+Replaced the portfolio IKE lettering with a custom inline serif SVG. The footer, offline copy and social preview use the new design. The isolated studies retain their previous lettering. Checked ten layouts from 320 x 568 to 1920 x 1080. No new font dependency. Preloaded the existing Space font and removed animated tracking from print headings.
+
+The integrated Canvas path runs the disk calculations in a worker when supported. It transfers a reusable frame buffer and keeps only the latest input while busy. The lowest Canvas resolution budget changed from 480k to 360k pixels, with dynamic scaling. Hardware WebGL retains its original resolution budgets. Verified worker and no-OffscreenCanvas operation, WebGL recovery, motion, touch, Studio, offline navigation and all 43 active media files. The new .review/IKE-Portfolio.html is 10,778,351 bytes.
+
+Local headless Chromium, forced Canvas, simulated 5 Mbps down and 80 ms latency, six seconds after the first disk frame. Desktop 1440 x 900 and emulated phone 390 x 844 DPR 2. Before to final draw submissions per second were 23 to 36 and 28 to 42 respectively. The 95th percentile frame interval went from 67 to 39 ms and 54 to 29 ms. Final LCP was 968 and 1,016 ms, CLS zero on both. First live draw at 2,727 and 2,793 ms with a static plate during startup. One long task per run remained (130 and 122 ms). These figures are local observations, not guaranteed presentation rates. Zero initial master requests. Vercel cache rule scoped to versioned assets. No deployment or physical phone measurement.

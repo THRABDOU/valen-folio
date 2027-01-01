@@ -90,3 +90,8 @@ button:active {
 .skip:focus {
   top: 8px;
 }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
