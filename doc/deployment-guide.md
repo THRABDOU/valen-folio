@@ -16,3 +16,17 @@ After an authorized deployment, inspect the response headers for one generated s
 From a checkout of the deployed revision, run `npm run build` followed by `npm run test:live`. This reads the production site at https://ike-folio.vercel.app/. It checks the home page and versioned bundles first. A different deployed build stops the check before it requests the artwork URLs. The remaining checks compare the logo, fonts, social preview, page texture, crawler files, active originals and thumbnails. Only robots.txt and sitemap.xml allow Windows line endings. Media comparisons use the exact bytes.
 
 For the current black hole exhibition, set IKE_BROWSER to a Chromium executable and run `npm run test:preview -- --live` to test the deployed Canvas fallback, gallery gestures, navigation and reduced motion. Without `--live`, this test remains on loopback. Both checks are read-only and run on demand.
+
+## Approval and rollback
+
+Keep the release candidate local until approved. After approval, push the reviewed files, inspect the new preview and CI result, then merge only the approved revision. Publish the .release output including the generated work directory and sitemap. A shared /work/<id>.html page opens the corresponding viewer. Older hash links remain supported. Verify the deployed revision with both live checks above. Test a direct artwork page after a hard reload and confirm that closing it returns to the index. If verification fails, restore the previous known-good deployment and verify it against its matching checkout.
+
+## Optional performance reporting
+
+Real visitor reporting defaults to off. After approval, check project settings and usage with the owner, then follow the [Vercel Speed Insights setup](https://vercel.com/docs/speed-insights/quickstart). Set VITE_SPEED_INSIGHTS=1 for the production build and use the same flag locally when comparing live bytes. The integration runs only on the canonical production origin. It skips Global Privacy Control and Do Not Track requests and strips the query and fragment before reporting. Verify the script and vitals requests and confirm real samples in the dashboard after traffic arrives. To turn it off, remove the flag and rebuild.
+
+## Private recovery
+
+Run `npm run test:recovery` to make and verify a checkpoint in .studio/recovery-<digest>. Each checkpoint contains src/data.json, active originals, both thumbnail sizes and manifest.json. The test restores a separate temporary copy and checks every file against the source. Existing checkpoints are verified without being overwritten. Keep an independent copy on trusted storage. This checkpoint excludes inactive files, unpublished uploads, code and credentials.
+
+For recovery, stop Studio, preserve the current tree, and work in a separate checkout of the matching code. Copy the checkpoint's src/data.json and public artwork and thumbnail directories into it. Run `npm run build` and `npm run test:preview` before adopting that checkout. Compare the saved artwork selection and thumbnails. Keep .studio and .review private.

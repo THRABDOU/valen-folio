@@ -90,6 +90,23 @@ button:active {
 .skip:focus {
   top: 8px;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  :focus-visible,
+  .pair:focus-within {
+    outline: 3px solid Highlight;
+  }
+  button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -18,6 +18,8 @@ test("local-only studio, edits and exact static delivery", async (t) => {
     "public",
     "index.html",
     "vite.config.js",
+    "publication.js",
+    "vercel.json",
   ])
     fs.cpSync(name, resolve(scratch, name), { recursive: true });
   process.chdir(scratch);
@@ -135,6 +137,11 @@ test("local-only studio, edits and exact static delivery", async (t) => {
   }
   assert.deepEqual(fs.readFileSync("src/data.json"), previous);
   await save();
+  const backups = fs
+    .readdirSync(".studio")
+    .filter((path) => path.endsWith("-" + initial + ".json"));
+  assert(backups.length > 0);
+  assert.deepEqual(fs.readFileSync(resolve(".studio", backups[0])), previous);
   assert.equal(
     (await post("save", { ...state, revision: initial })).status,
     409,
@@ -233,11 +240,39 @@ test("local-only studio, edits and exact static delivery", async (t) => {
       const admin = await browser.newPage();
       admin.setDefaultTimeout(6000);
       await admin.goto(origin + "/#admin/" + ticket());
+      const rows = admin.locator(".catalog-item button");
+      const firstTitle = await rows.first().innerText();
+      await admin.locator(".catalog-item .grip").first().dragTo(rows.nth(1));
+      assert.equal(await rows.nth(1).innerText(), firstTitle);
+      await admin.getByText("Undo", { exact: true }).click();
+      assert.equal(await rows.first().innerText(), firstTitle);
+      const shows = admin.locator(".exhibit");
+      await admin
+        .locator(".order-list")
+        .evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+      const firstShow = await shows.first().innerText();
+      await shows.first().locator(".grip").dragTo(shows.nth(1));
+      assert.equal(await shows.nth(1).innerText(), firstShow);
+      await admin.getByText("Undo", { exact: true }).click();
+      await admin.getByLabel("Opening ink").selectOption("red");
+      await admin.getByText("Keep draft", { exact: true }).click();
+      await admin.getByText("Draft kept in this tab.").waitFor();
+      await admin.reload();
+      await admin.getByText("Restore draft", { exact: true }).click();
+      assert.equal(await admin.getByLabel("Opening ink").inputValue(), "red");
+      await admin.getByText("Reset disk settings").click();
+      assert.notEqual(
+        await admin.getByLabel("Opening ink").inputValue(),
+        "red",
+      );
       await admin.getByLabel("Opening ink").selectOption("red");
       await admin.getByLabel("Atmosphere").first().selectOption("rain");
       await admin.getByLabel("Presentation").first().selectOption("single");
       await admin.getByText("Save locally", { exact: true }).click();
       await admin.getByText("Saved locally.").waitFor();
+      assert.equal(await admin.getByText("Restore draft").count(), 0);
       await admin.reload();
       await admin.getByLabel("Opening ink").waitFor();
       assert.equal(await admin.getByLabel("Opening ink").inputValue(), "red");

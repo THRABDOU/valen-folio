@@ -1,4 +1,4 @@
-﻿# IKE / Afterimage
+# IKE / Afterimage
 M0 PASS — E:\etc\ike-V2\valen-folio, feature/ike-afterimage. No applicable AGENTS.md. Old D: absent. Clean main 8fe840d in C:/Users/Administrator/Documents/Codex/2026-12-31/new-chat/work/valen-folio matched remote HEAD. Independent local clone with GitHub origin. External ../baseline holds private JSON, artwork, hashes and status. 26 covers + 18 alternates, 44/44 SHA-256 matched. Extra WebP and .gitkeep retained. Node 24.12 npm 11.6 ci + build --outDir .baseline passed. React/Vite static site, unsecured Express writes, destructive cleanup and browser recompression to replace. No releases.
 
 M1 — Launcher and studio implemented. node .review/login.mjs opened authenticated profile and artwork list. Vite production build excludes Studio. Desktop shortcut outside writable root, pending fixture checks.
@@ -89,3 +89,31 @@ Local Chromium at 390 x 844, DPR 2, forced Canvas, 100 ms latency. Each result a
 | 5 Mbps | 1.01 s / 0.82 s | 2.90 s / 1.54 s |
 
 Initial transfer fell from 1,102,154 to 378,576 bytes. All measured loads had zero layout shift and zero original artwork requests. Checked ten viewport sizes, WebGL recovery across rotation, both Canvas paths, touch gestures, reduced motion, Studio and offline export. Build, test, test:preview, portable and test:portable passed. This change remains local. Recheck on Vercel and a physical phone after release.
+
+## M14–M21 · Release candidate · 2026-12-31
+
+These entries supersede the earlier release status. The starting commit is 074756a on feature/ike-iris. Pull request 3 merged that mobile update into main at c4616a5. GitHub reports a successful production deployment for that revision. The M14–M21 candidate is approved for a feature branch push. Merging and visitor reporting remain pending.
+
+### Milestones done locally
+
+- [x] **M14 · Release preparation done.** Built .release and verified the active collection. Added deployment checks for the per-work pages and response headers. Confirmed 25 works, 43 originals and 86 thumbnails. No unpublished upload or Studio code was included in the build.
+- [x] **M15 · Browser and emulated-device checks done.** Chromium and Playwright WebKit passed portrait and landscape layout, reduced motion, viewer navigation and focus restoration. Chromium also passed touch comparison, pinch, pan, swipe, Canvas fallback, pause and resumption. The 30-second test recorded activity in every five-second window. Hardware checks are open below.
+- [x] **M16 · Accessibility improvements done.** Added keyboard zoom and fit, named viewer regions, live artwork and version announcements, high-contrast focus styles and reliable focus return. Fixed a title and controls overlap with doubled text. Chromium axe checks reported zero violations in the tested cover, index, viewer and selected work states. Human screen-reader review remains open.
+- [x] **M17 · Discovery and sharing done.** Generated 25 stable artwork pages with canonical URLs, artwork-specific social previews, VisualArtwork structured data and a script-free fallback. Added collection markup, a 26-URL sitemap and linkable index rows. Verified metadata against the saved artwork data. Legacy hash routes and offline navigation still work.
+- [x] **M18 · Studio improvements done.** Collection and exhibition order support drag and arrow controls. Added a compact sequence list, tab-scoped draft storage with revision checks, restore, discard and disk settings reset. The isolated Studio test covered reorder, undo, reload, draft restore, successful save, stale saves, failed writes and backups.
+- [x] **M19 · Visual polish done.** Added thumbnail-backed loading states and a clearer retry action, eased artwork reveals, faded scene edges and softened rings behind mobile labels. Improved viewer control contrast and copy feedback. Reviewed the cover, three selected works and viewer at phone width.
+- [x] **M20 · Monitoring implementation done.** Added a GitHub Actions workflow, repeatable mobile performance checks and opt-in Vercel Speed Insights. An in-memory build with mocked requests verified production-origin gating, privacy opt-out and removal of query strings and fragments. No visitor data was collected.
+- [x] **M21 · Local release audit done.** Updated six dependencies with compatible fixes. npm audit reported zero known vulnerabilities after the update. Checked the response policy in both engines and verified a private restore of 130 files in isolation. The checkpoint is .studio/recovery-d3bbe9d8d1144f4e. Active files and the saved selection are unchanged.
+
+### Final local evidence
+
+The last forced Canvas load at 390 × 844 DPR 2, 1.6 Mbps and 100 ms latency transferred 379,548 resource bytes excluding HTML. LCP was 1,856 ms and the first Canvas submission was at 3,382 ms. Layout shift was zero. No original artwork was requested on the cover. The six consecutive five-second windows recorded 186, 205, 235, 133, 130 and 215 draw submissions. These measurements describe one lab run. They cannot establish physical display frame rates or sustained phone performance.
+
+Passed npm test, build, test:preview, test:release, test:performance, test:monitoring, test:recovery, portable and test:portable. Verified all 129 embedded media files in the offline export. Local formatting and whitespace checks passed. See [review instructions](doc/README.md), [Studio controls](doc/admin-guide.md) and [deployment and recovery](doc/deployment-guide.md).
+
+### Remaining sign-off
+
+- [ ] **M15 and M16** · Run the physical iOS and Android checklist, including native touch, GPU and heat, VoiceOver, TalkBack and browser text enlargement. Hardware was unavailable here.
+- [ ] **M14** · Confirm hosted CI and the new preview. After approval, merge the reviewed revision and verify the Vercel production build. Run npm run test:live and npm run test:preview -- --live from that revision.
+- [ ] **M20** · If approved, enable Speed Insights for the production build, check real samples after traffic arrives and record field performance separately from lab observations.
+- [ ] **M21** · Confirm the live headers, cache policy, original hashes, direct page links and rollback deployment. Keep a separate trusted copy of the private checkpoint.

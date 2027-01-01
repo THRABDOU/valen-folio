@@ -52,3 +52,9 @@ With motion enabled, CDP main thread TaskDuration increased 5.2 ms over 3 idle s
 ## Remaining release checks
 
 Only Chromium was exercised. No physical iOS or Android devices, Safari, screen reader, real browser 200% text-only scaling, or phone GPU and thermal measurements. The half-size desktop viewport check is only a proxy for zoom. Interrupted startup, actual default browser auto-open, and every customization combination were not independently tested. Desktop shortcut creation is outside this workspace's write access. The live domain was inspected but Vercel account integration, production branch and remote bytes have not been verified. Do not release until those are reviewed.
+
+## 2026-12-31 release candidate update
+
+The remaining checks above describe the original Afterimage release. For the current black hole portfolio, see the [milestone checklist](PROGRESS.md) and [verification instructions](doc/README.md). Production was last verified at 9cbdb0b. GitHub subsequently reported a successful production deployment of c4616a5, which includes the 074756a mobile update. The M14–M21 candidate still needs its own production verification.
+
+Chromium and Playwright WebKit passed navigation and focus checks. The cover was tested with computed font sizes doubled. Chromium axe checks covered the cover, selected work, index and dialog. These tests do not establish full accessibility compliance. Native screen readers, browser text scaling, phone graphics and heat still need hardware review. The current candidate also needs a hosted CI run, approval, deployment and production verification.

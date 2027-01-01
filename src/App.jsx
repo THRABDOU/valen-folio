@@ -3,6 +3,7 @@ import Cover from "./Cover";
 import { Print } from "./Prints";
 import Archive from "./Archive";
 import Viewer from "./Viewer";
+import { currentWork, workHref } from "./routes";
 export default function App({ data }) {
   const { meta, artworks, media = {} } = data;
   const [moving, setMoving] = useState(
@@ -23,39 +24,50 @@ export default function App({ data }) {
   const selected = lineup
     .map((s) => artworks.find((a) => a.id === s.id))
     .filter(Boolean);
-  const [hash, update] = useState(location.hash),
+  const [hash, update] = useState(currentWork),
     scope = useRef(artworks),
     origin = useRef(null);
   const [, id, v] = hash.split("/"),
     art = hash.startsWith("#work/") && artworks.find((a) => a.id === id);
   useEffect(() => {
+    document.title = art
+      ? art.title + " — " + meta.name
+      : meta.name + " — " + (meta.heroNote || "Graphic Designer");
+  }, [art, meta]);
+  useEffect(() => {
     function sync() {
-      update(location.hash);
+      update(currentWork());
       if (location.hash === "#explore")
         document.querySelector("#archive").scrollIntoView();
     }
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
   function change(a, v) {
-    history.replaceState(history.state, "", "#work/" + a.id + "/" + v);
-    update(location.hash);
+    history.replaceState(history.state, "", workHref(a.id, v));
+    update(currentWork());
   }
   function open(set, a, v, source) {
     origin.current = source?.getBoundingClientRect();
     scope.current = set;
-    history.pushState({ viewer: true }, "", "#work/" + a.id + "/" + v);
-    update(location.hash);
+    history.pushState({ viewer: true }, "", workHref(a.id, v));
+    update(currentWork());
   }
   function close() {
     if (history.state?.viewer) history.back();
     else {
-      history.replaceState(null, "", "#archive");
-      update(location.hash);
-      requestAnimationFrame(() =>
-        document.querySelector("#archive").scrollIntoView(),
+      history.replaceState(
+        null,
+        "",
+        location.pathname.startsWith("/work/") ? "/#archive" : "#archive",
       );
+      update(location.hash);
+      requestAnimationFrame(() => document.querySelector("#archive").focus());
     }
   }
   return (
@@ -72,7 +84,7 @@ export default function App({ data }) {
         count={artworks.length}
         selected={selected.length > 0}
       />
-      <section id="prints" aria-label="Selected work">
+      <section id="prints" tabIndex={-1} aria-label="Selected work">
         {selected.map((work, i) => (
           <Print
             moving={moving && !art}

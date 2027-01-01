@@ -8,13 +8,19 @@ export const versions = (a) =>
 export function thumb(media, url, size = 96) {
   return media[url]?.thumbs[size] || url;
 }
-export function Original({ url, alt, ready }) {
+export function Original({ url, alt, ready, preview }) {
   const [status, set] = useState("Loading original…"),
     [attempt, retry] = useState(0);
   return (
     <>
       {status && (
-        <span role="status" className="loading">
+        <span
+          role="status"
+          className="loading"
+          style={
+            preview ? { backgroundImage: 'url("' + preview + '")' } : undefined
+          }
+        >
           {status === "Failed" ? (
             <button
               onClick={() => {
@@ -25,13 +31,14 @@ export function Original({ url, alt, ready }) {
               Original unavailable · Retry
             </button>
           ) : (
-            status
+            <span>{status}</span>
           )}
         </span>
       )}
       <img
         key={attempt}
         className="original"
+        data-ready={!status}
         src={url}
         alt={alt}
         style={{ visibility: status ? "hidden" : "visible" }}
@@ -167,6 +174,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
               {compare && (
                 <Original
                   key={back}
+                  preview={thumb(media, back)}
                   url={media[back]?.url || back}
                   alt={a.title + " version " + (other + 1)}
                 />
@@ -174,6 +182,7 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
               <div className={compare ? "cut" : "whole"}>
                 <Original
                   key={front}
+                  preview={thumb(media, front)}
                   url={media[front]?.url || front}
                   alt={a.title + " version " + (current + 1)}
                 />
@@ -278,6 +287,8 @@ export function Print({ moving, speed, show, work: a, media, i, total, open }) {
         )}
         <button
           className="see"
+          aria-haspopup="dialog"
+          aria-label={"View full piece, " + a.title}
           onClick={() =>
             open(
               a,

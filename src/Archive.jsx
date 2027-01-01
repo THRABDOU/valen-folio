@@ -4,6 +4,7 @@ import lettering from "./ike.svg?inline";
 import { ArrowUpRight, ArrowUp, Plus, Minus } from "lucide-react";
 import { thumb, pad } from "./Prints";
 import "./archive.css";
+import { workHref } from "./routes";
 export function palette(meta, id) {
   return (
     meta.themes.find((t) => t.id === id) || {
@@ -47,7 +48,7 @@ export default function Archive({ moving, data, open }) {
     ? subset.filter((a) => a.category.includes(chosen)).length
     : result.length;
   return (
-    <section id="archive">
+    <section id="archive" tabIndex={-1} aria-label="Artwork index">
       <div className="line">
         <h2>
           Index<sup>{pad(result.length)}</sup>
@@ -148,9 +149,12 @@ export default function Archive({ moving, data, open }) {
                   );
               }}
             >
-              <button
+              <a
                 className="row"
-                onClick={(e) =>
+                href={workHref(a.id)}
+                onClick={(e) => {
+                  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+                  e.preventDefault();
                   open(
                     result,
                     a,
@@ -159,8 +163,8 @@ export default function Archive({ moving, data, open }) {
                       .closest(".entry")
                       .querySelector(".preview") ||
                       e.currentTarget.querySelector("img"),
-                  )
-                }
+                  );
+                }}
                 onMouseEnter={() => {
                   if (matchMedia("(hover:hover)").matches) show(a);
                 }}
@@ -177,7 +181,7 @@ export default function Archive({ moving, data, open }) {
                 <span>{a.title.replace(/\s+,/g, ", ")}</span>
                 <small>{a.format}</small>
                 <ArrowUpRight />
-              </button>
+              </a>
               <button
                 className="expand"
                 aria-label={"Preview " + a.title}

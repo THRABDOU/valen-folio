@@ -2,11 +2,12 @@ import fs from "node:fs";
 import { resolve, join } from "node:path";
 import { defineConfig, normalizePath } from "vite";
 import react from "@vitejs/plugin-react";
+import { publishPages } from "./publication.js";
 
 // Studio retains removed and cancelled uploads. Ship only files referenced
 // by the same data snapshot that the visitor will see.
 function portfolioMedia() {
-  let files, useDisk;
+  let files, portfolio;
   return {
     name: "portfolio-media",
     apply: "build",
@@ -14,7 +15,7 @@ function portfolioMedia() {
     transform(source, id) {
       if (id !== normalizePath(resolve("src/data.json"))) return;
       const data = JSON.parse(source);
-      useDisk = !data.meta.cover;
+      portfolio = data;
       const active = new Set(
         [
           data.meta.cover,
@@ -40,7 +41,7 @@ function portfolioMedia() {
       return { code: JSON.stringify(data), map: null };
     },
     transformIndexHtml(_, { bundle }) {
-      if (!useDisk || !bundle) return;
+      if (portfolio?.meta.cover || !bundle) return;
       const plate = Object.values(bundle).find(
         (file) => file.type === "asset" && file.names.includes("azure.webp"),
       );
@@ -67,6 +68,7 @@ function portfolioMedia() {
         fs.mkdirSync(join(dir, folder), { recursive: true });
       for (const file of files)
         fs.copyFileSync(join("public", file), join(dir, file));
+      publishPages(dir, portfolio);
     },
   };
 }
@@ -74,7 +76,15 @@ function portfolioMedia() {
 export default defineConfig({
   plugins: [react(), portfolioMedia()],
   build: { outDir: ".release", copyPublicDir: false },
-  preview: { host: "127.0.0.1", strictPort: true },
+  preview: {
+    host: "127.0.0.1",
+    strictPort: true,
+    headers: Object.fromEntries(
+      JSON.parse(fs.readFileSync("vercel.json", "utf8")).headers[0].headers.map(
+        ({ key, value }) => [key, value],
+      ),
+    ),
+  },
   server: {
     host: "127.0.0.1",
     strictPort: true,

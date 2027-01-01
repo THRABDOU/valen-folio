@@ -64,6 +64,7 @@ function Upload({ label, apply, run }) {
     </label>
   );
 }
+const draftKey = "ike.studio.draft.v1";
 export default function Studio({ token }) {
   const [state, set] = useState(),
     [busy, lock] = useState(false),
@@ -71,6 +72,8 @@ export default function Studio({ token }) {
     [selected, select] = useState("profile"),
     [size, resize] = useState(0);
   const [undoKey, bump] = useState(0);
+  const [draft, remember] = useState(null);
+  const drag = useRef(null);
   const frame = useRef(),
     undo = useRef([]);
   async function run(fn) {
@@ -87,7 +90,10 @@ export default function Studio({ token }) {
   useEffect(() => {
     run(async () => {
       if (token) await api("session", { token });
-      set(await api("data"));
+      const current = await api("data");
+      set(current);
+      const stored = sessionStorage.getItem(draftKey);
+      if (stored) remember(JSON.parse(stored));
     });
   }, []);
   function send() {
@@ -115,6 +121,56 @@ export default function Studio({ token }) {
     fn();
     set({ ...state });
     say("Unsaved changes");
+  }
+  function clearDraft() {
+    sessionStorage.removeItem(draftKey);
+    remember(null);
+  }
+  function dropTarget(items, index) {
+    return {
+      onDragOver(e) {
+        if (drag.current?.items !== items) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        e.currentTarget.classList.add("drop-target");
+      },
+      onDragLeave(e) {
+        if (!e.currentTarget.contains(e.relatedTarget))
+          e.currentTarget.classList.remove("drop-target");
+      },
+      onDrop(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove("drop-target");
+        const from = drag.current;
+        drag.current = null;
+        if (busy || from?.items !== items || from.index === index) return;
+        edit(() => items.splice(index, 0, items.splice(from.index, 1)[0]));
+      },
+    };
+  }
+  function handle(items, index) {
+    return (
+      <span
+        className="grip"
+        aria-hidden
+        draggable
+        title="Drag to reorder"
+        onDragStart={(e) => {
+          if (busy) return e.preventDefault();
+          drag.current = { items, index };
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(index));
+        }}
+        onDragEnd={() => {
+          drag.current = null;
+          document
+            .querySelectorAll(".studio .drop-target")
+            .forEach((el) => el.classList.remove("drop-target"));
+        }}
+      >
+        ⠿
+      </span>
+    );
   }
   function field(o, k, label, type = "text") {
     return (
@@ -199,6 +255,7 @@ export default function Studio({ token }) {
             run(async () => {
               const result = await api("save", state);
               set({ ...state, ...result });
+              if (draft?.revision === revision) clearDraft();
               return "Saved locally.";
             })
           }
@@ -210,6 +267,7 @@ export default function Studio({ token }) {
           onClick={() =>
             run(async () => {
               await api("logout");
+              clearDraft();
               set(null);
               return "Signed out. Restart the launcher to sign in.";
             })
@@ -243,17 +301,72 @@ export default function Studio({ token }) {
           >
             + Add artwork
           </button>
-          {works.map((w) => (
-            <button
-              key={w.id}
-              aria-pressed={selected === w.id}
-              onClick={() => select(w.id)}
-            >
-              {w.title || "Untitled"}
-            </button>
+          {works.map((w, i) => (
+            <div className="catalog-item" key={w.id} {...dropTarget(works, i)}>
+              {handle(works, i)}
+              <button
+                aria-pressed={selected === w.id}
+                onClick={() => select(w.id)}
+              >
+                {w.title || "Untitled"}
+              </button>
+            </div>
           ))}
         </aside>
         <section key={selected}>
+          <div className="draft-tools">
+            <button
+              onClick={() =>
+                run(() => {
+                  const snapshot = {
+                    data: structuredClone(data),
+                    revision,
+                    time: Date.now(),
+                  };
+                  sessionStorage.setItem(draftKey, JSON.stringify(snapshot));
+                  remember(snapshot);
+                  return "Draft kept in this tab.";
+                })
+              }
+            >
+              {draft ? "Update draft" : "Keep draft"}
+            </button>
+            {draft && (
+              <>
+                <button
+                  disabled={revision !== draft.revision}
+                  onClick={() => {
+                    edit(() =>
+                      Object.assign(data, structuredClone(draft.data)),
+                    );
+                    select("profile");
+                    bump(undoKey + 1);
+                  }}
+                >
+                  Restore draft
+                </button>
+                <button
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Discard the stored draft? Your current edits will stay open.",
+                      )
+                    )
+                      clearDraft();
+                  }}
+                >
+                  Discard draft
+                </button>
+                <small>
+                  {revision !== draft.revision
+                    ? "Saved work changed since this draft. Restore is disabled."
+                    : "Stored at " +
+                      new Date(draft.time).toLocaleTimeString() +
+                      ". Save, sign out or close this tab to clear it."}
+                </small>
+              </>
+            )}
+          </div>
           <p>
             Save here, then review the changes and publishing instructions in
             doc/deployment-guide.md. Every uploaded file may become public,
@@ -266,6 +379,11 @@ export default function Studio({ token }) {
           {a ? (
             <>
               <h2>{a.title}</h2>
+              <div>
+                Collection order {works.indexOf(a) + 1} / {works.length}{" "}
+                {move(works, works.indexOf(a), -1)}
+                {move(works, works.indexOf(a), 1)}
+              </div>
               {field(a, "title", "Title")}
               {field(a, "year", "Year", "number")}
               {field(a, "medium", "Medium")}
@@ -458,6 +576,23 @@ export default function Studio({ token }) {
                 </>
               )}
               <h2>Black hole & motion</h2>
+              <button
+                onClick={() =>
+                  edit(() => {
+                    for (const key of [
+                      "blueHue",
+                      "redHue",
+                      "heroScale",
+                      "speed",
+                      "startInk",
+                      "motion",
+                    ])
+                      delete m[key];
+                  })
+                }
+              >
+                Reset disk settings
+              </button>
               <label>
                 Opening ink
                 <select
@@ -497,14 +632,22 @@ export default function Studio({ token }) {
                 </select>
               </label>
               <h2>Selected work</h2>
+              <div className="order-list">
+                {shows.map((s, i) => (
+                  <div key={s.id} className="exhibit" {...dropTarget(shows, i)}>
+                    {handle(shows, i)}
+                    <span>{works.find((w) => w.id === s.id).title}</span>
+                    {move(shows, i, -1)}
+                    {move(shows, i, 1)}
+                  </div>
+                ))}
+              </div>
               {shows.map((s, i) => {
                 const work = works.find((w) => w.id === s.id),
                   versions = [work.imageUrl, ...(work.gallery || [])];
                 return (
                   <div key={s.id}>
                     <h3>{work.title}</h3>
-                    {move(shows, i, -1)}
-                    {move(shows, i, 1)}
                     <button onClick={() => edit(() => shows.splice(i, 1))}>
                       Remove from selection
                     </button>

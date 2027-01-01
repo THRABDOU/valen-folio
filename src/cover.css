@@ -35,6 +35,18 @@
 }
 #cover nav {
   gap: clamp(14px, 3.2vw, 68px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.brand {
+  flex-shrink: 0;
+}
+.base {
+  flex-wrap: wrap;
+}
+.base a {
+  margin-inline-start: auto;
 }
 #cover a,
 #cover button:not(#hole) {
@@ -172,9 +184,10 @@ main:has(dialog[open]) :is(#cover, #prints) * {
   }
   #cover h1 {
     width: min(69vw, 36svh);
-    left: 50%;
-    top: min(73%, calc(100% - 44px - 20svh));
-    translate: -50% -45%;
+    position: relative;
+    inset: auto;
+    translate: none;
+    margin: auto auto clamp(14px, calc(13svh - 60px), 70px);
     font-size: 17vw;
   }
   #cover h1 em {
